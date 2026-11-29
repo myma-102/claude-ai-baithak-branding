@@ -1,0 +1,174 @@
+<title>AI Baithak Five Posts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: a short research read-out, then one section per post: the images on the left, why it exists and the caption on the right. */
+:root{
+  --bg:#F6F3EE; --surface:#FFFFFF; --fg:#1C1A1F; --muted:#6A655D; --line:#E2DCD0;
+  --brand:#E8780A; --brand-text:#A84E00; --chip:#ECE7DE; --ink:#130D07; --on-ink:#F5F4F0;
+  --font-d:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-b:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#0F0E12;--surface:#18171C;--fg:#F2EFE9;--muted:#A39E95;--line:#2C2A31;--brand:#FF9A1E;--brand-text:#FFAE4D;--chip:#201F25;--ink:#F2EFE9;--on-ink:#130D07;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0F0E12;--surface:#18171C;--fg:#F2EFE9;--muted:#A39E95;--line:#2C2A31;--brand:#FF9A1E;--brand-text:#FFAE4D;--chip:#201F25;--ink:#F2EFE9;--on-ink:#130D07;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15.5px/1.6 var(--font-b);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 80px}
+.wrap{max-width:1120px;margin:0 auto}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+header{padding-block:48px 8px}
+.eyebrow{font:600 12px/1 var(--font-d);letter-spacing:.14em;text-transform:uppercase;color:var(--brand-text);margin:0 0 14px}
+h1{font:800 clamp(32px,5.4vw,52px)/1.05 var(--font-d);letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance;max-width:18ch}
+.lede{max-width:66ch;color:var(--muted);font-size:16.5px;margin:0 0 10px}
+.lede b{color:var(--fg);font-weight:600}
+h2.sec{font:700 12px/1 var(--font-d);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:52px 0 18px}
+
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px 28px}
+.find div{border-top:2px solid var(--fg);padding-top:12px;min-width:0}
+.find h3{font:700 16px/1.25 var(--font-d);margin:0 0 6px}
+.find p{margin:0;font-size:14.5px;color:var(--muted)}
+.find small{display:block;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.caveat{margin:22px 0 0;font-size:14px;color:var(--muted);max-width:76ch}
+
+.plan{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14.5px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11.5px/1 var(--font-d);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td b{font-weight:600}
+
+.post{margin-top:60px;padding-top:44px;border-top:1px solid var(--line);scroll-margin-top:16px}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:8px}
+.ph .n{font:800 clamp(40px,7vw,60px)/1 var(--font-d);color:var(--brand);letter-spacing:-.03em}
+.ph h2{font:700 clamp(22px,3.6vw,30px)/1.15 var(--font-d);margin:0}
+.badge{font:600 11px/1 var(--font-d);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--muted);align-self:center;white-space:nowrap}
+.why{max-width:70ch;margin:6px 0 24px;color:var(--muted)}
+.why b{color:var(--fg);font-weight:600}
+.imgs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.imgs.one{grid-template-columns:minmax(0,360px)}
+.imgs a{display:block;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(128,128,128,.3);min-width:0}
+.imgs img{display:block;width:100%;height:auto;aspect-ratio:4/5}
+.cap{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;max-width:760px}
+.cap h3{font:600 11.5px/1 var(--font-d);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cap p{margin:0 0 10px;white-space:pre-line}
+.cap .tags{color:var(--brand-text);font-weight:500;margin:0}
+.copy{font:600 12px/1 var(--font-d);background:var(--ink);color:var(--on-ink);border:0;border-radius:999px;padding:9px 14px;cursor:pointer;letter-spacing:.04em}
+.hint{font-size:12.5px;color:var(--muted);margin:12px 0 0}
+.check{margin:0;padding-left:20px;max-width:78ch}
+.check li{margin-bottom:8px}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--on-ink);font:600 13px var(--font-d);padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">AI Baithak · Instagram · ready to post</p>
+    <h1>Five posts for @ai_baithak</h1>
+    <p class="lede">Five finished posts at 1080 × 1350, in your black, orange and off-white with the real logo. Two are three-slide carousels, so there are nine images. Each post is built to earn <b>one specific action</b> that Instagram's ranking rewards, and every fact on them comes from ai-baithak.com.</p>
+    <p class="lede">Open any image for the full size. Captions are written to be searched, with a few hashtags at the end.</p>
+  </header>
+
+  <h2 class="sec">What the research says</h2>
+  <div class="find">
+    <div><h3>Sends beat likes</h3><p>Instagram's head has named sends per reach, watch time and likes per reach as the top signals. Sends matter most for reaching people who do not follow you yet.</p><small>Sources: <a href="https://buffer.com/resources/instagram-algorithms/" target="_blank" rel="noopener">Buffer</a>, <a href="https://sproutsocial.com/insights/instagram-algorithm" target="_blank" rel="noopener">Sprout Social</a></small></div>
+    <div><h3>Saves show lasting value</h3><p>Guides agree that a save counts for more than a like, because it means the post is worth coming back to. A cheat sheet earns saves; a poster does not.</p><small>Sources: <a href="https://later.com/blog/how-instagram-algorithm-works/" target="_blank" rel="noopener">Later</a>, <a href="https://buffer.com/resources/instagram-algorithms/" target="_blank" rel="noopener">Buffer</a></small></div>
+    <div><h3>Carousels engage, Reels reach</h3><p>Buffer's study of over 4 million posts found carousels get about 12% more engagement than Reels, while Reels get about 36% more reach. So the two teaching posts are carousels.</p><small>Source: <a href="https://buffer.com/resources/instagram-algorithms/" target="_blank" rel="noopener">Buffer</a></small></div>
+    <div><h3>Roman Urdu for a young audience</h3><p>Pakistani guides report that Gen Z prefers Roman Urdu for casual content and that mixing Urdu and English works best. A 2026 study of 250 public posts found the same mixing used for humour and belonging.</p><small>Sources: <a href="https://weproms.com/blog/urdu-content-marketing-pakistan-guide/" target="_blank" rel="noopener">WeProms</a>, <a href="https://www.researchgate.net/publication/408711803_Negotiating_Identity_Through_Language_A_Sociolinguistic_Study_of_Pakistani_Youth_Discourse_on_Social_Media" target="_blank" rel="noopener">ResearchGate study</a></small></div>
+    <div><h3>Evenings, and the first hour</h3><p>One Pakistani source puts scrolling time at 8 to 11 pm and says the first hour decides reach. A global tool suggests 5 to 7 pm PKT. Neither is measured on your followers.</p><small>Sources: <a href="https://weproms.com/blog/instagram-posts-no-views-pakistan/" target="_blank" rel="noopener">WeProms</a>, <a href="https://timetopost.co/best-time-to-post/instagram/pakistan/" target="_blank" rel="noopener">TimeToPost</a></small></div>
+    <div><h3>Searchable captions</h3><p>The same source says captions that contain the words people search for can do more than hashtags. So each caption names Karachi, free AI sessions and the tools in plain words.</p><small>Source: <a href="https://weproms.com/blog/instagram-posts-no-views-pakistan/" target="_blank" rel="noopener">WeProms</a></small></div>
+  </div>
+  <p class="caveat">Limits of this research: I found nothing measured on Karachi specifically. The Pakistan findings are national and come mostly from marketing blogs, apart from the one academic study. Treat the timing as a starting test and check your own Instagram Insights after the first week.</p>
+
+  <h2 class="sec">Posting plan</h2>
+  <div class="plan"><table>
+    <thead><tr><th>Day</th><th>Post</th><th>Format</th><th>Action it earns</th></tr></thead>
+    <tbody>
+      <tr><td><b>Mon</b></td><td><a href="#post-1">1 · Five people, then a full lecture hall</a></td><td>Carousel, 3 slides</td><td>Shares and follows</td></tr>
+      <tr><td><b>Wed</b></td><td><a href="#post-2">2 · The 4-part prompt</a></td><td>Carousel, 3 slides</td><td>Saves</td></tr>
+      <tr><td><b>Fri</b></td><td><a href="#post-3">3 · Us dost ko bhejo</a></td><td>Single image</td><td>Sends</td></tr>
+      <tr><td><b>Sun</b></td><td><a href="#post-4">4 · Kaunsa AI khola?</a></td><td>Single image</td><td>Comments</td></tr>
+      <tr><td><b>Tue</b></td><td><a href="#post-5">5 · baithak, noun</a></td><td>Single image, pin it</td><td>Profile visits and joins</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">Start with 8 pm PKT for all five, then move to whatever hour Insights shows your followers are most active. Reply to comments in the first hour.</p>
+
+  <div id="posts"></div>
+
+  <section class="post">
+    <h2 class="sec" style="margin-top:0">Check before posting</h2>
+    <ul class="check">
+      <li><b>Session titles and dates</b> on post 1, slide 2 were read from ai-baithak.com on 29 Nov 2026. Check each row against your own records, since a wrong date on a carousel is hard to fix after posting.</li>
+      <li><b>"Form in bio"</b> appears on posts 1, 3 and 5. Make sure the link in your bio opens the join form.</li>
+      <li><b>"16 volunteers"</b> and <b>"7 sessions"</b> on post 5 come from the website. Update them if the team or the count has changed.</li>
+      <li><b>The next session</b> has no date on the website, so post 1 says it will be announced on Instagram. Swap in the real date when you have one.</li>
+      <li><b>Urdu wording</b> on posts 3 and 4 is mine. Have someone on the team read it aloud once to confirm it sounds natural.</li>
+    </ul>
+  </section>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var POSTS = [
+    { n:1, title:'Five people, then a full lecture hall', badge:'Carousel · 3 slides',
+      imgs:['post1-story-slide1','post1-story-slide2','post1-story-slide3'],
+      why:'<b>Goal: shares and follows.</b> Growth stories get passed around, and this one is true and specific. The dots on the cover are the audience; the five orange ones echo the five who came to session one. Slide 2 is proof, slide 3 asks for the follow.',
+      cap:'24 May 2026. Five people, one table, one open discussion about AI.\n\nBy session six we had filled a lecture hall at the University of Karachi.\n\nSeven free AI sessions in Karachi so far, run by sixteen volunteers. No ticket price. No background needed. Swipe to see every session we have run this year.\n\nThe next one is announced here first, so follow @ai_baithak. Send this to someone who should be in the room next time.',
+      tags:'#AIBaithak #Karachi #AICommunity #KarachiEvents #ArtificialIntelligence' },
+    { n:2, title:'The 4-part prompt', badge:'Carousel · 3 slides',
+      imgs:['post2-prompt-slide1','post2-prompt-slide2','post2-prompt-slide3'],
+      why:'<b>Goal: saves.</b> A cheat sheet people keep for their next assignment. The example is local on purpose: why Karachi floods after heavy rain. Slide 3 shows the same question before and after, then asks for the save and the send.',
+      cap:'"Make it better" is not a prompt.\n\nTell the AI four things: Role, Task, Context, Format. It works in ChatGPT, Gemini, Claude and every other AI tool.\n\nSave this for your next assignment, and send it to your group chat before the deadline.\n\nIn mein se aap kaunsa hissa sab se zyada bhool jaate hain? Comment mein batayein.\n\nFree AI sessions in Karachi. Follow @ai_baithak.',
+      tags:'#PromptEngineering #AITips #ChatGPT #Karachi #AIBaithak' },
+    { n:3, title:'Us dost ko bhejo', badge:'Single image',
+      imgs:['post3-send-to-a-friend'],
+      why:'<b>Goal: sends.</b> The strongest signal for reaching new people is a post sent in a DM. Everyone knows one friend who says this, so the post gives them a reason to send it. The three lines under the bubble are the website\'s own promises.',
+      cap:'Har group mein ek dost hota hai jo kehta hai: "AI mere bas ki baat nahi."\n\nUsay yeh post bhejo.\n\nAI Baithak mein na background chahiye, na koi test hota hai, aur har session free hai. Students, developers, professionals, founders, ya bas curious log: sab welcome hain.\n\nAgli baithak, saath aana. Join karne ka form bio mein hai.',
+      tags:'#AIBaithak #Karachi #LearnAI #AIForEveryone #KarachiStudents' },
+    { n:4, title:'Kaunsa AI khola?', badge:'Single image',
+      imgs:['post4-poll'],
+      why:'<b>Goal: comments.</b> A one-letter answer is the easiest comment to leave. Option D welcomes people who have not started, which is exactly who AI Baithak is for. Reply to every D in the first hour.',
+      cap:'Karachi, sach batao: aaj sab se pehle kaunsa AI khola?\n\nA. ChatGPT\nB. Gemini\nC. Claude\nD. Abhi tak koi nahi\n\nComment mein sirf letter likho.\n\nD walon ke liye: koi baat nahi. AI Baithak isi liye hai. Free, in-person AI sessions in Karachi. Follow @ai_baithak.',
+      tags:'#AIBaithak #Karachi #ChatGPT #Gemini #Claude' },
+    { n:5, title:'baithak, noun', badge:'Single image · pin it',
+      imgs:['post5-baithak-definition'],
+      why:'<b>Goal: profile visits and joins.</b> The post that explains the name and what you are in one glance. Pin it to the top of the grid so a new visitor sees it first. The empty seat in the circle is the call to action.',
+      cap:'Baithak: a sitting. One room, everyone talking.\n\nThat is how we learn AI in Karachi. In person, by doing, and for free.\n\nSeven sessions so far. Sixteen volunteers. Zero rupees to walk in.\n\nThere is a seat for you. Join the community through the form in our bio.',
+      tags:'#AIBaithak #Karachi #AICommunity #FreeAISessions #Pakistan' }
+  ];
+  var host = document.getElementById('posts');
+  POSTS.forEach(function(p){
+    var imgs = p.imgs.map(function(f,i){
+      return '<a href="img/'+f+'.png" target="_blank" rel="noopener"><img src="img/'+f+'.png" loading="lazy" alt="Post '+p.n+(p.imgs.length>1?', slide '+(i+1):'')+': '+p.title+'"></a>';
+    }).join('');
+    host.insertAdjacentHTML('beforeend',
+      '<section class="post" id="post-'+p.n+'">'+
+        '<div class="ph"><span class="n">'+p.n+'</span><h2>'+p.title+'</h2><span class="badge">'+p.badge+'</span></div>'+
+        '<p class="why">'+p.why+'</p>'+
+        '<div class="imgs'+(p.imgs.length===1?' one':'')+'">'+imgs+'</div>'+
+        '<div class="cap"><h3><span>Caption</span><button type="button" class="copy" id="copy-'+p.n+'" data-n="'+p.n+'">Copy caption</button></h3>'+
+        '<p id="cap-'+p.n+'"></p><p class="tags" id="tags-'+p.n+'"></p></div>'+
+      '</section>');
+    document.getElementById('cap-'+p.n).textContent = p.cap;
+    document.getElementById('tags-'+p.n).textContent = p.tags;
+  });
+  var toastEl = document.getElementById('toast'), t;
+  function toast(m){ toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(t); t = setTimeout(function(){ toastEl.classList.remove('on'); }, 1800); }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('.copy'); if (!b) return;
+    var p = POSTS[+b.dataset.n - 1], text = p.cap + '\n\n' + p.tags;
+    var fail = function(){
+      var r = document.createRange(); r.selectNodeContents(document.getElementById('cap-'+p.n));
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      toast('Copy is blocked here. The caption is selected.');
+    };
+    try { navigator.clipboard.writeText(text).then(function(){ toast('Caption ' + p.n + ' copied'); }, fail); } catch (x) { fail(); }
+  });
+})();
+</script>
