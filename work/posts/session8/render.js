@@ -1,4 +1,4 @@
-// Renders the 1080x1350 Session 8 designs in session8.html and session8b.html to img/.
+// Renders the 1080x1350 Session 8 designs in session8.html, session8b.html and session8c.html to img/.
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
@@ -9,7 +9,8 @@ const path = require('path');
   p.on('requestfailed', r => errs.push('failed ' + r.url().slice(0, 80)));
   const sets = {
     'session8.html': { t: 'session8-ticket', b: 'session8-beyond-the-frame', d: 'session8-diff', p: 'session8-back-at-colabs' },
-    'session8b.html': { c: 'session8-chat', m: 'session8-route-map', o: 'session8-orange-stickers', k: 'session8-clock' }
+    'session8b.html': { c: 'session8-chat', m: 'session8-route-map', o: 'session8-orange-stickers', k: 'session8-clock' },
+    'session8c.html': { h: 'session8-min-horizon', l: 'session8-min-highlighter', e: 'session8-min-off-the-edge', u: 'session8-min-cursor' }
   };
   for (const file of Object.keys(sets)) {
     await p.goto('file://' + path.join(__dirname, file));

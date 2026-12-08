@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AI Baithak Session 8: Beyond Vibe Coding, minimalist set</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--K:#0D0D0D;--O:#F7941D;--W:#FFFFFF;--C:#F4EFE4;--mut:#8E8B85}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#555;display:flex;flex-wrap:wrap;gap:40px;padding:40px;font-family:'Poppins',sans-serif}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden;flex:none;font-family:'Poppins',sans-serif}
+.abs{position:absolute}
+/* quiet header: logo, partner, session */
+.hd{left:72px;right:72px;top:70px;display:flex;align-items:center;justify-content:space-between}
+.hd .l{display:flex;align-items:center;gap:16px}
+.hd svg{display:block;width:176px;height:auto}
+.hd .x{font:600 22px/1 'Poppins';opacity:.55}
+.hd .co{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:12px;width:150px;height:56px}
+.hd .co img{display:block;width:129px;height:50px}
+.hd .ses{font:700 20px/1 'Poppins';letter-spacing:.26em}
+/* quiet footer: three lines and a small QR */
+.ft{left:72px;right:72px;top:1140px;height:150px}
+.ft b{position:absolute;left:0;top:6px;font:700 31px/1 'Poppins';letter-spacing:-.015em;white-space:nowrap}
+.ft span{position:absolute;left:0;top:54px;font:500 25px/1 'Poppins'}
+.ft u{position:absolute;left:0;top:104px;text-decoration:none;font:700 25px/1 'Poppins';white-space:nowrap}
+.ft .qr{position:absolute;right:0;top:-10px;width:164px;background:#fff;border-radius:14px;padding:10px}
+.ft .qr img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.rule{left:72px;right:72px;top:1098px;height:2px}
+
+/* ============ 9. HORIZON ============ */
+#h{background:var(--K);color:var(--W)}
+#h .sun{left:500px;top:352px;width:620px;height:620px;border-radius:50%;background:var(--O)}
+#h .ground{left:0;top:662px;width:1080px;height:688px;background:var(--K)}
+#h .line{left:0;top:660px;width:1080px;height:3px;background:#4A4A50}
+#h .beyond{left:62px;top:428px;font:900 232px/1 'Poppins';letter-spacing:-.055em;white-space:nowrap}
+#h .vibe{left:70px;top:684px;font:900 110px/1 'Poppins';letter-spacing:-.04em;white-space:nowrap;color:#77777D;
+  -webkit-mask:linear-gradient(180deg,#000 0%,rgba(0,0,0,.25) 100%);mask:linear-gradient(180deg,#000 0%,rgba(0,0,0,.25) 100%)}
+#h .tags{left:72px;top:832px;font:500 25px/1 'Poppins';color:var(--mut);letter-spacing:.01em}
+#h .hd .ses{color:var(--O)}
+#h .rule{background:#2A2A2E}
+#h .ft span{color:var(--mut)} #h .ft u{color:var(--O)}
+
+/* ============ 10. HIGHLIGHTER ============ */
+#l{background:var(--C);color:var(--K)}
+#l .hd .co{border:1.5px solid rgba(13,13,13,.14)}
+#l .hd .ses{color:#9A5A00}
+#l .mark{left:40px;top:446px;width:800px;height:164px;background:var(--O);transform:rotate(-2.2deg);
+  clip-path:polygon(1% 12%,22% 5%,58% 9%,99% 2%,100% 88%,71% 96%,34% 91%,0% 98%)}
+#l .beyond{left:64px;top:404px;font:900 228px/1 'Poppins';letter-spacing:-.055em;white-space:nowrap}
+#l .vibe{left:72px;top:660px;font:600 124px/1 'Poppins';letter-spacing:-.045em;white-space:nowrap;color:#3B3832}
+#l .tags{left:76px;top:830px;font:500 25px/1 'Poppins';color:#6B665D}
+#l .rule{background:var(--K)}
+#l .ft span{color:#57534B} #l .ft u{color:#9A5A00}
+#l .ft .qr{border:2px solid var(--K)}
+
+/* ============ 11. OFF THE EDGE ============ */
+#e{background:var(--K);color:var(--W)}
+#e .hd .ses{color:var(--O)}
+#e .small{left:76px;top:470px;font:700 44px/1 'Poppins';letter-spacing:.3em;color:#8A8A90}
+#e .beyond{left:58px;top:530px;font:900 252px/1 'Poppins';letter-spacing:-.055em;white-space:nowrap;color:var(--O)}
+#e .note{left:76px;top:812px;display:flex;align-items:center;gap:18px;font:500 25px/1 'Poppins';color:var(--mut)}
+#e .note i{display:block;width:150px;height:2px;background:#4A4A50}
+#e .rule{background:#2A2A2E}
+#e .ft span{color:var(--mut)} #e .ft u{color:var(--O)}
+
+/* ============ 12. CURSOR ============ */
+#u{background:var(--O);color:var(--K);--acc:#FFFFFF}
+#u .hd .ses{color:var(--K)}
+#u .gt{left:72px;top:398px;font:800 36px/1 'Poppins';letter-spacing:.22em;opacity:.7}
+#u .beyond{left:62px;top:446px;font:900 228px/1 'Poppins';letter-spacing:-.055em;white-space:nowrap}
+#u .vibe{left:70px;top:672px;font:900 128px/1 'Poppins';letter-spacing:-.045em;white-space:nowrap;display:flex;align-items:center;gap:20px}
+#u .vibe i{display:block;width:22px;height:126px;background:#fff;border-radius:4px}
+#u .tags{left:76px;top:838px;font:600 25px/1 'Poppins';opacity:.75}
+#u .rule{background:var(--K)}
+#u .ft span{opacity:.78} #u .ft u{color:var(--K)}
+#u .ft .qr{border:2px solid var(--K)}
+</style></head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="lg" viewBox="0 0 2807 880"><g fill="currentColor"><path fill-rule="evenodd" d="M241 240L390 240L628 880L461 880ZM176 408L250 630L167 873L164 880L1 880ZM742 559L923 560L960 569L990 590L1001 608L1006 626L1004 666L996 684L982 700L954 713L988 730L1003 748L1012 770L1014 798L1011 816L1002 837L987 854L960 869L926 876L741 876ZM1520 559L1786 559L1786 638L1702 638L1702 876L1603 876L1603 638L1520 638ZM1814 559L1912 559L1912 673L2007 673L2007 559L2106 559L2106 876L2007 876L2007 753L1912 753L1912 876L1813 876ZM2245 559L2360 561L2474 876L2369 876L2354 829L2248 829L2233 876L2129 876ZM2497 559L2596 559L2596 692L2687 559L2799 559L2690 712L2806 876L2688 876L2597 740L2596 876L2497 876ZM842 638L841 683L887 683L898 679L904 672L905 653L899 643L885 638ZM2302 666L2273 754L2330 754ZM842 752L841 796L896 796L909 789L912 768L903 755L894 752Z"/><circle cx="1442" cy="446" r="48"/></g><g style="fill:var(--acc,#F7941D)"><path fill-rule="evenodd" d="M1141 559L1256 560L1371 876L1266 876L1251 829L1145 829L1130 876L1025 876ZM1394 559L1493 560L1493 876L1393 876ZM1198 666L1169 754L1226 754Z"/><circle cx="281.5" cy="88.5" r="87.5"/></g></symbol></svg>
+
+<!-- 9. Horizon -->
+<section class="s" id="h">
+  <div class="abs sun"></div><div class="abs ground"></div><div class="abs line"></div>
+  <div class="abs hd"><div class="l"><svg viewBox="0 0 2807 880" style="color:#fff"><use href="#lg"/></svg><span class="x">×</span><span class="co"><img src="assets/colabs-wordmark.png" alt="Colabs"></span></div><span class="ses">SESSION 8</span></div>
+  <div class="abs beyond">BEYOND</div>
+  <div class="abs vibe">VIBE CODING</div>
+  <div class="abs tags">Claude Code · AI Agents · Live Build</div>
+  <div class="abs rule"></div>
+  <div class="abs ft"><b>Sunday, 13 Dec 2026 · 2:00 – 5:00 PM</b><span>Colabs, DHA Phase 5, Karachi</span><u>Register: Ai-baithak.com · Seats are limited</u>
+    <div class="qr"><img src="assets/qr.png" alt="Registration QR code"></div></div>
+</section>
+
+<!-- 10. Highlighter -->
+<section class="s" id="l">
+  <div class="abs hd"><div class="l"><svg viewBox="0 0 2807 880" style="color:#0D0D0D"><use href="#lg"/></svg><span class="x">×</span><span class="co"><img src="assets/colabs-wordmark.png" alt="Colabs"></span></div><span class="ses">SESSION 8</span></div>
+  <div class="abs mark"></div>
+  <div class="abs beyond">Beyond</div>
+  <div class="abs vibe">vibe coding.</div>
+  <div class="abs tags">Claude Code · AI Agents · Live Build</div>
+  <div class="abs rule"></div>
+  <div class="abs ft"><b>Sunday, 13 Dec 2026 · 2:00 – 5:00 PM</b><span>Colabs, DHA Phase 5, Karachi</span><u>Register: Ai-baithak.com · Seats are limited</u>
+    <div class="qr"><img src="assets/qr.png" alt="Registration QR code"></div></div>
+</section>
+
+<!-- 11. Off the edge -->
+<section class="s" id="e">
+  <div class="abs hd"><div class="l"><svg viewBox="0 0 2807 880" style="color:#fff"><use href="#lg"/></svg><span class="x">×</span><span class="co"><img src="assets/colabs-wordmark.png" alt="Colabs"></span></div><span class="ses">SESSION 8</span></div>
+  <div class="abs small">VIBE CODING</div>
+  <div class="abs beyond">BEYOND</div>
+  <div class="abs note"><i></i>Claude Code · AI Agents · Live Build</div>
+  <div class="abs rule"></div>
+  <div class="abs ft"><b>Sunday, 13 Dec 2026 · 2:00 – 5:00 PM</b><span>Colabs, DHA Phase 5, Karachi</span><u>Register: Ai-baithak.com · Seats are limited</u>
+    <div class="qr"><img src="assets/qr.png" alt="Registration QR code"></div></div>
+</section>
+
+<!-- 12. Cursor -->
+<section class="s" id="u">
+  <div class="abs hd"><div class="l"><svg viewBox="0 0 2807 880" style="color:#0D0D0D"><use href="#lg"/></svg><span class="x">×</span><span class="co"><img src="assets/colabs-wordmark.png" alt="Colabs"></span></div><span class="ses">SESSION 8</span></div>
+  <div class="abs gt">&gt; NEXT PROMPT</div>
+  <div class="abs beyond">Beyond</div>
+  <div class="abs vibe">vibe coding<i></i></div>
+  <div class="abs tags">Claude Code · AI Agents · Live Build</div>
+  <div class="abs rule"></div>
+  <div class="abs ft"><b>Sunday, 13 Dec 2026 · 2:00 – 5:00 PM</b><span>Colabs, DHA Phase 5, Karachi</span><u>Register: Ai-baithak.com · Seats are limited</u>
+    <div class="qr"><img src="assets/qr.png" alt="Registration QR code"></div></div>
+</section>
+</body></html>
