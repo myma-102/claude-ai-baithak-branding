@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AI Baithak Session 8: Beyond Vibe Coding, second set of extra designs</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--K:#0D0D0D;--K2:#17171A;--K3:#2A2A2E;--O:#F7941D;--W:#FFFFFF;--C:#F4EFE4;--mut:#A7A39B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#555;display:flex;flex-wrap:wrap;gap:40px;padding:40px;font-family:'Poppins',sans-serif}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden;flex:none;background:var(--K);color:var(--W);font-family:'Poppins',sans-serif}
+.abs{position:absolute}
+.lg{display:block;height:auto}
+.logos{left:60px;top:58px;display:flex;gap:18px}
+.pillA{display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--O);border-radius:22px;background:var(--K2);width:232px;height:84px}
+.pillC{display:inline-flex;align-items:center;justify-content:center;border-radius:22px;background:#fff;width:200px;height:84px}
+.pillC img{display:block;width:160px;height:62px}
+.ses{right:60px;top:74px;font:800 25px/1 'Poppins';letter-spacing:.18em;color:var(--K);background:var(--O);padding:15px 20px;border-radius:12px}
+.qr{background:#fff;border-radius:20px;padding:14px}
+.qr img{display:block;width:100%;height:auto;image-rendering:pixelated}
+
+/* ============ 5. CHAT ============ */
+#c{background:radial-gradient(800px 600px at 80% 100%,#2A1905,var(--K) 70%)}
+#c .chat{left:60px;top:182px;width:960px;height:566px;background:#131316;border:2px solid var(--K3);border-radius:34px;overflow:hidden}
+#c .hd{height:92px;border-bottom:2px solid var(--K3);display:flex;align-items:center;gap:16px;padding:0 28px;background:#18181C}
+#c .av{width:52px;height:52px;border-radius:50%;background:var(--O);color:var(--K);font:800 21px/52px 'Poppins';text-align:center}
+#c .hd b{font:700 25px/1 'Poppins'}
+#c .hd span{display:block;font:500 17px/1 'Poppins';color:#6FE79F;margin-top:7px}
+#c .msgs{padding:22px 26px;display:flex;flex-direction:column;gap:13px}
+#c .m{max-width:660px;font:600 28px/1.25 'Poppins';padding:17px 24px 16px;border-radius:26px}
+#c .me{align-self:flex-end;background:var(--O);color:var(--K);border-bottom-right-radius:8px}
+#c .ai{align-self:flex-start;background:#26262B;color:#F2F0EC;border-bottom-left-radius:8px}
+#c .oops{background:#fff;color:var(--K);font-weight:700}
+#c .kick{left:60px;top:782px;font:700 29px/1 'Poppins';color:var(--mut)}
+#c .kick b{color:var(--W)}
+#c h1{left:56px;top:826px;font:900 112px/.94 'Poppins';letter-spacing:-.04em}
+#c h1 b{color:var(--O);font-weight:900}
+#c .card{left:60px;top:1062px;width:960px;height:232px;border:2px solid var(--O);border-radius:30px;background:rgba(13,13,13,.72)}
+#c .card .qr{position:absolute;left:20px;top:20px;width:190px;border-radius:16px;padding:11px}
+#c .card b{position:absolute;left:240px;top:30px;font:800 35px/1.1 'Poppins';letter-spacing:-.02em;white-space:nowrap}
+#c .card span{position:absolute;left:240px;top:80px;font:500 25px/1 'Poppins';color:var(--mut)}
+#c .card u{position:absolute;left:240px;top:136px;text-decoration:none;font:800 32px/1 'Poppins';color:var(--O)}
+#c .card i{position:absolute;left:240px;top:182px;font:500 normal 21px/1 'Poppins';color:var(--mut)}
+
+/* ============ 6. ROUTE MAP ============ */
+#m{background:#0B0B0D}
+#m .grid{inset:0;background:
+  repeating-linear-gradient(28deg,rgba(255,255,255,.035) 0 2px,transparent 2px 92px),
+  repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 2px,transparent 2px 120px)}
+#m .fade{inset:0;background:linear-gradient(180deg,var(--K) 0%,rgba(13,13,13,.2) 34%,rgba(13,13,13,.2) 68%,var(--K) 84%)}
+#m .lab{left:60px;top:196px;font:700 21px/1 'Poppins';letter-spacing:.24em;color:var(--O)}
+#m h1{left:56px;top:230px;font:900 110px/.94 'Poppins';letter-spacing:-.04em}
+#m h1 b{color:var(--O);font-weight:900}
+#m svg.route{left:0;top:440px;width:1080px;height:580px}
+#m .n{font:700 25px/1.15 'Poppins';white-space:nowrap}
+#m .n small{display:block;font:700 15px/1 'Poppins';letter-spacing:.22em;color:var(--mut);margin-bottom:8px}
+#m .n.start{color:#9A9AA0}
+#m .n.dest{font:800 31px/1.1 'Poppins'}
+#m .n.dest small{color:var(--O)}
+#m .n.dest span{display:block;font:500 21px/1.2 'Poppins';color:var(--mut);margin-top:4px}
+#m .bot{left:60px;top:1066px;width:960px;display:grid;grid-template-columns:1fr 1fr 214px;gap:0;align-items:start}
+#m .bot div{padding-top:22px;border-top:3px solid var(--O);margin-right:30px}
+#m .bot small{display:block;font:700 18px/1 'Poppins';letter-spacing:.24em;color:var(--O)}
+#m .bot b{display:block;font:800 37px/1.08 'Poppins';letter-spacing:-.02em;margin-top:12px;white-space:nowrap}
+#m .bot span{display:block;font:500 22px/1.25 'Poppins';color:var(--mut);margin-top:6px}
+#m .bot .qr{width:214px;margin:0;padding:12px;border-top:0;border-radius:18px}
+#m .reg{left:60px;top:1262px;font:700 26px/1 'Poppins'}
+#m .reg b{color:var(--O);font-weight:800}
+#m .reg span{color:var(--mut);font-weight:500}
+
+/* ============ 7. ORANGE POSTER WITH STICKERS ============ */
+#o{background:var(--O);color:var(--K)}
+#o .pillA{background:var(--K);border-color:var(--K)}
+#o .ses{background:var(--K);color:var(--O)}
+#o .big{left:44px;font:900 244px/1 'Poppins';letter-spacing:-.055em;color:var(--K);white-space:nowrap}
+#o .l1{top:176px} #o .l2{top:386px} #o .l3{top:596px}
+#o .st{display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 14px 0 rgba(13,13,13,.16)}
+#o .s8{left:716px;top:392px;width:262px;height:262px;border-radius:50%;background:#fff;transform:rotate(11deg);flex-direction:column;border:6px solid var(--K)}
+#o .s8 small{font:800 22px/1 'Poppins';letter-spacing:.22em}
+#o .s8 b{font:900 150px/.86 'Poppins';letter-spacing:-.04em;margin-top:6px}
+#o .date{left:330px;top:574px;transform:rotate(-5deg);background:var(--K);color:#fff;font:800 37px/1 'Poppins';letter-spacing:.02em;padding:22px 30px;border-radius:99px;white-space:nowrap}
+#o .date i{font-style:normal;color:var(--O);margin:0 8px}
+#o .time{left:700px;top:752px;transform:rotate(5deg);background:var(--C);color:var(--K);font:800 37px/1 'Poppins';padding:22px 28px;border-radius:18px;border:5px solid var(--K);white-space:nowrap}
+#o .tags{left:60px;top:872px;font:800 29px/1 'Poppins';letter-spacing:-.005em}
+#o .tags i{font-style:normal;margin:0 9px;opacity:.55}
+#o .panel{left:60px;top:968px;width:960px;height:322px;background:var(--K);border-radius:36px;color:#fff}
+#o .panel .qr{position:absolute;left:26px;top:26px;width:270px;border-radius:20px;padding:15px}
+#o .panel>small{position:absolute;left:330px;top:34px;font:700 19px/1 'Poppins';letter-spacing:.24em;color:var(--O)}
+#o .panel b{position:absolute;left:330px;top:64px;font:800 54px/1 'Poppins';letter-spacing:-.03em}
+#o .panel span{position:absolute;left:330px;top:124px;font:500 26px/1 'Poppins';color:var(--mut)}
+#o .panel u{position:absolute;left:330px;top:190px;text-decoration:none;font:800 44px/1 'Poppins';color:var(--O);white-space:nowrap}
+#o .panel u small{position:static;display:block;font:700 19px/1 'Poppins';letter-spacing:.24em;color:#fff;margin-bottom:12px}
+#o .panel em{position:absolute;left:330px;top:276px;font:500 normal 22px/1 'Poppins';color:var(--mut)}
+
+/* ============ 8. THE CLOCK ============ */
+#k{background:radial-gradient(700px 700px at 50% 58%,#20140A,var(--K) 72%)}
+#k .lab{left:60px;top:196px;font:700 21px/1 'Poppins';letter-spacing:.24em;color:var(--O)}
+#k h1{left:56px;top:230px;font:900 100px/.94 'Poppins';letter-spacing:-.04em;white-space:nowrap}
+#k h1 b{color:var(--O);font-weight:900}
+#k svg.clock{left:230px;top:440px;width:640px;height:640px}
+#k .t2{left:826px;top:552px;font:800 40px/1 'Poppins';letter-spacing:-.02em;white-space:nowrap}
+#k .t2 small,#k .t5 small{display:block;font:700 16px/1 'Poppins';letter-spacing:.22em;color:var(--O);margin-bottom:8px}
+#k .t5{left:770px;top:1002px;font:800 40px/1 'Poppins';letter-spacing:-.02em;white-space:nowrap}
+#k .hrs{left:60px;top:650px;width:150px;font:900 120px/.86 'Poppins';letter-spacing:-.05em;color:var(--O)}
+#k .hrs small{display:block;font:700 19px/1.3 'Poppins';letter-spacing:.2em;color:#fff;margin-top:14px}
+#k .bot{left:60px;top:1128px;width:960px;height:168px}
+#k .bot .qr{position:absolute;right:0;top:-12px;width:186px;border-radius:16px;padding:11px}
+#k .bot b{position:absolute;left:0;top:0;font:800 46px/1 'Poppins';letter-spacing:-.025em;white-space:nowrap}
+#k .bot b i{font-style:normal;color:var(--O)}
+#k .bot span{position:absolute;left:0;top:60px;font:500 27px/1 'Poppins';color:var(--mut)}
+#k .bot u{position:absolute;left:0;top:116px;text-decoration:none;font:800 30px/1 'Poppins';color:var(--O)}
+#k .bot u span{position:static;font:500 22px/1 'Poppins';color:var(--mut);margin-left:10px}
+</style></head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="lg" viewBox="0 0 2807 880"><g fill="currentColor"><path fill-rule="evenodd" d="M241 240L390 240L628 880L461 880ZM176 408L250 630L167 873L164 880L1 880ZM742 559L923 560L960 569L990 590L1001 608L1006 626L1004 666L996 684L982 700L954 713L988 730L1003 748L1012 770L1014 798L1011 816L1002 837L987 854L960 869L926 876L741 876ZM1520 559L1786 559L1786 638L1702 638L1702 876L1603 876L1603 638L1520 638ZM1814 559L1912 559L1912 673L2007 673L2007 559L2106 559L2106 876L2007 876L2007 753L1912 753L1912 876L1813 876ZM2245 559L2360 561L2474 876L2369 876L2354 829L2248 829L2233 876L2129 876ZM2497 559L2596 559L2596 692L2687 559L2799 559L2690 712L2806 876L2688 876L2597 740L2596 876L2497 876ZM842 638L841 683L887 683L898 679L904 672L905 653L899 643L885 638ZM2302 666L2273 754L2330 754ZM842 752L841 796L896 796L909 789L912 768L903 755L894 752Z"/><circle cx="1442" cy="446" r="48"/></g><g fill="#F7941D"><path fill-rule="evenodd" d="M1141 559L1256 560L1371 876L1266 876L1251 829L1145 829L1130 876L1025 876ZM1394 559L1493 560L1493 876L1393 876ZM1198 666L1169 754L1226 754Z"/><circle cx="281.5" cy="88.5" r="87.5"/></g></symbol></svg>
+
+<!-- 5. Chat -->
+<section class="s" id="c">
+  <div class="abs logos"><span class="pillA"><svg class="lg" style="width:170px;color:#fff" viewBox="0 0 2807 880"><use href="#lg"/></svg></span><span class="pillC"><img src="assets/colabs-wordmark.png" alt="Colabs"></span></div>
+  <div class="abs ses">SESSION 8</div>
+  <div class="abs chat">
+    <div class="hd"><div class="av">AI</div><div><b>AI</b><span>online</span></div></div>
+    <div class="msgs">
+      <div class="m me">bhai ek app bana do</div>
+      <div class="m ai">Ban gayi. Chala ke dekho.</div>
+      <div class="m me">chal gayi!! bas ek button aur add kar do</div>
+      <div class="m ai">Kar diya.</div>
+      <div class="m me oops">ab kuch bhi nahi chal raha, aur mujhe pata nahi kyun</div>
+    </div>
+  </div>
+  <div class="abs kick">Vibe coding yahan tak aati hai. <b>Aage?</b></div>
+  <h1 class="abs">BEYOND<br><b>VIBE CODING</b></h1>
+  <div class="abs card">
+    <div class="qr"><img src="assets/qr.png" alt="Registration QR code"></div>
+    <b>Sunday, 13 Dec · 2:00 – 5:00 PM</b><span>Colabs, DHA Phase 5, Karachi</span>
+    <u>Scan to register · Ai-baithak.com</u><i>@ai_baithak · Seats are limited</i>
+  </div>
+</section>
+
+<!-- 6. Route map -->
+<section class="s" id="m">
+  <div class="abs grid"></div><div class="abs fade"></div>
+  <div class="abs logos"><span class="pillA"><svg class="lg" style="width:170px;color:#fff" viewBox="0 0 2807 880"><use href="#lg"/></svg></span><span class="pillC"><img src="assets/colabs-wordmark.png" alt="Colabs"></span></div>
+  <div class="abs ses">SESSION 8</div>
+  <div class="abs lab">THE ROUTE</div>
+  <h1 class="abs">BEYOND<br><b>VIBE CODING</b></h1>
+  <svg class="abs route" viewBox="0 0 1080 580" fill="none">
+    <path d="M130 470 C 230 470, 250 330, 350 315 S 500 440, 590 410 S 690 215, 790 225 S 900 220, 930 150" stroke="#F7941D" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 22"/>
+    <circle cx="130" cy="470" r="20" fill="#0B0B0D" stroke="#9A9AA0" stroke-width="6"/>
+    <g font-family="Poppins" font-weight="800" font-size="24" text-anchor="middle" fill="#0D0D0D">
+      <circle cx="350" cy="315" r="27" fill="#F7941D"/><text x="350" y="324">1</text>
+      <circle cx="590" cy="410" r="27" fill="#F7941D"/><text x="590" y="419">2</text>
+      <circle cx="790" cy="225" r="27" fill="#F7941D"/><text x="790" y="234">3</text>
+    </g>
+    <path d="M930 150c-34-46-56-78-56-108a56 56 0 1 1 112 0c0 30-22 62-56 108z" fill="#F7941D"/>
+    <circle cx="930" cy="44" r="21" fill="#0B0B0D"/>
+  </svg>
+  <div class="abs n start" style="left:92px;top:948px"><small>YOU ARE HERE</small>Vibe coding</div>
+  <div class="abs n" style="left:300px;top:810px"><small>STOP 1</small>Claude Code</div>
+  <div class="abs n" style="left:540px;top:904px"><small>STOP 2</small>AI Agents</div>
+  <div class="abs n" style="left:578px;top:590px"><small>STOP 3</small>Live Build</div>
+  <div class="abs n dest" style="left:632px;top:452px;text-align:right;width:220px"><small>DESTINATION</small>COLABS<span>DHA Phase 5</span></div>
+  <div class="abs bot">
+    <div><small>DATE</small><b>13 Dec 2026</b><span>Sunday</span></div>
+    <div><small>TIME</small><b>2:00 – 5:00 PM</b><span>Be there on time</span></div>
+    <div class="qr"><img src="assets/qr.png" alt="Registration QR code"></div>
+  </div>
+  <div class="abs reg">Scan to register · <b>Ai-baithak.com</b> <span>· Seats are limited</span></div>
+</section>
+
+<!-- 7. Orange poster with stickers -->
+<section class="s" id="o">
+  <div class="abs logos"><span class="pillA"><svg class="lg" style="width:170px;color:#fff" viewBox="0 0 2807 880"><use href="#lg"/></svg></span><span class="pillC"><img src="assets/colabs-wordmark.png" alt="Colabs"></span></div>
+  <div class="abs ses">AI BAITHAK</div>
+  <div class="abs big l1">BEYOND</div>
+  <div class="abs big l2">VIBE</div>
+  <div class="abs big l3">CODING</div>
+  <div class="abs st s8"><small>SESSION</small><b>8</b></div>
+  <div class="abs st date">13 DEC<i>•</i>SUNDAY</div>
+  <div class="abs st time">2:00 – 5:00 PM</div>
+  <div class="abs tags">Claude Code<i>•</i>AI Agents<i>•</i>Live Build</div>
+  <div class="abs panel">
+    <div class="qr"><img src="assets/qr.png" alt="Registration QR code"></div>
+    <small>LOCATION</small><b>COLABS</b><span>DHA Phase 5, Karachi</span>
+    <u><small>SCAN TO REGISTER</small>Ai-baithak.com</u><em>@ai_baithak · Seats are limited</em>
+  </div>
+</section>
+
+<!-- 8. The clock -->
+<section class="s" id="k">
+  <div class="abs logos"><span class="pillA"><svg class="lg" style="width:170px;color:#fff" viewBox="0 0 2807 880"><use href="#lg"/></svg></span><span class="pillC"><img src="assets/colabs-wordmark.png" alt="Colabs"></span></div>
+  <div class="abs ses">SESSION 8</div>
+  <div class="abs lab">BLOCK YOUR SUNDAY</div>
+  <h1 class="abs">BEYOND<br><b>VIBE CODING</b></h1>
+  <svg class="abs clock" id="clock" viewBox="0 0 700 700"></svg>
+  <div class="abs hrs">3<small>HOURS,<br>ONE LIVE<br>BUILD</small></div>
+  <div class="abs t2"><small>START</small>2:00 PM</div>
+  <div class="abs t5"><small>WRAP</small>5:00 PM</div>
+  <div class="abs bot">
+    <b>Sunday, <i>13 Dec 2026</i></b><span>Colabs, DHA Phase 5, Karachi</span>
+    <u>Scan to register · Ai-baithak.com<span>· Seats are limited</span></u>
+    <div class="qr"><img src="assets/qr.png" alt="Registration QR code"></div>
+  </div>
+</section>
+
+<script>
+// Clock: the orange wedge covers 2:00 to 5:00.
+(function(){
+  var cx=350, cy=350, R=300, out='';
+  function pt(deg, r){ var a=deg*Math.PI/180; return [(cx+r*Math.sin(a)).toFixed(1),(cy-r*Math.cos(a)).toFixed(1)]; }
+  out+='<circle cx="350" cy="350" r="318" fill="#111114" stroke="#2A2A2E" stroke-width="4"/>';
+  var a=pt(60,R), b=pt(150,R);
+  out+='<path d="M350 350 L'+a[0]+' '+a[1]+' A'+R+' '+R+' 0 0 1 '+b[0]+' '+b[1]+' Z" fill="#F7941D"/>';
+  for(var h=0;h<12;h++){ var p1=pt(h*30,R-(h%3===0?44:26)), p2=pt(h*30,R-8), inW=(h>=2&&h<=5);
+    out+='<line x1="'+p1[0]+'" y1="'+p1[1]+'" x2="'+p2[0]+'" y2="'+p2[1]+'" stroke="'+(inW?'#0D0D0D':'#6A6A70')+'" stroke-width="'+(h%3===0?9:5)+'" stroke-linecap="round"/>'; }
+  [[0,'12'],[90,'3'],[180,'6'],[270,'9']].forEach(function(n){ var p=pt(n[0],R-84);
+    out+='<text x="'+p[0]+'" y="'+(+p[1]+19)+'" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="54" fill="'+(n[0]===90?'#0D0D0D':'#E9E6DF')+'">'+n[1]+'</text>'; });
+  var hh=pt(60,132), mh=pt(0,178);
+  out+='<line x1="350" y1="350" x2="'+mh[0]+'" y2="'+mh[1]+'" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>';
+  out+='<line x1="350" y1="350" x2="'+hh[0]+'" y2="'+hh[1]+'" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round"/>';
+  out+='<circle cx="350" cy="350" r="22" fill="#FFFFFF"/><circle cx="350" cy="350" r="8" fill="#0D0D0D"/>';
+  document.getElementById('clock').innerHTML=out;
+})();
+</script>
+</body></html>
