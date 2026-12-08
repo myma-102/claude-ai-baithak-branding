@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AI Baithak Session 8: Beyond Vibe Coding, extra designs</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--K:#0D0D0D;--K2:#17171A;--K3:#2A2A2E;--O:#F7941D;--W:#FFFFFF;--C:#F4EFE4;--mut:#A7A39B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#555;display:flex;flex-wrap:wrap;gap:40px;padding:40px;font-family:'Poppins',sans-serif}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden;flex:none;background:var(--K);color:var(--W);font-family:'Poppins',sans-serif}
+.abs{position:absolute}
+.lg{display:block;height:auto}
+.pillA{display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--O);border-radius:22px;background:var(--K2)}
+.pillC{display:inline-flex;align-items:center;justify-content:center;border-radius:22px;background:#fff}
+.pillC img{display:block;width:160px;height:62px}
+.lab{font:700 21px/1 'Poppins';letter-spacing:.24em;color:var(--O);text-transform:uppercase}
+.qr{background:#fff;border-radius:22px;padding:16px}
+.qr img{display:block;width:100%;height:auto;image-rendering:pixelated}
+
+/* ============ 1. TICKET ============ */
+#t{background:radial-gradient(900px 700px at 50% 42%,#2B1B07 0%,#130D06 55%,var(--K) 100%)}
+#t .bigno{left:-30px;top:-70px;font:900 620px/1 'Poppins';letter-spacing:-.06em;color:transparent;-webkit-text-stroke:3px rgba(247,148,29,.16)}
+#t .tk{left:105px;top:118px;width:870px;height:1114px;transform:rotate(-3deg);filter:drop-shadow(0 40px 60px rgba(0,0,0,.6))}
+#t .body{position:absolute;inset:0;background:var(--C);border-radius:38px;color:var(--K);
+  -webkit-mask:radial-gradient(circle 30px at 0 800px,transparent 29px,#000 30px) left/51% 100% no-repeat,radial-gradient(circle 30px at 100% 800px,transparent 29px,#000 30px) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 30px at 0 800px,transparent 29px,#000 30px) left/51% 100% no-repeat,radial-gradient(circle 30px at 100% 800px,transparent 29px,#000 30px) right/51% 100% no-repeat}
+#t .top{position:absolute;left:24px;right:24px;top:24px;height:118px;border-radius:22px;background:var(--K);display:flex;align-items:center;justify-content:space-between;padding:0 26px}
+#t .top .l{display:flex;align-items:center;gap:18px}
+#t .top .x{font:700 26px/1 'Poppins';color:var(--O)}
+#t .top .pillC{width:190px;height:70px;border-radius:14px}
+#t .top .no{font:800 24px/1 'Poppins';letter-spacing:.2em;color:var(--K);background:var(--O);padding:15px 20px;border-radius:12px}
+#t .admit{position:absolute;left:46px;top:182px;font:800 22px/1 'Poppins';letter-spacing:.34em;color:#9A5A00}
+#t .star{position:absolute;right:46px;top:182px;font:700 22px/1 'Poppins';letter-spacing:.2em;color:#6C675E}
+#t h1{position:absolute;left:42px;top:230px;font:900 168px/.9 'Poppins';letter-spacing:-.04em;color:var(--K)}
+#t h2{position:absolute;left:46px;top:392px;font:900 112px/1 'Poppins';letter-spacing:-.035em;color:var(--K);background:var(--O);padding:14px 26px 8px;border-radius:20px}
+#t .tags{position:absolute;left:48px;top:560px;font:700 29px/1 'Poppins';color:#3A372F;letter-spacing:-.005em}
+#t .tags i{font-style:normal;color:#C56F00;margin:0 10px}
+#t .grid{position:absolute;left:46px;right:46px;top:630px;display:grid;grid-template-columns:1fr 1fr 1.25fr;border-top:3px solid var(--K)}
+#t .grid div{padding:20px 18px 0 0}
+#t .grid div+div{padding-left:22px;border-left:2px solid rgba(13,13,13,.25)}
+#t .grid small{display:block;font:800 17px/1 'Poppins';letter-spacing:.24em;color:#9A5A00}
+#t .grid b{display:block;font:800 35px/1.08 'Poppins';letter-spacing:-.02em;margin-top:12px;white-space:nowrap}
+#t .grid span{display:block;font:500 22px/1.2 'Poppins';color:#57534B;margin-top:8px}
+#t .perf{position:absolute;left:44px;right:44px;top:799px;border-top:4px dashed rgba(13,13,13,.4)}
+#t .stub{position:absolute;left:46px;right:46px;top:838px;display:flex;align-items:center;gap:30px}
+#t .stub .qr{width:236px;border-radius:18px;padding:14px;border:3px solid var(--K);flex:none}
+#t .stub .tx small{display:block;font:700 27px/1 'Poppins';color:#57534B}
+#t .stub .tx b{display:block;font:800 56px/1 'Poppins';letter-spacing:-.03em;margin-top:8px}
+#t .stub .tx u{display:block;text-decoration:none;font:800 35px/1 'Poppins';color:#C56F00;margin-top:14px}
+#t .stub .tx em{display:block;font:500 normal 22px/1 'Poppins';color:#57534B;margin-top:14px}
+#t .bar{position:absolute;right:46px;top:842px;width:74px;height:228px;background:repeating-linear-gradient(180deg,var(--K) 0 5px,transparent 5px 9px,var(--K) 9px 11px,transparent 11px 18px,var(--K) 18px 26px,transparent 26px 30px,var(--K) 30px 33px,transparent 33px 41px)}
+#t .foot{left:0;right:0;top:1284px;text-align:center;font:600 24px/1 'Poppins';color:var(--mut);letter-spacing:.04em}
+#t .foot b{color:var(--O);font-weight:700}
+
+/* ============ 2. BEYOND THE FRAME ============ */
+#b{background:var(--K)}
+#b .glow{left:300px;top:120px;width:900px;height:700px;background:radial-gradient(closest-side,rgba(247,148,29,.2),rgba(247,148,29,0))}
+#b .logos{left:60px;top:58px;display:flex;gap:18px}
+#b .pillA{width:232px;height:84px}
+#b .pillC{width:200px;height:84px}
+#b .ses{right:60px;top:74px;text-align:right;font:800 30px/1.15 'Poppins';letter-spacing:.02em}
+#b .ses b{color:var(--O)}
+#b .frame{left:60px;top:574px;width:960px;height:272px;border:5px dashed #5B5B60;border-radius:34px}
+#b .frame .tab{position:absolute;left:auto;right:34px;top:-23px;background:var(--K);padding:8px 16px;font:700 21px/1 'Poppins';letter-spacing:.22em;color:#8F8F95}
+#b .vibe{left:60px;top:650px;width:960px;text-align:center;font:900 132px/1 'Poppins';letter-spacing:-.03em;color:transparent;-webkit-text-stroke:3px #8F8F95;white-space:nowrap}
+#b .here{left:108px;top:786px;display:flex;align-items:center;gap:12px;font:700 20px/1 'Poppins';letter-spacing:.2em;color:#8F8F95}
+#b .here i{width:16px;height:16px;border-radius:50%;background:#8F8F95;display:block}
+#b .beyond{left:46px;top:372px;font:900 240px/1 'Poppins';letter-spacing:-.05em;color:var(--O);transform:rotate(-7deg);transform-origin:left bottom;white-space:nowrap;text-shadow:0 18px 50px rgba(0,0,0,.55)}
+#b .arrow{left:880px;top:214px;width:130px;height:130px}
+#b .tags{left:60px;top:900px;display:flex;gap:12px}
+#b .tags span{font:700 25px/1 'Poppins';border:2px solid var(--O);border-radius:99px;padding:15px 22px 14px;white-space:nowrap}
+#b .info{left:60px;top:1010px;width:610px}
+#b .info div{display:grid;grid-template-columns:150px 1fr;align-items:baseline;padding:17px 0;border-top:2px solid var(--K3)}
+#b .info small{font:700 18px/1 'Poppins';letter-spacing:.24em;color:var(--O)}
+#b .info b{font:700 31px/1.1 'Poppins';letter-spacing:-.01em}
+#b .info b span{font-weight:500;color:var(--mut);font-size:24px}
+#b .qr{right:60px;top:1004px;width:230px}
+#b .reg{right:60px;top:1250px;width:230px;text-align:center;font:700 22px/1.25 'Poppins'}
+#b .reg b{display:block;color:var(--O);font-weight:800}
+
+/* ============ 3. DIFF ============ */
+#d{background:#0B0B0D}
+#d .logos{left:60px;top:58px;display:flex;gap:18px}
+#d .pillA{width:232px;height:84px}
+#d .pillC{width:200px;height:84px}
+#d .ses{right:60px;top:86px;font:800 26px/1 'Poppins';letter-spacing:.18em;color:var(--K);background:var(--O);padding:15px 20px;border-radius:12px}
+#d .lab{left:60px;top:204px}
+#d h1{left:56px;top:240px;font:900 124px/.94 'Poppins';letter-spacing:-.04em}
+#d h1 b{color:var(--O);font-weight:900}
+#d .rows{left:60px;top:508px;width:960px;display:flex;flex-direction:column;gap:12px}
+#d .r{height:98px;border-radius:18px;display:grid;grid-template-columns:86px 1fr auto;align-items:center;font:800 50px/1 'JetBrains Mono',monospace;letter-spacing:-.03em;padding-right:30px}
+#d .r i{font-style:normal;text-align:center;font-weight:800}
+#d .r small{font:700 20px/1 'Poppins';letter-spacing:.2em}
+#d .minus{background:rgba(255,82,82,.13);color:#FF7B7B;border:2px solid rgba(255,82,82,.4)}
+#d .minus span{text-decoration:line-through;text-decoration-thickness:5px}
+#d .plus{background:rgba(64,214,125,.12);color:#6FE79F;border:2px solid rgba(64,214,125,.38)}
+#d .sum{left:60px;top:958px;font:600 25px/1 'JetBrains Mono',monospace;color:var(--mut)}
+#d .sum b{color:#6FE79F} #d .sum u{text-decoration:none;color:#FF7B7B}
+#d .card{left:60px;top:1020px;width:960px;height:270px;border:2px solid var(--O);border-radius:30px;background:linear-gradient(120deg,#17120B,#241606)}
+#d .card .qr{position:absolute;left:24px;top:24px;width:222px;border-radius:18px;padding:13px}
+#d .card .c1{position:absolute;left:278px;top:34px}
+#d .card .c1 small{display:block;font:700 19px/1 'Poppins';letter-spacing:.24em;color:var(--O)}
+#d .card .c1 b{display:block;font:800 38px/1.1 'Poppins';letter-spacing:-.02em;margin-top:10px;white-space:nowrap}
+#d .card .c1 span{display:block;font:500 24px/1.25 'Poppins';color:var(--mut);margin-top:6px}
+#d .card .c2{position:absolute;left:278px;top:176px;font:800 34px/1 'Poppins';color:var(--O)}
+#d .card .c3{position:absolute;left:278px;top:222px;font:500 21px/1 'Poppins';color:var(--mut)}
+
+/* ============ 4. PHOTO: BACK AT COLABS ============ */
+#p{background:var(--K)}
+#p .ph{left:0;top:0;width:1080px;height:800px;background:url(assets/session7-colabs.jpg) 46% 30%/cover no-repeat;filter:saturate(.9) contrast(1.05)}
+#p .shade{left:0;top:0;width:1080px;height:802px;background:linear-gradient(180deg,rgba(13,13,13,.9) 0%,rgba(13,13,13,.5) 15%,rgba(13,13,13,.12) 30%,rgba(13,13,13,.2) 55%,rgba(13,13,13,.86) 82%,rgba(13,13,13,1) 100%)}
+#p .logos{left:60px;top:54px;display:flex;gap:16px}
+#p .pillA{width:232px;height:84px;background:rgba(13,13,13,.86)}
+#p .pillC{width:200px;height:84px}
+#p .ses{right:60px;top:70px;font:800 24px/1 'Poppins';letter-spacing:.18em;color:var(--K);background:var(--O);padding:16px 20px;border-radius:12px}
+#p .where{left:60px;top:556px;display:flex;align-items:center;gap:12px;font:700 20px/1 'Poppins';letter-spacing:.18em;background:rgba(13,13,13,.78);padding:13px 18px;border-radius:99px}
+#p .where i{width:11px;height:11px;border-radius:50%;background:var(--O);display:block}
+#p .kick{left:60px;top:626px;font:700 33px/1 'Poppins';letter-spacing:-.005em;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+#p .kick b{color:var(--O);font-weight:800}
+#p h1{left:54px;top:676px;font:900 142px/.92 'Poppins';letter-spacing:-.04em;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#p h1 b{color:var(--O);font-weight:900;display:block}
+#p .tags{left:60px;top:958px;font:600 28px/1 'Poppins';color:#E5E1D8}
+#p .tags i{font-style:normal;color:var(--O);margin:0 10px}
+#p .strip{left:0;top:1030px;width:1080px;height:320px;background:var(--O);color:var(--K)}
+#p .strip .cols{position:absolute;left:60px;top:38px;width:700px;display:grid;grid-template-columns:1fr 1fr;gap:26px 30px}
+#p .strip small{display:block;font:800 17px/1 'Poppins';letter-spacing:.24em;opacity:.72}
+#p .strip b{display:block;font:800 36px/1.05 'Poppins';letter-spacing:-.02em;margin-top:9px;white-space:nowrap}
+#p .strip span{display:block;font:600 21px/1.2 'Poppins';margin-top:5px;opacity:.82}
+#p .strip .qr{position:absolute;right:60px;top:36px;width:206px;border-radius:18px;padding:12px}
+#p .strip .scan{position:absolute;right:60px;top:256px;width:206px;text-align:center;font:800 19px/1 'Poppins';letter-spacing:.08em}
+</style></head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="lg" viewBox="0 0 2807 880"><g fill="currentColor"><path fill-rule="evenodd" d="M241 240L390 240L628 880L461 880ZM176 408L250 630L167 873L164 880L1 880ZM742 559L923 560L960 569L990 590L1001 608L1006 626L1004 666L996 684L982 700L954 713L988 730L1003 748L1012 770L1014 798L1011 816L1002 837L987 854L960 869L926 876L741 876ZM1520 559L1786 559L1786 638L1702 638L1702 876L1603 876L1603 638L1520 638ZM1814 559L1912 559L1912 673L2007 673L2007 559L2106 559L2106 876L2007 876L2007 753L1912 753L1912 876L1813 876ZM2245 559L2360 561L2474 876L2369 876L2354 829L2248 829L2233 876L2129 876ZM2497 559L2596 559L2596 692L2687 559L2799 559L2690 712L2806 876L2688 876L2597 740L2596 876L2497 876ZM842 638L841 683L887 683L898 679L904 672L905 653L899 643L885 638ZM2302 666L2273 754L2330 754ZM842 752L841 796L896 796L909 789L912 768L903 755L894 752Z"/><circle cx="1442" cy="446" r="48"/></g><g fill="#F7941D"><path fill-rule="evenodd" d="M1141 559L1256 560L1371 876L1266 876L1251 829L1145 829L1130 876L1025 876ZM1394 559L1493 560L1493 876L1393 876ZM1198 666L1169 754L1226 754Z"/><circle cx="281.5" cy="88.5" r="87.5"/></g></symbol></svg>
+
+<!-- 1. Ticket -->
+<section class="s" id="t">
+  <div class="abs bigno">08</div>
+  <div class="abs tk"><div class="body">
+    <div class="top"><div class="l"><svg class="lg" style="width:178px;color:#fff" viewBox="0 0 2807 880"><use href="#lg"/></svg><span class="x">×</span><span class="pillC"><img src="assets/colabs-wordmark.png" alt="Colabs"></span></div><span class="no">SESSION 08</span></div>
+    <div class="admit">ADMIT ONE</div><div class="star">KARACHI · 2026</div>
+    <h1>BEYOND</h1>
+    <h2>VIBE CODING</h2>
+    <div class="tags">Claude Code<i>•</i>AI Agents<i>•</i>Live Build</div>
+    <div class="grid">
+      <div><small>DATE</small><b>13 Dec 2026</b><span>Sunday</span></div>
+      <div><small>TIME</small><b>2:00 – 5:00</b><span>PM, be on time</span></div>
+      <div><small>VENUE</small><b>COLABS</b><span>DHA Phase 5, Karachi</span></div>
+    </div>
+    <div class="perf"></div>
+    <div class="stub"><div class="qr"><img src="assets/qr.png" alt="Registration QR code"></div>
+      <div class="tx"><small>Scan for</small><b>Registration</b><u>Ai-baithak.com</u><em>Seats are limited</em></div></div>
+    <div class="bar"></div>
+  </div></div>
+  <div class="abs foot">@ai_baithak · <b>Your seat is not booked until you register</b></div>
+</section>
+
+<!-- 2. Beyond the frame -->
+<section class="s" id="b">
+  <div class="abs glow"></div>
+  <div class="abs logos"><span class="pillA"><svg class="lg" style="width:170px;color:#fff" viewBox="0 0 2807 880"><use href="#lg"/></svg></span><span class="pillC"><img src="assets/colabs-wordmark.png" alt="Colabs"></span></div>
+  <div class="abs ses">AI BAITHAK<br><b>SESSION 8</b></div>
+  <div class="abs frame"><span class="tab">LEVEL 1</span></div>
+  <div class="abs vibe">VIBE CODING</div>
+  <div class="abs here"><i></i>YOU ARE HERE</div>
+  <div class="abs beyond">BEYOND</div>
+  <svg class="abs arrow" viewBox="0 0 210 210" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M34 176 170 40"/><path d="M78 36h96v96"/></svg>
+  <div class="abs tags"><span>Claude Code</span><span>AI Agents</span><span>Live Build</span></div>
+  <div class="abs info">
+    <div><small>DATE</small><b>Sunday, 13 Dec 2026</b></div>
+    <div><small>TIME</small><b>2:00 – 5:00 PM</b></div>
+    <div><small>VENUE</small><b>COLABS <span>DHA Phase 5, Karachi</span></b></div>
+  </div>
+  <div class="abs qr"><img src="assets/qr.png" alt="Registration QR code"></div>
+  <div class="abs reg">Scan to register<b>Ai-baithak.com</b></div>
+</section>
+
+<!-- 3. Diff -->
+<section class="s" id="d">
+  <div class="abs logos"><span class="pillA"><svg class="lg" style="width:170px;color:#fff" viewBox="0 0 2807 880"><use href="#lg"/></svg></span><span class="pillC"><img src="assets/colabs-wordmark.png" alt="Colabs"></span></div>
+  <div class="abs ses">SESSION 8</div>
+  <div class="abs lab">Topic</div>
+  <h1 class="abs">BEYOND<br><b>VIBE CODING</b></h1>
+  <div class="abs rows">
+    <div class="r minus"><i>−</i><span>just vibes</span><small>REMOVED</small></div>
+    <div class="r plus"><i>+</i><span>Claude Code</span><small>ADDED</small></div>
+    <div class="r plus"><i>+</i><span>AI Agents</span><small>ADDED</small></div>
+    <div class="r plus"><i>+</i><span>Live Build</span><small>ADDED</small></div>
+  </div>
+  <div class="abs sum">session_08 · <b>3 additions</b> · <u>1 deletion</u></div>
+  <div class="abs card">
+    <div class="qr"><img src="assets/qr.png" alt="Registration QR code"></div>
+    <div class="c1"><small>SUNDAY · 13 DEC 2026</small><b>2:00 – 5:00 PM · COLABS</b><span>DHA Phase 5, Karachi</span></div>
+    <div class="c2">Scan to register · Ai-baithak.com</div>
+    <div class="c3">@ai_baithak · Seats are limited</div>
+  </div>
+</section>
+
+<!-- 4. Photo: back at Colabs -->
+<section class="s" id="p">
+  <div class="abs ph"></div><div class="abs shade"></div>
+  <div class="abs logos"><span class="pillA"><svg class="lg" style="width:170px;color:#fff" viewBox="0 0 2807 880"><use href="#lg"/></svg></span><span class="pillC"><img src="assets/colabs-wordmark.png" alt="Colabs"></span></div>
+  <div class="abs ses">SESSION 8</div>
+  <div class="abs where"><i></i>SESSION 7 AT COLABS</div>
+  <div class="abs kick">We're back at <b>Colabs.</b></div>
+  <h1 class="abs">BEYOND<b>VIBE CODING</b></h1>
+  <div class="abs tags">Claude Code<i>•</i>AI Agents<i>•</i>Live Build</div>
+  <div class="abs strip">
+    <div class="cols">
+      <div><small>DATE</small><b>13 Dec 2026</b><span>Sunday</span></div>
+      <div><small>TIME</small><b>2:00 – 5:00 PM</b><span>Be there on time</span></div>
+      <div><small>LOCATION</small><b>COLABS</b><span>DHA Phase 5, Karachi</span></div>
+      <div><small>REGISTER</small><b>Ai-baithak.com</b><span>Seats are limited</span></div>
+    </div>
+    <div class="qr"><img src="assets/qr.png" alt="Registration QR code"></div>
+    <div class="scan">SCAN TO REGISTER</div>
+  </div>
+</section>
+</body></html>
