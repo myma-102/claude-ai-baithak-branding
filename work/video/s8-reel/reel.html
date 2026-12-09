@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AI Baithak Session 8 reel (draft)</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* A 1080x1920 film driven by window.seek(t). Every animation is paused and positioned from the shot's local time,
+   so any frame can be drawn on its own. */
+:root{--K:#0D0D0D;--O:#F7941D;--W:#FFFFFF;--C:#F4EFE4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Poppins',sans-serif;color:#fff}
+.shot{position:absolute;inset:0;display:none;overflow:hidden}
+.shot.on{display:block}
+.bK{background:var(--K)} .bO{background:var(--O)} .bC{background:var(--C)}
+.a{position:absolute;animation-duration:calc(var(--dur,.4)*1s);animation-timing-function:cubic-bezier(.2,.85,.3,1);animation-fill-mode:both;animation-play-state:paused;animation-delay:calc((var(--d,0) - var(--lt,0))*1s)}
+.loop{animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.pop{animation-name:pop} .up{animation-name:up} .down{animation-name:down} .fromL{animation-name:fromL} .fromR{animation-name:fromR}
+.fade{animation-name:fade} .zoom{animation-name:zoom} .gx{animation-name:gx;transform-origin:left center} .gy{animation-name:gy;transform-origin:center bottom}
+.drop{animation-name:drop} .stamp{animation-name:stamp} .shake{animation-name:shake} .float{animation-name:float} .wob{animation-name:wob}
+.blink{animation-name:blink;animation-timing-function:steps(1)} .steam{animation-name:steam} .type{animation-name:type;overflow:hidden;white-space:nowrap}
+.spin{animation-name:spin;animation-timing-function:linear}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes up{from{transform:translateY(220px);opacity:0}to{transform:none;opacity:1}}
+@keyframes down{from{transform:translateY(-260px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fromL{from{transform:translateX(-420px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fromR{from{transform:translateX(420px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes zoom{from{transform:scale(3.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes gy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes drop{0%{transform:translateY(-1300px)}55%{transform:translateY(0)}72%{transform:translateY(-90px)}100%{transform:translateY(0)}}
+@keyframes stamp{0%{transform:scale(2.8) rotate(-16deg);opacity:0}60%{transform:scale(.93) rotate(-6deg);opacity:1}100%{transform:scale(1) rotate(-6deg);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-20px) rotate(-2deg)}75%{transform:translateX(20px) rotate(2deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
+@keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes blink{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
+@keyframes steam{0%{transform:translateY(40px) scaleY(.6);opacity:0}35%{opacity:.85}100%{transform:translateY(-110px) scaleY(1.1);opacity:0}}
+@keyframes type{from{width:0}to{width:var(--w)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.t{font-weight:900;letter-spacing:-.045em;line-height:.9;white-space:nowrap;text-align:center}
+.ctr{left:0;width:1080px;text-align:center}
+.pill{display:inline-block;border-radius:99px;font-weight:800;white-space:nowrap}
+/* captions */
+#cap{position:absolute;left:50px;right:50px;top:1384px;text-align:center;z-index:50;font:800 62px/1.16 'Poppins';letter-spacing:-.015em;color:#fff}
+#cap span{display:inline-block;background:#0D0D0D;border:3px solid rgba(255,255,255,.38);border-radius:28px;padding:20px 36px 18px;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+#cap b{color:var(--O);font-weight:900}
+/* portal ring, shared by the hero shot and the end card */
+.ring{border-radius:50%;background:conic-gradient(from 210deg,#F7941D,#FFD08A 18%,#FF7A2F 42%,#B5390A 62%,#F7941D 82%,#F7941D);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - var(--rw,50px)),#000 calc(100% - var(--rw,50px) + 2px));mask:radial-gradient(closest-side,transparent calc(100% - var(--rw,50px)),#000 calc(100% - var(--rw,50px) + 2px))}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="lg" viewBox="0 0 2807 880"><g fill="currentColor"><path fill-rule="evenodd" d="M241 240L390 240L628 880L461 880ZM176 408L250 630L167 873L164 880L1 880ZM742 559L923 560L960 569L990 590L1001 608L1006 626L1004 666L996 684L982 700L954 713L988 730L1003 748L1012 770L1014 798L1011 816L1002 837L987 854L960 869L926 876L741 876ZM1520 559L1786 559L1786 638L1702 638L1702 876L1603 876L1603 638L1520 638ZM1814 559L1912 559L1912 673L2007 673L2007 559L2106 559L2106 876L2007 876L2007 753L1912 753L1912 876L1813 876ZM2245 559L2360 561L2474 876L2369 876L2354 829L2248 829L2233 876L2129 876ZM2497 559L2596 559L2596 692L2687 559L2799 559L2690 712L2806 876L2688 876L2597 740L2596 876L2497 876ZM842 638L841 683L887 683L898 679L904 672L905 653L899 643L885 638ZM2302 666L2273 754L2330 754ZM842 752L841 796L896 796L909 789L912 768L903 755L894 752Z"/><circle cx="1442" cy="446" r="48"/></g><g fill="#F7941D"><path fill-rule="evenodd" d="M1141 559L1256 560L1371 876L1266 876L1251 829L1145 829L1130 876L1025 876ZM1394 559L1493 560L1493 876L1393 876ZM1198 666L1169 754L1226 754Z"/><circle cx="281.5" cy="88.5" r="87.5"/></g></symbol>
+<symbol id="bulb" viewBox="0 0 100 130"><circle cx="50" cy="48" r="38" fill="currentColor"/><rect x="33" y="88" width="34" height="12" rx="4" fill="#fff"/><rect x="38" y="104" width="24" height="10" rx="4" fill="#fff"/></symbol>
+<symbol id="person" viewBox="0 0 100 140"><circle cx="50" cy="34" r="27" fill="currentColor"/><path d="M5 140c0-42 20-64 45-64s45 22 45 64z" fill="currentColor"/></symbol>
+<symbol id="check" viewBox="0 0 100 100"><path d="M14 54l24 24 48-54" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div id="stage"><div id="cap"></div></div>
+
+<script>
+const O='#F7941D', K='#0D0D0D';
+const IDEAS=['Chai delivery app','Rishta app with AI','Uber for rickshaws','AI assignment helper','Hostel mess reviews','Cricket turf booking','Biryani finder','Load-shedding tracker','Tuition marketplace','SaaS for... kuch bhi'];
+const phone=(inner,cls,st)=>`<div class="a ${cls||''}" style="left:210px;top:200px;width:660px;height:1090px;border:12px solid #fff;border-radius:86px;background:#151518;overflow:hidden;${st||''}">
+  <div style="position:absolute;left:50%;top:22px;width:170px;height:36px;margin-left:-85px;border-radius:20px;background:#000"></div>
+  <div style="position:absolute;left:44px;top:88px;font:800 50px Poppins;color:${O}">Notes</div>
+  <div style="position:absolute;left:44px;top:152px;font:500 27px Poppins;color:#8a8a90">App ideas (final final)</div>${inner}</div>`;
+const items=(anim,dim)=>IDEAS.map((n,i)=>`<div class="a ${anim?'fromL':''}" style="--d:${anim?(i*0.19).toFixed(2):-9};--dur:.22;left:44px;top:${216+i*82}px;font:600 37px Poppins;color:${dim?'#8f8f95':'#fff'};white-space:nowrap"><b style="color:${O};display:inline-block;width:66px">${i+1}.</b>${n}</div>`).join('');
+const logo=(w,st)=>`<svg viewBox="0 0 2807 880" style="display:block;width:${w}px;height:auto;color:#fff;${st||''}"><use href="#lg"/></svg>`;
+const ringSet=(x,y,size,rw,d)=>`<div class="a pop ring" style="--d:${d};--dur:.6;--rw:${rw}px;left:${x}px;top:${y}px;width:${size}px;height:${size}px;filter:blur(40px);opacity:.9"></div><div class="a pop ring" style="--d:${d};--dur:.6;--rw:${rw}px;left:${x}px;top:${y}px;width:${size}px;height:${size}px"></div>`;
+const ringFront=(x,y,size,rw,d)=>`<div class="a pop ring" style="--d:${d};--dur:.6;--rw:${rw}px;left:${x}px;top:${y}px;width:${size}px;height:${size}px;clip-path:inset(0 50% 0 0);z-index:4"></div>`;
+const chk=(s,c)=>`<svg viewBox="0 0 100 100" style="width:${s}px;height:${s}px;color:${c};display:inline-block;vertical-align:middle"><use href="#check"/></svg>`;
+
+const SHOTS=[
+// ---------- beat 1 ----------
+{s:0,e:.9,bg:'bO',h:`<div class="a stamp" style="--dur:.32;left:110px;top:400px;width:860px;height:560px;background:${K};border-radius:76px;display:grid;place-items:center"><div class="t" style="font-size:176px;color:#fff">Excuse<br>me?</div></div>
+  <div class="a pop" style="--d:.28;--dur:.25;left:730px;top:150px;font:900 240px Poppins;color:${K}">?!</div>`},
+{s:.9,e:2.2,bg:'bK',h:`<div class="a pop" style="--dur:.4;left:120px;top:250px;width:840px;height:840px;border-radius:50%;border:16px solid rgba(255,255,255,.16)"></div>
+  <div class="a zoom ctr t" style="--dur:.32;top:400px;font-size:440px;color:${O}">TUM</div>
+  <div class="a up ctr t" style="--d:.45;--dur:.3;top:860px;font-size:112px;color:#fff">wahi ho na?</div>
+  <div class="a float loop" style="--dur:.7;left:470px;top:1090px;width:0;height:0;border:70px solid transparent;border-top:90px solid ${O}"></div>`},
+{s:2.2,e:3.4,bg:'bK',h:phone('','up','--dur:.55')+`<div class="a pop" style="--d:.55;--dur:.3;left:720px;top:130px;background:${O};color:${K};font:800 40px Poppins;padding:18px 28px;border-radius:99px;transform-origin:left bottom">tumhara phone</div>`},
+{s:3.4,e:5.6,bg:'bK',h:phone(items(true))+`<div class="a pop" style="--d:1.85;--dur:.3;left:740px;top:90px;width:280px;height:280px;border-radius:50%;background:${O};display:grid;place-items:center;font:900 170px Poppins;color:${K};letter-spacing:-.05em">10</div>`},
+{s:5.6,e:6.6,bg:'bK',h:phone(items(false,true))+
+  `<div class="a stamp" style="--d:.12;--dur:.28;left:250px;top:640px;background:#E5352B;color:#fff;font:900 120px Poppins;letter-spacing:-.03em;padding:16px 44px;border-radius:22px;white-space:nowrap;border:8px solid #fff">SAB DRAFT</div>
+  <div class="a pop" style="--d:.3;--dur:.3;left:740px;top:90px;width:280px;height:280px;border-radius:50%;background:#2A2A2E;border:10px dashed ${O};display:grid;place-items:center;font:900 76px Poppins;color:#fff">live?</div>`},
+{s:6.6,e:8.6,bg:'bC',h:`<div class="a shake" style="--d:.42;--dur:.3;left:0;top:0;width:1080px;height:1300px"><div class="a drop ctr t" style="--dur:.55;top:150px;font-size:820px;color:${K}">0</div></div>
+  <div class="a pop ctr t" style="--d:.6;--dur:.3;top:960px;font-size:190px;color:${O};-webkit-text-stroke:6px ${K}">LIVE</div>
+  <div class="a up ctr" style="--d:1;--dur:.3;top:1190px"><span class="pill" style="background:${K};color:#fff;font-size:44px;padding:22px 38px">10 ideas · 0 live</span></div>`},
+// ---------- beat 2 ----------
+{s:8.6,e:10.6,bg:'bK',h:[[130,230,.0,1],[445,230,.5,0],[760,230,.2,1],[130,500,.7,0],[445,500,.1,1],[760,500,.9,1],[130,770,.4,1],[445,770,1.1,0],[760,770,.3,1],[130,1040,1.2,1],[445,1040,.6,1],[760,1040,.8,0]].map(b=>`<div class="a pop" style="--d:${b[2]};--dur:.25;left:${b[0]}px;top:${b[1]}px;width:190px;height:247px;color:${b[3]?O:'#fff'};filter:drop-shadow(0 0 34px ${b[3]?'rgba(247,148,29,.75)':'rgba(255,255,255,.4)'})"><svg viewBox="0 0 100 130" style="width:100%;height:100%"><use href="#bulb"/></svg></div>`).join('')},
+{s:10.6,e:12.8,bg:'bC',h:`<div class="a pop" style="--dur:.35;left:330px;top:330px;width:420px;height:336px;color:${K}"><svg viewBox="0 0 200 160" style="width:100%;height:100%"><path d="M20 30h120v60a50 50 0 0 1-50 50H70a50 50 0 0 1-50-50z" fill="${K}"/><path d="M140 48h18a24 24 0 0 1 0 48h-18" fill="none" stroke="${K}" stroke-width="14"/></svg></div>
+  ${[0,1,2].map(i=>`<div class="a steam loop" style="--d:${i*.3};--dur:1.2;left:${400+i*86}px;top:220px;width:26px;height:130px;border-radius:20px;background:${O}"></div>`).join('')}
+  ${[0,1,2].map(i=>`<div class="a ${i?'pop':'fade'}" style="--d:${i?0.75+i*0.32:0};--dur:.28;left:${150+i*280}px;top:770px;width:220px;height:308px;color:${i?O:'#B8B2A6'}"><svg viewBox="0 0 100 140" style="width:100%;height:100%"><use href="#person"/></svg></div>`).join('')}
+  ${[1,2].map(i=>`<div class="a pop" style="--d:${0.9+i*0.32};--dur:.22;left:${300+i*280}px;top:740px;width:86px;height:86px;border-radius:50%;background:${K};display:grid;place-items:center"><svg viewBox="0 0 100 130" style="width:46px;height:60px;color:${O}"><use href="#bulb"/></svg></div>`).join('')}`},
+{s:12.8,e:15.4,bg:'bK',h:`<div class="a up" style="--dur:.35;left:70px;top:800px;width:360px;height:504px;color:#fff"><svg viewBox="0 0 100 140" style="width:100%;height:100%"><use href="#person"/></svg></div>
+  <div class="a pop" style="--d:.25;--dur:.2;left:400px;top:770px;width:56px;height:56px;border-radius:50%;background:#fff"></div>
+  <div class="a pop" style="--d:.4;--dur:.2;left:470px;top:690px;width:84px;height:84px;border-radius:50%;background:#fff"></div>
+  <div class="a pop" style="--d:.55;--dur:.35;left:400px;top:170px;width:620px;height:520px;border-radius:70px;background:#fff;transform-origin:left bottom">
+    <div style="position:absolute;left:44px;top:36px;font:900 92px Poppins;color:${K};letter-spacing:-.04em">SaaS</div>
+    <div style="position:absolute;right:44px;top:56px;font:800 40px Poppins;color:#1DB954">MRR ↑</div>
+    ${[90,150,210,290,360].map((hh,i)=>`<div class="a gy" style="--d:${(0.95+i*0.16).toFixed(2)};--dur:.3;left:${54+i*108}px;top:${470-hh}px;width:78px;height:${hh}px;border-radius:12px 12px 0 0;background:${i==4?O:'#E9C89B'}"></div>`).join('')}
+  </div>
+  <div class="a pop" style="--d:1.9;--dur:.3;left:520px;top:720px;font:800 50px Poppins;color:${O}">(sirf dimagh mein)</div>`},
+{s:15.4,e:16.8,bg:'bO',h:`<div class="a shake loop" style="--dur:.5;left:270px;top:300px;width:540px;height:500px"><svg viewBox="0 0 200 185" style="width:100%;height:100%"><path d="M100 10 192 172H8z" fill="${K}" stroke="${K}" stroke-width="12" stroke-linejoin="round"/><rect x="91" y="62" width="18" height="62" rx="9" fill="${O}"/><circle cx="100" cy="146" r="11" fill="${O}"/></svg></div>
+  <div class="a pop ctr t" style="--d:.15;--dur:.3;top:880px;font-size:236px;color:${K}">MASLA</div>`},
+{s:16.8,e:18,bg:'bK',h:`<div class="a fade" style="--dur:.3;left:140px;top:0;width:800px;height:1300px;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0));clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)"></div>
+  <div class="a pop ctr t" style="--d:.1;--dur:.3;top:520px;font-size:200px;color:#fff">AB TERI<br><span style="color:${O}">BAARI</span></div>
+  <div class="a gx" style="--d:.45;--dur:.3;left:240px;top:930px;width:600px;height:22px;border-radius:12px;background:${O}"></div>`},
+{s:18,e:20.6,bg:'bK',h:`<div class="a up" style="--dur:.35;left:70px;top:330px;width:940px;height:760px;border-radius:32px;background:#131A21;border:3px solid #2A3540;overflow:hidden">
+    <div style="height:84px;background:#1B242D;display:flex;align-items:center;gap:14px;padding:0 28px"><i style="width:22px;height:22px;border-radius:50%;background:#FF5F57;display:block"></i><i style="width:22px;height:22px;border-radius:50%;background:#FEBC2E;display:block"></i><i style="width:22px;height:22px;border-radius:50%;background:#28C840;display:block"></i><span style="font:500 30px 'JetBrains Mono';color:#8FA0AE;margin-left:18px">app.js</span></div>
+    ${[1,2,3,4,5,6,7].map(n=>`<div style="position:absolute;left:34px;top:${120+(n-1)*84}px;font:500 44px 'JetBrains Mono';color:#4C5A66">${n}</div>`).join('')}
+    <div class="a type" style="--d:.55;--dur:1.35;--w:596px;animation-timing-function:steps(21);left:120px;top:116px;font:500 46px 'JetBrains Mono';color:#7FE0A0;height:64px">// TODO: kal se pakka</div>
+    <div class="a blink loop" style="--dur:.8;left:120px;top:204px;width:26px;height:56px;background:${O}"></div>
+  </div>
+  <div class="a pop" style="--d:.15;--dur:.3;left:600px;top:210px;background:${O};color:${K};font:800 44px Poppins;padding:20px 34px;border-radius:18px">actually build?</div>`},
+// ---------- beat 3 ----------
+{s:20.6,e:22.6,bg:'bK',h:`<div class="a fromR" style="--dur:.3;left:400px;top:330px;background:${O};color:${K};font:700 56px Poppins;padding:34px 46px;border-radius:50px 50px 12px 50px;white-space:nowrap">ek app bana do</div>
+  <div class="a fromL" style="--d:.45;--dur:.3;left:90px;top:540px;background:#26262B;color:#fff;font:700 56px Poppins;padding:34px 46px;border-radius:50px 50px 50px 12px;white-space:nowrap">Ban gayi ${chk(56,'#1DB954')}</div>
+  <div class="a stamp" style="--d:.95;--dur:.3;left:110px;top:830px;background:#fff;color:${K};font:800 60px Poppins;padding:30px 44px;border-radius:26px;white-space:nowrap">ChatGPT ${chk(58,'#1DB954')}</div>
+  <div class="a stamp" style="--d:1.25;--dur:.3;left:400px;top:1030px;background:#fff;color:${K};font:800 60px Poppins;padding:30px 44px;border-radius:26px;white-space:nowrap">Vibe coding ${chk(58,'#1DB954')}</div>`},
+{s:22.6,e:24.6,bg:'bC',h:[['To-do app',90,290,-5,0],['Calculator',520,470,4,.32],['Portfolio site',250,760,-2,.64]].map(c=>`<div class="a pop" style="--d:${c[4]};--dur:.3;left:${c[1]}px;top:${c[2]}px"><div style="transform:rotate(${c[3]}deg);width:470px;height:270px;background:#fff;border:7px solid ${K};border-radius:34px;box-shadow:14px 14px 0 ${K};padding:36px 36px"><div style="font:800 52px Poppins;color:${K};white-space:nowrap">${c[0]}</div><div style="margin-top:26px;display:flex;align-items:center;gap:16px;font:700 38px Poppins;color:#1A8F45"><span style="width:70px;height:70px;border-radius:50%;background:#1DB954;display:grid;place-items:center">${chk(44,'#fff')}</span>bana liya</div></div></div>`).join('')+
+  `<div class="a up" style="--d:1.1;--dur:.3;left:90px;top:1130px;font:800 54px Poppins;color:${K}">chhote mote projects <span style="color:#C56F00">done.</span></div>`},
+{s:24.6,e:26,bg:'bO',h:`<div class="a zoom ctr t" style="--dur:.3;top:300px;font-size:270px;color:${K}">AB<br>AAGE<br>KYA?</div>
+  <div class="a float loop" style="--dur:.9;left:60px;top:200px;font:900 240px Poppins;color:#fff">?</div>
+  <div class="a float loop" style="--d:.3;--dur:1.1;left:860px;top:900px;font:900 260px Poppins;color:#fff">?</div>`},
+{s:26,e:29,bg:'bK',h:`<div class="a up ctr t" style="--dur:.35;top:330px;font-size:118px;color:#fff">PRODUCTION-<br><span style="color:${O}">READY?</span></div>
+  <div class="a fade" style="--d:.3;--dur:.3;left:90px;top:680px;font:700 34px Poppins;letter-spacing:.2em;color:#8f8f95">PROTOTYPE</div>
+  <div class="a fade" style="--d:.3;--dur:.3;left:710px;top:680px;font:700 34px Poppins;letter-spacing:.2em;color:#8f8f95">PRODUCTION</div>
+  <div class="a fade" style="--d:.3;--dur:.3;left:90px;top:750px;width:900px;height:84px;border-radius:42px;background:#26262B"></div>
+  <div class="a gx" style="--d:.55;--dur:.9;left:90px;top:750px;width:216px;height:84px;border-radius:42px;background:${O}"></div>
+  <div class="a pop" style="--d:1.5;--dur:.25;left:230px;top:870px;background:#fff;color:${K};font:800 44px Poppins;padding:18px 30px;border-radius:16px">yahan atka hua</div>
+  ${[0,1,2].map(i=>`<div class="a float loop" style="--d:${1.9+i*.22};--dur:.8;left:${420+i*90}px;top:1080px;width:60px;height:60px;border-radius:50%;background:${O}"></div>`).join('')}`},
+// ---------- beat 4 ----------
+{s:29,e:30,bg:'bC',h:`<div class="a pop ctr t" style="--dur:.35;top:400px;font-size:230px;color:${K}">Don't<br>worry.</div>
+  <div class="a pop" style="--d:.3;--dur:.3;left:390px;top:900px;width:300px;height:150px"><svg viewBox="0 0 200 100" style="width:100%;height:100%"><path d="M16 20c40 80 128 80 168 0" fill="none" stroke="${O}" stroke-width="22" stroke-linecap="round"/></svg></div>`},
+{s:30,e:32,bg:'bK',h:`<div class="a zoom" style="--dur:.45;left:150px;top:500px;width:780px">${logo(780)}</div>
+  <div class="a fade ctr" style="--d:.45;--dur:.3;top:790px;font:700 50px Poppins;letter-spacing:.56em;text-indent:.56em;color:#B9B5AD">PAKISTAN</div>
+  <div class="a stamp" style="--d:1.35;--dur:.3;left:470px;top:960px;background:${O};color:${K};font:900 130px Poppins;letter-spacing:-.03em;padding:14px 44px;border-radius:22px;white-space:nowrap">IS BACK</div>`},
+{s:32,e:33.4,bg:'bO',h:`<div class="a down ctr" style="--dur:.3;top:230px;font:800 104px Poppins;letter-spacing:.26em;text-indent:.26em;color:${K}">SESSION</div>
+  <div class="a shake" style="--d:.5;--dur:.3;left:0;top:0;width:1080px;height:1300px"><div class="a drop ctr t" style="--d:.1;--dur:.5;top:400px;font-size:880px;color:${K}">8</div></div>`},
+{s:33.4,e:36,bg:'bK',h:`<div class="a fade" style="--dur:.4;left:0;top:0;width:1080px;height:1920px;background:radial-gradient(760px 640px at 50% 37%,#241507 0%,#0D0D0D 72%)"></div>
+  ${ringSet(210,370,660,50,0)}
+  <div class="a fromL ctr t" style="--d:.35;--dur:.45;top:562px;font-size:236px;color:#fff;z-index:3;text-shadow:0 10px 40px rgba(0,0,0,.6)">BEYOND</div>
+  ${ringFront(210,370,660,50,0)}
+  <div class="a up ctr" style="--d:.95;--dur:.3;top:800px;font:700 48px Poppins;letter-spacing:.3em;text-indent:.3em;color:#E9E5DD;z-index:5">VIBE CODING</div>
+  <div class="a pop ctr" style="--d:1.5;--dur:.3;top:1120px"><span class="pill" style="background:${O};color:${K};font-size:44px;letter-spacing:.2em;padding:20px 36px">SESSION 8</span></div>`},
+// ---------- beat 5 ----------
+{s:36,e:38.4,bg:'bC',h:`<div class="a down" style="--dur:.35;left:150px;top:300px;width:780px;height:500px;background:#fff;border:9px solid ${K};border-radius:20px">
+    <div style="position:absolute;left:50px;top:44px;font:900 100px Poppins;color:${K};letter-spacing:-.04em">LECTURE</div>
+    ${[0,1,2,3].map(i=>`<div style="position:absolute;left:54px;top:${196+i*62}px;width:${[620,540,600,380][i]}px;height:26px;border-radius:13px;background:#D5CFC3"></div>`).join('')}
+  </div>
+  <div class="a down" style="--dur:.35;left:520px;top:800px;width:40px;height:210px;background:${K}"></div>
+  <div class="a down" style="--dur:.35;left:380px;top:1000px;width:320px;height:34px;border-radius:17px;background:${K}"></div>
+  ${[0,1,2].map(i=>`<div class="a float loop" style="--d:${.4+i*.25};--dur:1;left:${800+i*60}px;top:${250-i*70}px;font:900 ${70+i*26}px Poppins;color:#8C867B">z</div>`).join('')}
+  <div class="a" style="left:120px;top:536px;width:840px;height:30px;transform:rotate(28deg)"><div class="a gx" style="--d:1.25;--dur:.22;left:0;top:0;width:840px;height:30px;border-radius:15px;background:#E5352B"></div></div>
+  <div class="a" style="left:120px;top:536px;width:840px;height:30px;transform:rotate(-28deg)"><div class="a gx" style="--d:1.45;--dur:.22;left:0;top:0;width:840px;height:30px;border-radius:15px;background:#E5352B"></div></div>`},
+{s:38.4,e:40.2,bg:'bK',h:`<div class="a fade" style="--dur:.25;left:90px;top:400px;font:700 60px Poppins;color:#B9B5AD">Lecture</div>
+  <div class="a gx" style="--d:.15;--dur:.35;left:90px;top:490px;width:170px;height:96px;border-radius:20px;background:#55555C"></div>
+  <div class="a fade" style="--d:.4;--dur:.25;left:90px;top:700px;font:800 72px Poppins;color:${O}">Hands-on</div>
+  <div class="a gx" style="--d:.55;--dur:.8;left:90px;top:806px;width:900px;height:170px;border-radius:30px;background:${O}"></div>
+  <div class="a pop" style="--d:1.25;--dur:.25;left:640px;top:842px;font:900 96px Poppins;color:${K};letter-spacing:-.04em">ZYADA</div>`},
+{s:40.2,e:42.2,bg:'bO',h:`<div class="a up" style="--dur:.35;left:150px;top:260px;width:780px;height:500px;border-radius:30px;background:${K};border:12px solid ${K};overflow:hidden">
+    ${[[40,300,'#7FE0A0'],[40,460,'#fff'],[90,380,'#F7941D'],[90,520,'#8FA0AE'],[40,240,'#7FE0A0'],[90,420,'#fff']].map((l,i)=>`<div class="a gx" style="--d:${(.4+i*.2).toFixed(2)};--dur:.25;left:${l[0]}px;top:${40+i*68}px;width:${l[1]}px;height:30px;border-radius:15px;background:${l[2]}"></div>`).join('')}
+  </div>
+  <div class="a up" style="--dur:.35;left:70px;top:760px;width:940px;height:56px;border-radius:0 0 40px 40px;background:${K}"></div>
+  ${[['Live Build',110,890,.9],['Hands-on',560,890,1.1],['Practical Build',260,1040,1.3]].map(p=>`<div class="a pop" style="--d:${p[3]};--dur:.25;left:${p[1]}px;top:${p[2]}px"><span class="pill" style="background:#fff;color:${K};font-size:58px;padding:28px 46px;border:7px solid ${K}">${p[0]}</span></div>`).join('')}`},
+// ---------- beat 6 ----------
+{s:42.2,e:43,bg:'bK',h:`<div class="a pop ctr" style="--dur:.25;top:400px"><div class="a wob loop t" style="--dur:.5;position:relative;font-size:250px;color:${O}">Arey<br>arey!</div></div>`},
+{s:43,e:45.2,bg:'bC',h:`<div class="a fade" style="--dur:.25;left:90px;top:520px;font:700 40px Poppins;letter-spacing:.2em;color:#6B665D">COMMENT</div>
+  <div class="a up" style="--dur:.3;left:90px;top:590px;width:900px;height:170px;border-radius:85px;background:#fff;border:7px solid ${K}">
+    <div style="position:absolute;left:26px;top:22px;width:112px;height:112px;border-radius:50%;background:${O}"></div>
+    <div class="a type" style="--d:.5;--dur:1;--w:430px;animation-timing-function:steps(8);left:170px;top:42px;height:80px;font:700 64px Poppins;color:${K}">@us_dost</div>
+    <div style="position:absolute;right:26px;top:22px;width:112px;height:112px;border-radius:50%;background:${K};display:grid;place-items:center"><svg viewBox="0 0 24 24" style="width:60px;height:60px"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div class="a float loop" style="--dur:.7;left:470px;top:330px;width:0;height:0;border:70px solid transparent;border-top:100px solid ${O}"></div>
+  <div class="a pop ctr" style="--d:1.5;--dur:.25;top:880px"><span class="pill" style="background:${K};color:#fff;font-size:86px;padding:34px 70px">TAG KARO</span></div>`},
+{s:45.2,e:48.4,bg:'bK',h:`<div class="a up" style="--dur:.4;left:230px;top:300px"><div style="transform:rotate(-4deg);width:620px;height:780px;background:#F4EFE4;border-radius:36px;padding:54px 50px">
+    <div style="font:900 80px Poppins;color:${K};letter-spacing:-.04em">App ideas</div>
+    <div style="font:600 30px Poppins;color:#8C867B;margin-top:8px">Last opened: bohat pehle</div>
+    ${[470,400,500,340,440,300].map((w,i)=>`<div style="margin-top:${i?34:50}px;width:${w}px;height:28px;border-radius:14px;background:#D5CFC3"></div>`).join('')}
+  </div></div>
+  <div class="a fade" style="--d:.5;--dur:.5;left:560px;top:250px;width:330px;height:330px"><svg viewBox="0 0 100 100" style="width:100%;height:100%" fill="none" stroke="#9A9AA0" stroke-width="1.4"><path d="M100 0 0 30M100 0 30 100M100 0 20 62M100 0 62 84"/><path d="M78 7c-2 6 2 14 14 16M60 12c-4 12 6 30 30 34M42 18c-6 18 10 46 46 52M24 24c-8 26 14 62 60 68"/></svg></div>
+  <div class="a pop" style="--d:.8;--dur:.3;left:60px;top:170px;width:230px;height:230px;border-radius:50%;background:${O};display:grid;place-items:center;font:900 130px Poppins;color:${K};letter-spacing:-.05em">10</div>
+  <div class="a stamp" style="--d:1.7;--dur:.3;left:470px;top:1010px;background:#fff;color:${K};font:900 84px Poppins;padding:18px 40px;border-radius:20px;white-space:nowrap">0 live</div>
+  ${[[150,900,.2],[880,700,.6],[200,1180,.9],[900,1150,.4]].map(p=>`<div class="a float loop" style="--d:${p[2]};--dur:1.4;left:${p[0]}px;top:${p[1]}px;width:16px;height:16px;border-radius:50%;background:#77777D"></div>`).join('')}`},
+// ---------- end card ----------
+{s:48.4,e:52,bg:'bK',nocap:1,h:`<div class="a fade" style="--dur:.3;left:0;top:0;width:1080px;height:1920px;background:radial-gradient(700px 560px at 50% 30%,#241507 0%,#0D0D0D 72%)"></div>
+  <div class="a down" style="--dur:.3;left:0;top:210px;width:1080px;display:flex;justify-content:center;align-items:center;gap:22px">${logo(250)}<span style="font:500 30px Poppins;color:#D9D5CD;transform:translateY(22px)">in partnership with</span><span style="background:#fff;border-radius:16px;width:206px;height:78px;display:grid;place-items:center;transform:translateY(24px)"><img src="../../posts/session8/assets/colabs-wordmark-4x.png" style="width:178px;height:69px;display:block" alt=""></span></div>
+  ${ringSet(290,400,500,40,.1)}
+  <div class="a pop ctr t" style="--d:.25;--dur:.35;top:548px;font-size:176px;color:#fff;z-index:3;text-shadow:0 10px 40px rgba(0,0,0,.6)">BEYOND</div>
+  ${ringFront(290,400,500,40,.1)}
+  <div class="a fade ctr" style="--d:.5;--dur:.3;top:726px;font:700 36px Poppins;letter-spacing:.3em;text-indent:.3em;color:#E9E5DD;z-index:5">VIBE CODING</div>
+  <div class="a pop ctr" style="--d:.6;--dur:.25;top:950px"><span class="pill" style="background:${O};color:${K};font-size:36px;letter-spacing:.2em;padding:16px 30px">SESSION 8</span></div>
+  <div class="a up ctr" style="--d:.75;--dur:.3;top:1050px;font:800 70px Poppins;letter-spacing:-.02em">Sunday, 13 Dec 2026</div>
+  <div class="a up ctr" style="--d:.9;--dur:.3;top:1150px;font:700 54px Poppins;color:${O}">2:00 – 5:00 PM</div>
+  <div class="a up ctr" style="--d:1.05;--dur:.3;top:1236px;font:600 44px Poppins">Colabs, DHA Phase 5, Karachi</div>
+  <div class="a pop" style="--d:1.3;--dur:.3;left:150px;top:1350px;width:250px;height:250px;background:#fff;border-radius:22px;padding:16px"><img src="../../posts/session8/assets/qr.png" style="width:100%;display:block;image-rendering:pixelated" alt=""></div>
+  <div class="a up" style="--d:1.4;--dur:.3;left:440px;top:1372px;font:700 40px Poppins;color:#D9D5CD">Register now</div>
+  <div class="a up" style="--d:1.5;--dur:.3;left:440px;top:1432px;font:800 44px Poppins;color:${O};white-space:nowrap">ai-baithak.com/register</div>
+  <div class="a up" style="--d:1.6;--dur:.3;left:440px;top:1508px;font:600 36px Poppins;color:#D9D5CD">Seats are limited</div>`}
+];
+
+// The script, as captions. *word* is shown in orange.
+const CAPS=[
+[0,'*Excuse me?*'],[.9,'Tum *wahi* ho na'],[2.2,'jis ne apne *phone* mein'],[3.4,'*10 app ideas*'],[4.4,'likh kar rakhe huwe hain'],[5.6,'aur abhi tak'],[6.6,'aik bhi *live* nahi hua'],
+[8.6,'Dekho,'],[9.2,'*ideas* har kisi ke paas hain'],[10.6,'*Chai* peete huwe'],[11.6,'har doosra teesra banda'],[12.8,'apne dimagh mein'],[13.8,'*SaaS* pe app bana raha hota hai'],
+[15.4,'*Masla* tab aata hai'],[16.8,'jab *baari* aati hai'],[18,'isay actually'],[19,'*build* karne ki'],
+[20.6,'*ChatGPT* aur *vibe coding*'],[21.8,'try kar li,'],[22.6,'chhote mote *projects*'],[23.6,'bhi bana liye?'],[24.6,'Par ab *aage kya?*'],[26,'*Production-ready* product'],[27.5,'kaise banta hai...'],
+[29,"*Don't worry.*"],[30,"That's why *AI Baithak Pakistan*"],[31.35,'is *back*'],[32,'with *Session 8*'],[33.4,'*Beyond Vibe Coding*'],
+[36,'Mujhe pata hai'],[36.9,'tumhe *lecture* pasand nahi'],[38.4,'is liye yahan'],[39.2,'lecture se *zyada*'],[40.2,'*hands-on* kaam hoga'],
+[42.2,'*Arey arey,*'],[43,'apne us *dost* ko'],[44.1,'to *tag* kar do'],[45.2,'jis ke *ideas*'],[46.1,'sirf *notes* mein hi'],[47.2,'pare rehte hain'],[48.4,'']
+];
+const DURATION=52;
+
+const stage=document.getElementById('stage'), cap=document.getElementById('cap');
+SHOTS.forEach(s=>{ const d=document.createElement('div'); d.className='shot '+s.bg; d.innerHTML=s.h; stage.insertBefore(d,cap); s.el=d; });
+let lastCap=-1;
+window.seek=function(t){
+  SHOTS.forEach(s=>{ const on=t>=s.s&&t<s.e; s.el.classList.toggle('on',on); if(on) s.el.style.setProperty('--lt',(t-s.s).toFixed(4)); });
+  let i=-1; for(let k=0;k<CAPS.length;k++) if(t>=CAPS[k][0]) i=k;
+  if(i!==lastCap){ lastCap=i; cap.innerHTML = (i<0||!CAPS[i][1])?'':'<span>'+CAPS[i][1].replace(/\*(.+?)\*/g,'<b>$1</b>')+'</span>'; }
+  if(i>=0){ const lt=t-CAPS[i][0], p=Math.min(1,lt/0.12); cap.style.transform='scale('+(0.82+0.18*p).toFixed(3)+')'; cap.style.opacity=p.toFixed(2); }
+};
+window.DURATION=DURATION;
+// played live in a browser, for a quick look
+if(!/[?&]still/.test(location.search)){ const t0=performance.now(); (function tick(){ const t=((performance.now()-t0)/1000)%DURATION; window.seek(t); requestAnimationFrame(tick); })(); }
+else window.seek(0);
+</script>
+</body></html>
