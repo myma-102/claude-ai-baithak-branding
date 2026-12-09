@@ -1,6 +1,7 @@
 // Renders reel.html to frames, or to a contact sheet of stills.
 // node render.js stills            -> one still per shot into out/stills/
-// node render.js video [fps] [scale] -> frames into out/frames/ (default 20 fps at half size, 540x960)
+// node render.js video [fps] [scale] [jpeg quality] -> frames into out/frames/ (default 20 fps at half size, 540x960)
+// Full HD: node render.js video 30 1 96
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
@@ -8,6 +9,7 @@ const fs = require('fs');
   const mode = process.argv[2] || 'stills';
   const fps = +(process.argv[3] || 20);
   const scale = +(process.argv[4] || 0.5);
+  const quality = +(process.argv[5] || 82);
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: mode === 'video' ? scale : 0.25 });
   const errs = [];
@@ -33,7 +35,7 @@ const fs = require('fs');
     const total = Math.round(dur * fps);
     for (let i = 0; i < total; i++) {
       await p.evaluate(tt => window.seek(tt), i / fps);
-      await p.screenshot({ path: path.join(dir, 'f' + String(i).padStart(5, '0') + '.jpg'), type: 'jpeg', quality: 82 });
+      await p.screenshot({ path: path.join(dir, 'f' + String(i).padStart(5, '0') + '.jpg'), type: 'jpeg', quality });
     }
     console.log('frames', total, errs);
   }
