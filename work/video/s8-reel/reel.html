@@ -55,6 +55,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 <symbol id="check" viewBox="0 0 100 100"><path d="M14 54l24 24 48-54" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 <div id="stage"><div id="cap"></div></div>
+<script>window.TIMING=null;</script>
+<script src="timing.js" onerror="void 0"></script>
 
 <script>
 const O='#F7941D', K='#0D0D0D';
@@ -134,7 +136,7 @@ const SHOTS=[
   <div class="a pop" style="--d:.3;--dur:.3;left:390px;top:900px;width:300px;height:150px"><svg viewBox="0 0 200 100" style="width:100%;height:100%"><path d="M16 20c40 80 128 80 168 0" fill="none" stroke="${O}" stroke-width="22" stroke-linecap="round"/></svg></div>`},
 {s:30,e:32,bg:'bK',h:`<div class="a zoom" style="--dur:.45;left:150px;top:500px;width:780px">${logo(780)}</div>
   <div class="a fade ctr" style="--d:.45;--dur:.3;top:790px;font:700 50px Poppins;letter-spacing:.56em;text-indent:.56em;color:#B9B5AD">PAKISTAN</div>
-  <div class="a stamp" style="--d:1.35;--dur:.3;left:470px;top:960px;background:${O};color:${K};font:900 130px Poppins;letter-spacing:-.03em;padding:14px 44px;border-radius:22px;white-space:nowrap">IS BACK</div>`},
+  <div class="a stamp" data-cue="26" style="--d:1.35;--dur:.3;left:470px;top:960px;background:${O};color:${K};font:900 130px Poppins;letter-spacing:-.03em;padding:14px 44px;border-radius:22px;white-space:nowrap">IS BACK</div>`},
 {s:32,e:33.4,bg:'bO',h:`<div class="a down ctr" style="--dur:.3;top:230px;font:800 104px Poppins;letter-spacing:.26em;text-indent:.26em;color:${K}">SESSION</div>
   <div class="a shake" style="--d:.5;--dur:.3;left:0;top:0;width:1080px;height:1300px"><div class="a drop ctr t" style="--d:.1;--dur:.5;top:400px;font-size:880px;color:${K}">8</div></div>`},
 {s:33.4,e:36,bg:'bK',h:`<div class="a fade" style="--dur:.4;left:0;top:0;width:1080px;height:1920px;background:radial-gradient(760px 640px at 50% 37%,#241507 0%,#0D0D0D 72%)"></div>
@@ -212,17 +214,29 @@ const CAPS=[
 const DURATION=52;
 
 const stage=document.getElementById('stage'), cap=document.getElementById('cap');
-SHOTS.forEach(s=>{ const d=document.createElement('div'); d.className='shot '+s.bg; d.innerHTML=s.h; stage.insertBefore(d,cap); s.el=d; });
+SHOTS.forEach(s=>{ const d=document.createElement('div'); d.className='shot '+s.bg; d.innerHTML=s.h; stage.insertBefore(d,cap); s.el=d; s.o=s.e-s.s; s.k=1; });
+let TOTAL=DURATION;
+// With a voiceover, timing.js gives each caption's real start. Shots move to their first caption, and each
+// shot's animation is stretched or squeezed to fill its new length.
+if(window.TIMING){
+  const T=window.TIMING.caps, old=CAPS.map(c=>c[0]);
+  SHOTS.forEach(s=>{ s.ci=old.findIndex(v=>Math.abs(v-s.s)<1e-6); });
+  SHOTS.forEach((s,i)=>{ s.ns=T[s.ci]; });
+  SHOTS.forEach((s,i)=>{ s.ne = i+1<SHOTS.length ? SHOTS[i+1].ns : s.ns+window.TIMING.endCard; });
+  SHOTS.forEach(s=>{ s.k=s.o/(s.ne-s.ns); s.el.querySelectorAll('[data-cue]').forEach(el=>{ el.style.setProperty('--d', ((T[+el.dataset.cue]-s.ns)*s.k).toFixed(3)); }); s.s=s.ns; s.e=s.ne; });
+  CAPS.forEach((c,i)=>{ c[0]=T[i]; });
+  TOTAL=SHOTS[SHOTS.length-1].e;
+}
 let lastCap=-1;
 window.seek=function(t){
-  SHOTS.forEach(s=>{ const on=t>=s.s&&t<s.e; s.el.classList.toggle('on',on); if(on) s.el.style.setProperty('--lt',(t-s.s).toFixed(4)); });
+  SHOTS.forEach(s=>{ const on=t>=s.s&&t<s.e; s.el.classList.toggle('on',on); if(on) s.el.style.setProperty('--lt',((t-s.s)*s.k).toFixed(4)); });
   let i=-1; for(let k=0;k<CAPS.length;k++) if(t>=CAPS[k][0]) i=k;
   if(i!==lastCap){ lastCap=i; cap.innerHTML = (i<0||!CAPS[i][1])?'':'<span>'+CAPS[i][1].replace(/\*(.+?)\*/g,'<b>$1</b>')+'</span>'; }
   if(i>=0){ const lt=t-CAPS[i][0], p=Math.min(1,lt/0.12); cap.style.transform='scale('+(0.82+0.18*p).toFixed(3)+')'; cap.style.opacity=p.toFixed(2); }
 };
-window.DURATION=DURATION;
+window.DURATION=TOTAL;
 // played live in a browser, for a quick look
-if(!/[?&]still/.test(location.search)){ const t0=performance.now(); (function tick(){ const t=((performance.now()-t0)/1000)%DURATION; window.seek(t); requestAnimationFrame(tick); })(); }
+if(!/[?&]still/.test(location.search)){ const t0=performance.now(); (function tick(){ const t=((performance.now()-t0)/1000)%TOTAL; window.seek(t); requestAnimationFrame(tick); })(); }
 else window.seek(0);
 </script>
 </body></html>
