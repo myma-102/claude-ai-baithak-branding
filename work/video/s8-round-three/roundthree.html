@@ -96,7 +96,8 @@ const tick=(y,txt,speed,rot,back,col)=>`<div class="tick" style="top:${y}px;back
 const numTitle=(n,word,fs=150)=>dim(.5)+
   `<div class="a zoom ctr big" style="--d:.02;--dur:.26;top:400px">${n}</div>
    <div class="a stamp ctr" style="--d:.2;--dur:.24;top:1010px"><span class="wbox" style="font-size:${fs}px;line-height:.95;white-space:normal;display:inline-block;max-width:960px">${word}</span></div>`;
-const big=txt=>`<div class="a stamp ctr" style="--d:.03;--dur:.2;top:840px"><span class="wbox">${txt}</span></div>`;
+const big=(txt,y=840)=>`<div class="a stamp ctr" style="--d:.03;--dur:.2;top:${y}px"><span class="wbox">${txt}</span></div>`;
+const fb=(txt,x,y)=>`<div style="position:absolute;left:${x}px;top:${y}px;transform:translateX(-50%)"><div class="a pop" style="--d:-.04;--dur:.14;position:relative"><span class="kbox">${txt}</span></div></div>`;
 const lab=(txt,y)=>`<div class="a stamp" style="--d:.34;--dur:.24;left:60px;top:${y}px"><span class="stampbox" style="font-size:72px;border-width:7px;padding:16px 26px 10px">${txt} ${chk(60,O)}</span></div>`;
 
 // ---------- 0-6: we're back ----------
@@ -165,19 +166,19 @@ const CLIPS=[
  // 2 sessions
  {b:6,  v:'crowd', f:Z, tr:'bars', ui:numTitle(2,'SESSIONS.')},
  {b:8,  v:'demo', f:[.5,.4,1.0,.5,.4,1.1], tr:'whipL', ui:kb('LIVE DEMOS.')},
- {b:9,  spk:'sp1', f:[.8,.5,1.0,.8,.5,1.1], tr:'cut', ui:kb('LIVE BUILD.')},
+ {b:9,  spk:'sp1', f:[.8,.5,1.0,.8,.5,1.1], tr:'cut', ui:fb('LIVE BUILD.',560,560)},
  {b:11, v:'laptop', f:[.5,.6,1.1,.5,.6,1.0], tr:'zoom'},
  {b:12, cols:[{v:'build',f:[.5,.5,1,.5,.5,1.06]},{v:'wall',off:.2,f:[.55,.5,1.06,.55,.5,1]},{v:'laptop',off:.9,f:[.5,.5,1,.5,.5,1.06]}], tr:'cover', ui:kb('EVERYONE BUILDS.',.3)},
  // 1 room
  {b:14, v:'wide', off:.6, f:Z, tr:'bars', ui:numTitle(1,'ROOM.')},
  {b:16, p:'s7floor', f:[.38,.7,1.0,.62,.7,1.1], tr:'whipR', ui:kb('HANDS-ON.')},
- {b:17, spk:'sp3', f:[.5,.5,1.16,.5,.5,1.0], tr:'cut', ui:kb('THIS ROOM.')},
+ {b:17, spk:'sp3', f:[.5,.5,1.16,.5,.5,1.0], tr:'cut', ui:fb('THIS ROOM.',350,738)},
  {b:19, v:'hands', off:.55, sp:1.4, f:[.5,.35,1.0,.5,.35,1.12], tr:'spin', ui:kb('ALL IN.')},
  {b:20, wall:1, tr:'blinds', ui:dim(.22)+`<div class="a stamp ctr" style="--d:.16;--dur:.24;top:860px"><span class="obox">PACKED. TWICE.</span></div>`},
  // 0 boring lectures
  {b:22, v:'build', f:Z, tr:'bars', ui:numTitle(0,'BORING LECTURES.',126)},
  {b:24, v:'wall', off:.2, f:[.6,.4,1.0,.6,.4,1.1], tr:'whipL', ui:kb('IDEAS GO UP.')},
- {b:25, spk:'sp2', f:[.5,.25,1.0,.5,.25,1.12], tr:'cut', ui:kb('REAL TALK.')},
+ {b:25, spk:'sp2', f:[.5,.25,1.0,.5,.25,1.12], tr:'cut', ui:fb('REAL TALK.',570,345)},
  {b:27, p:'s7c2', f:[.5,.85,1.46,.5,.85,1.4], tr:'zoom', ui:kb('SAME ENERGY.')},
  {b:28, bands:[{p:'s5group',f:[.3,.45,1.0,.6,.45,1.0]},{p:'s7group',f:[.6,.6,1.0,.3,.6,1.0]}], tr:'cover', ui:lab('SESSION 5',760)+lab('SESSION 7',1700)},
  // Session 8
@@ -204,7 +205,7 @@ const OVERS=[
  {b0:2,b1:6, html:dim(.4)+`<div class="a pop ctr" style="--d:.03;--dur:.2;top:720px"><span class="wbox" style="font-size:120px">AT COLABS.</span></div>
    <div class="a stamp ctr t" style="--d:${bt(2)};--dur:.22;top:930px;font-size:170px;color:${O};text-shadow:10px 10px 0 ${K}">3RD TIME.</div>`},
  {b0:38,b1:44, html:`<div class="a down ctr" style="--d:.03;--dur:.26;top:232px"><span class="pill" style="background:${K};color:#fff;font-size:34px;letter-spacing:.16em;padding:14px 30px 12px">SESSION 8 · WHAT YOU GET</span></div>`},
- {b0:38,b1:40, html:big('LIVE BUILD')},
+ {b0:38,b1:40, html:big('LIVE BUILD',748)},
  {b0:40,b1:42, html:big('HANDS-ON')},
  {b0:42,b1:44, html:big('PRACTICAL BUILD')},
 ];
@@ -227,7 +228,7 @@ CLIPS.forEach((c,i)=>{
   parts.forEach(pt=>{
     const bx=document.createElement('div'); bx.className='box';
     bx.style.cssText=`left:${pt.rect[0]}px;top:${pt.rect[1]}px;width:${pt.rect[2]}px;height:${pt.rect[3]}px`;
-    const im = pt.p ? mkimg(SHARED+'ph/'+pt.p+'.jpg') : pt.spk ? mkimg(SPK+'sp/'+pt.spk+'.jpg') : pt.duo ? mkimg('media/duo/'+pt.duo+'.jpg') : Object.assign(document.createElement('img'),{alt:''});
+    const im = pt.p ? mkimg(SHARED+'ph/'+pt.p+'.jpg') : pt.spk ? mkimg('media/sp/'+pt.spk+'.jpg') : pt.duo ? mkimg('media/duo/'+pt.duo+'.jpg') : Object.assign(document.createElement('img'),{alt:''});
     bx.appendChild(im); M.appendChild(bx); c.boxes.push({...pt, bx, im, cur:''});
   });
   if(c.bands) c.boxes.forEach((b,k)=>{ if(k) { const ln=document.createElement('div'); ln.style.cssText=`position:absolute;left:0;top:${b.rect[1]-5}px;width:${W}px;height:10px;background:${O};z-index:2`; M.appendChild(ln); b.ln=ln; } });
