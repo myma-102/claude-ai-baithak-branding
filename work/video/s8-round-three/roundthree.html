@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AI Baithak Session 8: round three</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800&display=swap" rel="stylesheet">
+<style>
+/* A 1080x1920, 30 second film driven by window.seek(t) (async: resolves once the frame's images are decoded).
+   Cuts sit on the beats of a 140 BPM track (music.py). Most media is shared with ../s8-next-time/media and ../s8-not-a-lecture/media. Text uses paused CSS animations placed from each clip's
+   local time; photos, clips, the photo wall, the photo pile and the transitions are positioned in JS. */
+:root{--K:#0D0D0D;--O:#F7941D}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Poppins',sans-serif;color:#fff;background:#000}
+#layers{position:absolute;inset:0;z-index:0}
+.L{position:absolute;inset:0;display:none;overflow:hidden;background:var(--K);will-change:transform}
+.M{position:absolute;inset:0;transform-origin:50% 50%}
+.box{position:absolute;overflow:hidden;background:#000}
+.box img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}
+.G{position:absolute;inset:0;pointer-events:none}
+.U{position:absolute;inset:0}
+#over,#fx,#grain{position:absolute;inset:0;pointer-events:none}
+#over{z-index:5}#fx{z-index:7}#grain{z-index:8;opacity:.11;mix-blend-mode:overlay;background-size:300px 300px}
+.a{position:absolute;animation-duration:calc(var(--dur,.4)*1s);animation-timing-function:cubic-bezier(.2,.85,.3,1);animation-fill-mode:both;animation-play-state:paused;animation-delay:calc((var(--d,0) - var(--lt,0))*1s)}
+.loop{animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.pop{animation-name:pop} .up{animation-name:up} .down{animation-name:down} .fromL{animation-name:fromL} .fromR{animation-name:fromR}
+.fade{animation-name:fade} .zoom{animation-name:zoom} .stamp{animation-name:stamp} .float{animation-name:float} .gx{animation-name:gx;transform-origin:left center}
+.pulse{animation-name:pulse} .swipe{animation-name:swipe;animation-timing-function:cubic-bezier(.5,0,.9,.4)} .press{animation-name:press} .nudge{animation-name:nudge}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes up{from{transform:translateY(220px);opacity:0}to{transform:none;opacity:1}}
+@keyframes down{from{transform:translateY(-700px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fromL{from{transform:translateX(-720px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fromR{from{transform:translateX(720px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes zoom{from{transform:scale(3.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes stamp{0%{transform:scale(2.8) rotate(-16deg);opacity:0}60%{transform:scale(.93) rotate(-5deg);opacity:1}100%{transform:scale(1) rotate(-5deg);opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes swipe{from{transform:none;opacity:1}to{transform:translateX(1250px) rotate(9deg);opacity:0}}
+@keyframes press{0%{transform:scale(1)}40%{transform:scale(.88)}100%{transform:scale(1)}}
+@keyframes nudge{0%,100%{transform:translateX(0)}30%{transform:translateX(26px)}60%{transform:translateX(-12px)}}
+.t{font-weight:900;letter-spacing:-.045em;line-height:.9;white-space:nowrap;text-align:center}
+.ctr{left:0;width:1080px;text-align:center}
+.pill{display:inline-block;border-radius:99px;font-weight:800;white-space:nowrap}
+.kbox{display:inline-block;background:var(--K);color:#fff;border-left:18px solid var(--O);font:900 94px/1 'Poppins';letter-spacing:-.035em;padding:20px 32px 12px 26px;white-space:nowrap;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.wbox{display:inline-block;background:#fff;color:var(--K);font:900 98px/1 'Poppins';letter-spacing:-.035em;padding:20px 34px 12px;transform:rotate(-3deg);box-shadow:12px 12px 0 var(--K);white-space:nowrap}
+.obox{display:inline-block;background:var(--O);color:var(--K);font:900 112px/1 'Poppins';letter-spacing:-.035em;padding:22px 36px 12px;transform:rotate(-3deg);box-shadow:12px 12px 0 rgba(13,13,13,.9);white-space:nowrap}
+.ring{border-radius:50%;background:conic-gradient(from 210deg,#F7941D,#FFD08A 18%,#FF7A2F 42%,#B5390A 62%,#F7941D 82%,#F7941D);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - var(--rw,50px)),#000 calc(100% - var(--rw,50px) + 2px));mask:radial-gradient(closest-side,transparent calc(100% - var(--rw,50px)),#000 calc(100% - var(--rw,50px) + 2px))}
+.note{width:940px;border-radius:44px;background:#1F1F21;border:2px solid #3A3A3D;padding:34px 40px 38px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.wallrow{position:absolute;left:-1480px;height:480px;display:flex;gap:20px}
+.wallrow img{width:720px;height:480px;object-fit:cover;display:block;border-radius:14px}
+.card{position:absolute;left:50%;top:50%;width:820px;height:640px;margin:-320px 0 0 -410px;background:#fff;padding:20px 20px 70px;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.stampbox{display:inline-block;border:9px solid var(--O);color:var(--O);background:rgba(13,13,13,.82);font:900 104px/1 'Poppins';letter-spacing:-.03em;padding:22px 36px 14px;border-radius:22px;white-space:nowrap}
+.big{font:900 700px/.8 'Poppins';letter-spacing:-.05em;color:var(--O);text-shadow:16px 16px 0 var(--K)}
+.tick{position:absolute;left:-220px;width:1520px;height:96px;overflow:hidden}
+.tick>div{white-space:nowrap;font:900 56px/100px 'Poppins';letter-spacing:.05em}
+</style></head>
+<body>
+<svg id="defs" width="0" height="0" style="position:absolute"></svg>
+<div id="stage"><div id="layers"></div><div id="over"></div><div id="fx"></div><div id="grain"></div></div>
+<script src="../s8-colabs-recap/logo.js"></script>
+<script>
+document.getElementById('defs').innerHTML = window.LOGO_SYMBOL +
+  '<symbol id="check" viewBox="0 0 100 100"><path d="M14 54l24 24 48-54" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></symbol>';
+const O='#F7941D', K='#0D0D0D', W=1080, H=1920;
+const B=60/140;                     // one beat, in seconds
+const FRAMES={wide:67,crowd:66,demo:67,laptop:67,wall:66,hands:84,build:67};   // from the prep.py scripts
+const SHARED='../s8-next-time/media/', SPK='../s8-not-a-lecture/media/';
+const bt=n=>(n*B).toFixed(3);
+const logo=(w,st)=>`<svg viewBox="0 0 2807 880" style="display:block;width:${w}px;height:auto;color:#fff;${st||''}"><use href="#lg"/></svg>`;
+const chk=(s,c)=>`<svg viewBox="0 0 100 100" style="width:${s}px;height:${s}px;color:${c};vertical-align:-.12em"><use href="#check"/></svg>`;
+const dim=o=>`<div style="position:absolute;inset:0;background:rgba(13,13,13,${o})"></div>`;
+const GRID=`<div style="position:absolute;inset:0;background:radial-gradient(800px 700px at 50% 42%,#2A1706 0%,#0D0D0D 70%)"></div>
+  <div style="position:absolute;inset:0;opacity:.07;background-image:linear-gradient(${O} 2px,transparent 2px),linear-gradient(90deg,${O} 2px,transparent 2px);background-size:90px 90px"></div>`;
+const kb=(txt,d=.14,y=1270)=>`<div class="a fromL" style="--d:${d};--dur:.26;left:56px;top:${y}px"><span class="kbox">${txt}</span></div>`;
+const chip=txt=>`<div class="a down ctr" style="--d:.05;--dur:.3;top:232px"><span class="pill" style="background:${O};color:${K};font-size:34px;letter-spacing:.16em;padding:14px 30px 12px">${txt}</span></div>`;
+const title=(word)=>dim(.48)+
+  `<div class="a down ctr" style="--d:0;--dur:.26;top:640px;font:800 66px Poppins;letter-spacing:.5em;text-indent:.5em">SESSION</div>
+   <div class="a zoom ctr t" style="--d:.05;--dur:.3;top:760px;font-size:286px;text-shadow:14px 14px 0 ${O}">${word}</div>
+   <div class="a up ctr" style="--d:.34;--dur:.25;top:1080px;font:700 46px Poppins;letter-spacing:.14em;text-indent:.14em">AT COLABS, KARACHI</div>`;
+const note=(head,sub,extra)=>`<div class="note" ${extra||''}>
+   <div style="display:flex;align-items:center;gap:20px"><span style="width:64px;height:64px;border-radius:16px;background:${O};display:grid;place-items:center;font:900 30px Poppins;color:${K}">AI</span><span style="font:700 34px Poppins;color:#D9D5CD">AI Baithak</span><span style="margin-left:auto;font:500 30px Poppins;color:#8C867B">now</span></div>
+   <div style="font:800 64px/1.1 Poppins;margin-top:22px;letter-spacing:-.02em">${head}</div>
+   <div style="font:500 38px/1.25 Poppins;color:#B9B4AA;margin-top:10px">${sub}</div></div>`;
+const swiped=(head,y,dIn,dOut)=>
+  `<div class="a pop ctr" style="--d:${(dOut+.16).toFixed(3)};--dur:.22;top:${y+78}px;font:italic 800 100px Poppins;color:#77726A">“next time”</div>
+   <div class="a down" style="--d:${dIn.toFixed(3)};--dur:.3;left:70px;top:${y}px"><div class="a swipe" style="--d:${dOut.toFixed(3)};--dur:.26;position:relative">${note(head,'Registrations are open. Come build with us.')}</div></div>`;
+const ringSet=(x,y,size,rw,d)=>`<div class="a pop ring" style="--d:${d};--dur:.6;--rw:${rw}px;left:${x}px;top:${y}px;width:${size}px;height:${size}px;filter:blur(40px);opacity:.9"></div><div class="a pop ring" style="--d:${d};--dur:.6;--rw:${rw}px;left:${x}px;top:${y}px;width:${size}px;height:${size}px"></div>`;
+const ringFront=(x,y,size,rw,d)=>`<div class="a pop ring" style="--d:${d};--dur:.6;--rw:${rw}px;left:${x}px;top:${y}px;width:${size}px;height:${size}px;clip-path:inset(0 50% 0 0);z-index:4"></div>`;
+
+// ---------- pieces ----------
+const bg=(c)=>`<div style="position:absolute;inset:0;background:${c}"></div>`;
+// a slanted strip of repeating text that keeps sliding
+const tick=(y,txt,speed,rot,back,col)=>`<div class="tick" style="top:${y}px;background:${back};transform:rotate(${rot}deg)"><div data-tick="${speed}" data-off="${speed<0?2600:0}" style="color:${col}">${(txt+' &nbsp;•&nbsp; ').repeat(14)}</div></div>`;
+const numTitle=(n,word,fs=150)=>dim(.5)+
+  `<div class="a zoom ctr big" style="--d:.02;--dur:.26;top:400px">${n}</div>
+   <div class="a stamp ctr" style="--d:.2;--dur:.24;top:1010px"><span class="wbox" style="font-size:${fs}px;line-height:.95;white-space:normal;display:inline-block;max-width:960px">${word}</span></div>`;
+const big=txt=>`<div class="a stamp ctr" style="--d:.03;--dur:.2;top:840px"><span class="wbox">${txt}</span></div>`;
+const lab=(txt,y)=>`<div class="a stamp" style="--d:.34;--dur:.24;left:60px;top:${y}px"><span class="stampbox" style="font-size:72px;border-width:7px;padding:16px 26px 10px">${txt} ${chk(60,O)}</span></div>`;
+
+// ---------- 0-6: we're back ----------
+const HOOK=GRID+tick(250,'AI BAITHAK',260,-4,O,K)+tick(1500,'KARACHI',-260,-4,'#1B1B1B','#fff')+
+  `<div class="a zoom ctr t" style="--d:.02;--dur:.22;top:640px;font-size:300px;line-height:.86">WE’RE<br><span style="color:${O}">BACK.</span></div>`;
+
+// ---------- 30-38: Session 8 ----------
+const REVEAL=`<div style="position:absolute;inset:0;background:radial-gradient(760px 620px at 50% 40%,#3A1E06 0%,#0D0D0D 72%)"></div>`+
+  tick(236,'SESSION 8',300,0,O,K)+tick(1520,'BEYOND VIBE CODING',-300,0,O,K)+
+  `${ringSet(240,470,600,48,.02)}
+   <div class="a zoom ctr t" style="--d:.06;--dur:.26;top:640px;font-size:120px;letter-spacing:.14em;text-indent:.14em;z-index:5">SESSION</div>
+   <div class="a zoom ctr t" style="--d:.16;--dur:.26;top:760px;font-size:330px;color:${O};text-shadow:14px 14px 0 ${K};z-index:5">8</div>
+   <div class="a stamp ctr" style="--d:${bt(2)};--dur:.2;top:1130px;z-index:6"><span class="wbox" style="font-size:104px">BEYOND</span></div>
+   <div class="a stamp ctr" style="--d:${bt(2.67)};--dur:.2;top:1262px;z-index:6"><span class="obox" style="font-size:104px">VIBE CODING</span></div>`;
+const VIBED=bg(O)+tick(250,'CHATGPT · VIBE CODING · SMALL PROJECTS',280,-4,K,'#fff')+
+  `<div class="a zoom ctr t" style="--d:.02;--dur:.2;top:560px;font-size:230px;line-height:.88;color:${K}">YOU’VE<br>VIBE<br>CODED.</div>`;
+const NOWWHAT=GRID+
+  `<div class="a zoom ctr t" style="--d:.02;--dur:.2;top:600px;font-size:300px;line-height:.86">NOW<br><span style="color:${O}">WHAT?</span></div>
+   <div class="a fromL ctr" style="--d:${bt(.9)};--dur:.22;top:1190px"><span class="kbox" style="font-size:84px">FROM VIBE CODE</span></div>
+   <div class="a fromR ctr" style="--d:${bt(1.2)};--dur:.22;top:1320px"><span class="kbox" style="font-size:84px;border-left:0;border-right:18px solid ${O}">TO A REAL PRODUCT.</span></div>`;
+
+// ---------- 44-48: when and where ----------
+const WHEN=bg(O)+`<div class="a down ctr" style="--d:.02;--dur:.2;top:560px;font:900 130px Poppins;letter-spacing:.2em;text-indent:.2em;color:${K}">SUNDAY</div>
+   <div class="a zoom ctr t" style="--d:.04;--dur:.2;top:720px;font-size:270px;color:${K}">13 DEC</div>`;
+const TIME=GRID+`<div class="a zoom ctr t" style="--d:.02;--dur:.2;top:640px;font-size:270px;color:${O}">2–5 PM</div>
+   <div class="a up ctr" style="--d:.16;--dur:.2;top:960px"><span class="wbox" style="font-size:84px">3 HOURS. HANDS-ON.</span></div>`;
+const WHERE=bg('#F4EFE4')+`<div class="a zoom ctr t" style="--d:.02;--dur:.2;top:640px;font-size:250px;color:${K}">COLABS</div>
+   <div class="a up ctr" style="--d:.12;--dur:.2;top:900px;font:800 62px Poppins;color:${K};letter-spacing:.04em">DHA PHASE 5, KARACHI</div>
+   <div class="a stamp ctr" style="--d:.2;--dur:.2;top:1040px"><span class="obox" style="font-size:84px">OUR 3RD SESSION HERE</span></div>`;
+const SAME=dim(.55)+`<div class="a zoom ctr t" style="--d:.03;--dur:.22;top:700px;font-size:150px">SAME ROOM.</div>
+   <div class="a stamp ctr t" style="--d:${bt(1.5)};--dur:.24;top:880px;font-size:146px;color:${O};text-shadow:10px 10px 0 ${K}">THIRD TIME.</div>`;
+const count=(n,back,col)=>bg(back)+`<div class="a zoom ctr t" style="--d:.01;--dur:.18;top:480px;font-size:900px;line-height:.9;color:${col}">${n}</div>
+   <div class="ctr" style="position:absolute;top:1330px;font:800 54px Poppins;letter-spacing:.24em;text-indent:.24em;color:${col}">SESSION 8 IN</div>`;
+
+const FIN=`<div style="position:absolute;inset:0;background:radial-gradient(700px 560px at 50% 32%,#241507 0%,#0D0D0D 72%)"></div>
+  <div class="a down" style="--d:.05;--dur:.3;left:0;top:196px;width:1080px;display:flex;justify-content:center;align-items:center;gap:22px">${logo(250)}<span style="font:500 30px Poppins;color:#D9D5CD;transform:translateY(22px)">in partnership with</span><span style="background:#fff;border-radius:16px;width:206px;height:78px;display:grid;place-items:center;transform:translateY(24px)"><img src="../../posts/session8/assets/colabs-wordmark-4x.png" style="width:178px;height:69px;display:block" alt=""></span></div>
+  ${[[120,520,.2],[930,470,.6],[160,830,.9],[940,800,.4]].map(p=>`<div class="a float loop" style="--d:${p[2]};--dur:1.4;left:${p[0]}px;top:${p[1]}px;width:14px;height:14px;border-radius:50%;background:${O};opacity:.7"></div>`).join('')}
+  <div class="a pop ctr" style="--d:${bt(1)};--dur:.25;top:312px"><span class="pill" style="border:3px solid ${O};color:${O};font-size:30px;letter-spacing:.18em;padding:10px 26px 8px">OUR 3RD SESSION AT COLABS</span></div>
+  ${ringSet(290,410,500,40,.05)}
+  <div class="a pop ctr t" style="--d:.18;--dur:.35;top:558px;font-size:176px;color:#fff;z-index:3;text-shadow:0 10px 40px rgba(0,0,0,.6)">BEYOND</div>
+  ${ringFront(290,410,500,40,.05)}
+  <div class="a fade ctr" style="--d:.45;--dur:.3;top:736px;font:700 36px Poppins;letter-spacing:.3em;text-indent:.3em;color:#E9E5DD;z-index:5">VIBE CODING</div>
+  <div class="a pop ctr" style="--d:${bt(2)};--dur:.25;top:944px"><span class="pill" style="background:${O};color:${K};font-size:36px;letter-spacing:.2em;padding:16px 30px">SESSION 8</span></div>
+  <div class="a up ctr" style="--d:${bt(4)};--dur:.3;top:1046px;font:800 70px Poppins;letter-spacing:-.02em">Sunday, 13 Dec 2026</div>
+  <div class="a up ctr" style="--d:${bt(5)};--dur:.3;top:1146px;font:700 54px Poppins;color:${O}">2:00 – 5:00 PM</div>
+  <div class="a up ctr" style="--d:${bt(6)};--dur:.3;top:1232px;font:600 44px Poppins">Colabs, DHA Phase 5, Karachi</div>
+  <div class="a pop" style="--d:${bt(8)};--dur:.3;left:150px;top:1340px;width:250px;height:250px;background:#fff;border-radius:22px;padding:16px"><img src="../../posts/session8/assets/qr.png" style="width:100%;display:block;image-rendering:pixelated" alt=""></div>
+  <div class="a up" style="--d:${bt(8.4)};--dur:.3;left:440px;top:1362px;font:700 40px Poppins;color:#D9D5CD">Register now</div>
+  <div class="a up" style="--d:${bt(8.8)};--dur:.3;left:440px;top:1422px;font:800 44px Poppins;color:${O};white-space:nowrap">ai-baithak.com/register</div>
+  <div class="a up" style="--d:${bt(9.2)};--dur:.3;left:440px;top:1498px;font:600 36px Poppins;color:#D9D5CD">Seats are limited</div>`;
+
+// ---------- the cut list ----------
+// b: start beat.  v: clip (off = start offset in seconds, sp = speed)  p: photo  spk: speaker photo  duo: halftone poster
+// bands: stacked top to bottom   cols: side by side   wall: rows of small photos sliding past
+// f: [focus x, focus y, zoom] at the start and at the end.
+// tr: cut | flash | whipL | whipR | whipU | zoom | spin | blinds | bars | cover   (cut and flash also glitch and shake)
+const WALLROWS=[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[2,7,0,13]];
+const PILE=[];
+const Z=[.5,.5,1.12,.5,.5,1.0];
+const CLIPS=[
+ {b:0,  plain:1, tr:'cut', ui:HOOK},
+ {b:2,  v:'wide', f:Z, tr:'flash'},
+ {b:3,  p:'s7c2', f:[.5,.85,1.5,.5,.85,1.4], tr:'cut'},
+ {b:4,  v:'hands', off:1.3, f:[.5,.35,1.12,.5,.35,1.0], tr:'cut'},
+ {b:5,  p:'s5group', f:[.45,.5,1.25,.5,.5,1.15], tr:'cut'},
+ // 2 sessions
+ {b:6,  v:'crowd', f:Z, tr:'bars', ui:numTitle(2,'SESSIONS.')},
+ {b:8,  v:'demo', f:[.5,.4,1.0,.5,.4,1.1], tr:'whipL', ui:kb('LIVE DEMOS.')},
+ {b:9,  spk:'sp1', f:[.8,.5,1.0,.8,.5,1.1], tr:'cut', ui:kb('LIVE BUILD.')},
+ {b:11, v:'laptop', f:[.5,.6,1.1,.5,.6,1.0], tr:'zoom'},
+ {b:12, cols:[{v:'build',f:[.5,.5,1,.5,.5,1.06]},{v:'wall',off:.2,f:[.55,.5,1.06,.55,.5,1]},{v:'laptop',off:.9,f:[.5,.5,1,.5,.5,1.06]}], tr:'cover', ui:kb('EVERYONE BUILDS.',.3)},
+ // 1 room
+ {b:14, v:'wide', off:.6, f:Z, tr:'bars', ui:numTitle(1,'ROOM.')},
+ {b:16, p:'s7floor', f:[.38,.7,1.0,.62,.7,1.1], tr:'whipR', ui:kb('HANDS-ON.')},
+ {b:17, spk:'sp3', f:[.5,.5,1.16,.5,.5,1.0], tr:'cut', ui:kb('THIS ROOM.')},
+ {b:19, v:'hands', off:.55, sp:1.4, f:[.5,.35,1.0,.5,.35,1.12], tr:'spin', ui:kb('ALL IN.')},
+ {b:20, wall:1, tr:'blinds', ui:dim(.22)+`<div class="a stamp ctr" style="--d:.16;--dur:.24;top:860px"><span class="obox">PACKED. TWICE.</span></div>`},
+ // 0 boring lectures
+ {b:22, v:'build', f:Z, tr:'bars', ui:numTitle(0,'BORING LECTURES.',126)},
+ {b:24, v:'wall', off:.2, f:[.6,.4,1.0,.6,.4,1.1], tr:'whipL', ui:kb('IDEAS GO UP.')},
+ {b:25, spk:'sp2', f:[.5,.25,1.0,.5,.25,1.12], tr:'cut', ui:kb('REAL TALK.')},
+ {b:27, p:'s7c2', f:[.5,.85,1.46,.5,.85,1.4], tr:'zoom', ui:kb('SAME ENERGY.')},
+ {b:28, bands:[{p:'s5group',f:[.3,.45,1.0,.6,.45,1.0]},{p:'s7group',f:[.6,.6,1.0,.3,.6,1.0]}], tr:'cover', ui:lab('SESSION 5',760)+lab('SESSION 7',1700)},
+ // Session 8
+ {b:30, plain:1, tr:'bars', ui:REVEAL},
+ {b:34, plain:1, tr:'cut', ui:VIBED},
+ {b:36, plain:1, tr:'cut', ui:NOWWHAT},
+ {b:38, duo:'da', f:Z, tr:'flash'},
+ {b:39, spk:'sp4', f:[.86,.5,1.1,.86,.5,1.0], tr:'cut'},
+ {b:40, duo:'db', f:Z, tr:'cut'},
+ {b:41, duo:'dc', f:Z, tr:'cut'},
+ {b:42, duo:'dd', f:Z, tr:'cut'},
+ {b:43, duo:'de', f:Z, tr:'cut'},
+ {b:44, plain:1, tr:'cut', ui:WHEN},
+ {b:45.33, plain:1, tr:'cut', ui:TIME},
+ {b:46.67, plain:1, tr:'cut', ui:WHERE},
+ {b:48, v:'crowd', off:.5, f:Z, tr:'bars', ui:SAME},
+ {b:51, plain:1, tr:'cut', ui:count(3,O,K)},
+ {b:52, plain:1, tr:'cut', ui:count(2,K,O)},
+ {b:53, plain:1, tr:'cut', ui:count(1,O,K)},
+ {b:54, plain:1, tr:'zoom', flash:1, ui:FIN},
+];
+const END_BEAT=70;
+const OVERS=[
+ {b0:2,b1:6, html:dim(.4)+`<div class="a pop ctr" style="--d:.03;--dur:.2;top:720px"><span class="wbox" style="font-size:120px">AT COLABS.</span></div>
+   <div class="a stamp ctr t" style="--d:${bt(2)};--dur:.22;top:930px;font-size:170px;color:${O};text-shadow:10px 10px 0 ${K}">3RD TIME.</div>`},
+ {b0:38,b1:44, html:`<div class="a down ctr" style="--d:.03;--dur:.26;top:232px"><span class="pill" style="background:${K};color:#fff;font-size:34px;letter-spacing:.16em;padding:14px 30px 12px">SESSION 8 · WHAT YOU GET</span></div>`},
+ {b0:38,b1:40, html:big('LIVE BUILD')},
+ {b0:40,b1:42, html:big('HANDS-ON')},
+ {b0:42,b1:44, html:big('PRACTICAL BUILD')},
+];
+
+// ---------- build ----------
+const layers=document.getElementById('layers'), over=document.getElementById('over'), fx=document.getElementById('fx'), grain=document.getElementById('grain');
+const GRADE=`<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,13,.62) 0%,rgba(13,13,13,0) 21%,rgba(13,13,13,0) 56%,rgba(13,13,13,.8) 100%)"></div>
+  <div style="position:absolute;inset:0;background:${O};opacity:.07;mix-blend-mode:soft-light"></div>`;
+const loads=[];
+const mkimg=src=>{ const im=document.createElement('img'); im.alt=''; im.src=src; loads.push(im.decode().catch(()=>{})); return im; };
+CLIPS.forEach((c,i)=>{
+  c.s=c.b*B; c.e=(i+1<CLIPS.length?CLIPS[i+1].b:END_BEAT)*B;
+  const el=document.createElement('div'); el.className='L';
+  const M=document.createElement('div'); M.className='M'; el.appendChild(M);
+  c.boxes=[];
+  const parts = c.bands ? c.bands.map((b,k)=>({...b, rect:[0,Math.round(k*H/c.bands.length),W,Math.ceil(H/c.bands.length)], k}))
+    : c.cols ? c.cols.map((b,k)=>({...b, rect:[Math.round(k*W/c.cols.length)+(k?5:0),0,Math.ceil(W/c.cols.length)-(k?5:0),H], k}))
+    : (c.v||c.p||c.spk||c.duo) ? [{v:c.v,p:c.p,spk:c.spk,duo:c.duo,f:c.f,off:c.off,sp:c.sp,rect:[0,0,W,H]}] : [];
+  if(c.cols) M.style.background=O;
+  parts.forEach(pt=>{
+    const bx=document.createElement('div'); bx.className='box';
+    bx.style.cssText=`left:${pt.rect[0]}px;top:${pt.rect[1]}px;width:${pt.rect[2]}px;height:${pt.rect[3]}px`;
+    const im = pt.p ? mkimg(SHARED+'ph/'+pt.p+'.jpg') : pt.spk ? mkimg(SPK+'sp/'+pt.spk+'.jpg') : pt.duo ? mkimg('media/duo/'+pt.duo+'.jpg') : Object.assign(document.createElement('img'),{alt:''});
+    bx.appendChild(im); M.appendChild(bx); c.boxes.push({...pt, bx, im, cur:''});
+  });
+  if(c.bands) c.boxes.forEach((b,k)=>{ if(k) { const ln=document.createElement('div'); ln.style.cssText=`position:absolute;left:0;top:${b.rect[1]-5}px;width:${W}px;height:10px;background:${O};z-index:2`; M.appendChild(ln); b.ln=ln; } });
+  if(c.wall){ const wrap=document.createElement('div'); wrap.style.cssText='position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(-9deg) scale(1.3)';
+    c.rows=WALLROWS.map((r,k)=>{ const row=document.createElement('div'); row.className='wallrow'; row.style.top=((k-2.5)*500+10)+'px';
+      r.forEach(n=>row.appendChild(mkimg(SHARED+'sm/w'+String(n).padStart(2,'0')+'.jpg'))); wrap.appendChild(row); return row; });
+    M.appendChild(wrap); }
+  if(c.pile){ M.innerHTML=GRID; c.cards=PILE.map((p,k)=>{ const d=document.createElement('div'); d.className='card'; d.appendChild(mkimg(SHARED+'sm/c'+String(k).padStart(2,'0')+'.jpg')); M.appendChild(d); return d; }); }
+  if(!c.plain && !c.pile && !c.duo){ const G=document.createElement('div'); G.className='G'; G.innerHTML=GRADE; el.appendChild(G); }
+  const U=document.createElement('div'); U.className='U'; U.innerHTML=c.ui||''; el.appendChild(U);
+  layers.appendChild(el); c.el=el; c.M=M; c.U=U;
+});
+OVERS.forEach(o=>{ o.s=o.b0*B; o.e=o.b1*B; const d=document.createElement('div'); d.style.cssText='position:absolute;inset:0;display:none'; d.innerHTML=o.html; over.appendChild(d); o.el=d; });
+const TOTAL=END_BEAT*B;
+grain.style.backgroundImage="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>\")";
+const BARS=[]; for(let j=0;j<6;j++){ const d=document.createElement('div'); d.style.cssText=`position:absolute;left:0;top:${j*320}px;width:${W}px;height:321px;background:${j%2?K:O};display:none`; fx.appendChild(d); BARS.push(d); }
+const FLASH=document.createElement('div'); FLASH.style.cssText='position:absolute;inset:0;background:#fff;opacity:0'; fx.appendChild(FLASH);
+
+document.getElementById('defs').insertAdjacentHTML('beforeend',`<filter id="rgb" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+  <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset id="offR" in="r" dx="0" dy="0" result="ro"/>
+  <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+  <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/><feOffset id="offB" in="b" dx="0" dy="0" result="bo"/>
+  <feBlend in="ro" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="bo" mode="screen"/></filter>`);
+const OFFR=document.getElementById('offR'), OFFB=document.getElementById('offB');
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lerp=(a,b,p)=>a+(b-a)*p;
+const eo=p=>1-Math.pow(1-cl(p),3), eio=p=>{p=cl(p);return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;};
+
+function place(b, p){
+  const im=b.im, nw=im.naturalWidth||1080, nh=im.naturalHeight||1920, bw=b.rect[2], bh=b.rect[3], f=b.f||[.5,.5,1,.5,.5,1];
+  const z=lerp(f[2],f[5],p), s=Math.max(bw/nw,bh/nh)*z, w=nw*s, h=nh*s;
+  const x=-(w-bw)*lerp(f[0],f[3],p), y=-(h-bh)*lerp(f[1],f[4],p);
+  im.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(5)})`;
+}
+function draw(i, t, pend){
+  const c=CLIPS[i], lt=t-c.s, dur=c.e-c.s, el=c.el;
+  el.style.display='block'; el.style.transform=''; el.style.filter=''; el.style.opacity=''; el.style.zIndex='1'; el.style.clipPath=''; el.style.background='';
+  c.U.style.setProperty('--lt',lt.toFixed(4));
+  (c.ticks||(c.ticks=[...c.U.querySelectorAll('[data-tick]')])).forEach(e=>{ e.style.transform=`translateX(${(-(+e.dataset.off)-(+e.dataset.tick)*lt).toFixed(1)}px)`; });
+  const pan = c.p && Math.abs((c.f||[])[0]-(c.f||[])[3])>.3;
+  c.boxes.forEach((b,k)=>{
+    if(b.v){ const n=cl(1+Math.floor(((b.off||0)+Math.max(0,lt)*(b.sp||1))*30),1,FRAMES[b.v]); const src=(b.v==='build'?SPK:SHARED)+'v/'+b.v+'/f'+String(n).padStart(4,'0')+'.jpg';
+      if(b.cur!==src){ b.cur=src; b.im.src=src; pend.push(b.im.decode().catch(()=>{})); } }
+    b._p = pan ? eio(lt/dur)*.9+cl(lt/dur)*.1 : cl(lt/dur);
+    if(c.bands){ const q=eo((lt-k*.07)/.3), dir=k%2?1:-1; b.bx.style.transform=`translateX(${((1-q)*dir*W).toFixed(1)}px)`; if(b.ln) b.ln.style.opacity=q.toFixed(2); }
+    if(c.cols){ const q=eo((lt-k*.06)/.3), dir=k%2?1:-1; b.bx.style.transform=`translateY(${((1-q)*dir*H).toFixed(1)}px)`; }
+  });
+  if(c.rows) c.rows.forEach((row,k)=>{ const dir=k%2?1:-1; row.style.transform=`translateX(${(dir*(-330+520*lt)).toFixed(1)}px)`; });
+  if(c.cards) c.cards.forEach((card,k)=>{ const q=eo((lt-.12-k*B*.4)/.26), p=PILE[k], sg=k%2?1:-1;
+    card.style.display=q<=0?'none':'block'; card.style.opacity=cl(q*3).toFixed(2);
+    card.style.transform=`translate(${p[0]}px,${(p[1]-(1-q)*260).toFixed(1)}px) rotate(${(p[2]+(1-q)*sg*22).toFixed(2)}deg) scale(${(1+(1-q)*.9).toFixed(3)})`; });
+  let sc=1; if(!c.plain && !c.pile){ sc+= .07*(1-eo(lt/.28)); if((c.b>=2&&c.b<30)||(c.b>=38&&c.b<44)||(c.b>=48&&c.b<51)){ const ph=(t/B)%1; sc+=.016*Math.exp(-ph*6); } }
+  c.M.style.transform=sc===1?'':`scale(${sc.toFixed(4)})`;
+}
+async function seek(t){
+  t=cl(t,0,TOTAL-1e-4);
+  let i=0; for(let k=0;k<CLIPS.length;k++) if(t>=CLIPS[k].s) i=k;
+  const c=CLIPS[i], lt=t-c.s, pend=[];
+  CLIPS.forEach(x=>{ x.el.style.display='none'; });
+  draw(i,t,pend);
+  const TD=c.tr==='cover'?.42:c.tr==='blinds'?.36:.2, p=lt/TD, e=eo(p);
+  if(i>0 && p<1 && c.tr!=='cut' && c.tr!=='flash' && c.tr!=='bars'){
+    const o=CLIPS[i-1]; draw(i-1,t,pend);
+    const bl=`blur(${(Math.sin(Math.PI*cl(p))*14).toFixed(1)}px)`;
+    if(c.tr==='whipL'){ c.el.style.transform=`translateX(${((1-e)*W).toFixed(1)}px)`; o.el.style.transform=`translateX(${(-e*W).toFixed(1)}px)`; c.el.style.filter=o.el.style.filter=bl; }
+    else if(c.tr==='whipR'){ c.el.style.transform=`translateX(${(-(1-e)*W).toFixed(1)}px)`; o.el.style.transform=`translateX(${(e*W).toFixed(1)}px)`; c.el.style.filter=o.el.style.filter=bl; }
+    else if(c.tr==='whipU'){ c.el.style.transform=`translateY(${((1-e)*H).toFixed(1)}px)`; o.el.style.transform=`translateY(${(-e*H).toFixed(1)}px)`; c.el.style.filter=o.el.style.filter=bl; }
+    else if(c.tr==='zoom'){ o.el.style.zIndex='2'; o.el.style.transform=`scale(${(1+e*1.8).toFixed(3)})`; o.el.style.opacity=(1-e).toFixed(3); o.el.style.filter=bl; c.el.style.transform=`scale(${(.72+.28*e).toFixed(3)})`; }
+    else if(c.tr==='spin'){ c.el.style.zIndex='2'; c.el.style.transform=`rotate(${((1-e)*-16).toFixed(2)}deg) scale(${(1+(1-e)*.7).toFixed(3)})`; c.el.style.opacity=cl(p*2.5).toFixed(3); c.el.style.filter=bl; }
+    else if(c.tr==='cover'){ c.el.style.zIndex='2'; c.el.style.background='transparent'; }
+    else if(c.tr==='blinds'){ c.el.style.zIndex='2'; let d='';
+      for(let j=0;j<6;j++){ const q=eo((lt-j*.028)/.2), y0=j*320, y1=y0+321, x0=j%2?W*(1-q):0, x1=j%2?W:W*q; d+=`M${x0.toFixed(1)} ${y0}H${x1.toFixed(1)}V${y1}H${x0.toFixed(1)}Z`; }
+      c.el.style.clipPath=`path('${d}')`; }
+  }
+  c.boxes.forEach(b=>place(b,b._p)); if(i>0) CLIPS[i-1].boxes.forEach(b=>{ if(b._p!==undefined) place(b,b._p); });
+  OVERS.forEach(o=>{ const on=t>=o.s&&t<o.e; o.el.style.display=on?'block':'none'; if(on) o.el.style.setProperty('--lt',(t-o.s).toFixed(4)); });
+  let barsOn=false;
+  CLIPS.forEach(x=>{ if(x.tr!=='bars') return; const d=t-x.s; if(d<-.17||d>.24) return; barsOn=true;
+    BARS.forEach((bar,j)=>{ const dir=j%2?1:-1, st=j*.012; let px;
+      if(d<0) px=lerp(dir*W*1.05,0,eo((d+.17-st)/.1)); else px=lerp(0,-dir*W*1.05,eio((d-st)/.17));
+      bar.style.display='block'; bar.style.transform=`translateX(${px.toFixed(1)}px)`; }); });
+  if(!barsOn) BARS.forEach(b=>{ b.style.display='none'; });
+  FLASH.style.opacity=((c.tr==='flash'||c.flash)&&lt<.2 ? .6*(1-lt/.2) : 0).toFixed(3);
+  const fr=Math.round(t*30);
+  // hard cuts get a short red/blue split and a shake
+  const gk=(i>0 && (c.tr==='cut'||c.tr==='flash'||c.gl) && lt<.15) ? 1-lt/.15 : 0;
+  if(gk>0){ OFFR.setAttribute('dx',(26*gk).toFixed(1)); OFFB.setAttribute('dx',(-26*gk).toFixed(1));
+    layers.style.filter='url(#rgb)'; layers.style.transform=`translate(${(16*gk*Math.sin(fr*12.9898)).toFixed(1)}px,${(12*gk*Math.sin(fr*78.233)).toFixed(1)}px) scale(1.03)`; }
+  else { layers.style.filter=''; layers.style.transform=''; }
+  grain.style.backgroundPosition=`${(fr*73)%300}px ${(fr*131)%300}px`;
+  await Promise.all(pend);
+}
+window.seek=seek; window.DURATION=TOTAL; window.CLIPS=CLIPS; window.BEAT=B;
+window.READY=Promise.all(loads).then(()=>document.fonts.ready);
+if(!/[?&]still/.test(location.search)){ window.READY.then(()=>{ const t0=performance.now(); (async function tick(){ await seek(((performance.now()-t0)/1000)%TOTAL); requestAnimationFrame(tick); })(); }); }
+</script>
+</body></html>
