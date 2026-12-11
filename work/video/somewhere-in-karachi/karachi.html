@@ -4,8 +4,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* A 1080x1920 film driven by window.seek(t) (async: resolves once the frame's images are decoded).
-   0 - 4.35 s   the Full HD opening clip with the hook; it nudges left and right with the chant
-   4.35 s on    16 session photos, one per beat (0.4935 s), pushed in from the right and the left in turn
+   0 - 2.38 s   the Full HD opening clip with the hook
+   2.38 s on    20 session photos, one per beat (0.4935 s), pushed in from the right and the left in turn.
+                They start with the chant ("to the left, to the right"); the drums land on the fifth photo.
    12.25 s on   the Session 8 card
    Timings come from the client's track (mix.py). */
 :root{--K:#0D0D0D;--O:#F7941D}
@@ -41,11 +42,11 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 <script>
 document.getElementById('defs').innerHTML = window.LOGO_SYMBOL;
 const O='#F7941D', K='#0D0D0D', W=1080, H=1920;
-const BEAT=0.4935, DROP=4.35, NPH=16, END=DROP+NPH*BEAT, TOTAL=16.75, INTRO_FRAMES=138;
-const CHANT=[2.38,2.87,3.36,3.86];                 // "left", "right", "left", "right" before the beat lands
+const BEAT=0.4935, KICK=4.35, DROP=KICK-4*BEAT, NPH=20, END=DROP+NPH*BEAT, TOTAL=16.75, INTRO_FRAMES=138;   // DROP: where the photos start
+const CHANT=[];                                    // no sway on the opening clip: the photos now carry the left and right
 // each photo: focus x, focus y, zoom (how the picture sits in the tall frame)
-const PH=[[.5,.5,1],[.55,.7,1],[.32,.5,1],[.5,.15,1.05],[.5,.5,1],[.5,.5,1.05],[.58,.5,1],[.5,.9,1.35],
-          [.36,.5,1],[.5,.5,1],[.5,.3,1.05],[.42,.5,1],[.38,.5,1],[.5,.3,1.05],[.5,.5,1],[.5,.56,1]];
+const PH=[[.5,.5,1],[.55,.7,1],[.45,.5,1],[.28,.5,1],[.5,.5,1],[.5,.2,1],[.32,.5,1],[.5,.5,1.05],[.58,.5,1],[.5,.9,1.35],
+          [.36,.5,1],[.5,.5,1],[.8,.5,1],[.42,.5,1],[.38,.5,1],[.45,.5,1],[.5,.3,1.05],[.5,.5,1],[.5,.5,1],[.5,.56,1]];
 const logo=(w,st)=>`<svg viewBox="0 0 2807 880" style="display:block;width:${w}px;height:auto;color:#fff;${st||''}"><use href="#lg"/></svg>`;
 const ringSet=(x,y,size,rw,d)=>`<div class="a pop ring" style="--d:${d};--dur:.5;--rw:${rw}px;left:${x}px;top:${y}px;width:${size}px;height:${size}px;filter:blur(40px);opacity:.9"></div><div class="a pop ring" style="--d:${d};--dur:.5;--rw:${rw}px;left:${x}px;top:${y}px;width:${size}px;height:${size}px"></div>`;
 const ringFront=(x,y,size,rw,d)=>`<div class="a pop ring" style="--d:${d};--dur:.5;--rw:${rw}px;left:${x}px;top:${y}px;width:${size}px;height:${size}px;clip-path:inset(0 50% 0 0);z-index:4"></div>`;
@@ -58,9 +59,9 @@ const intro=mk(null);
 const photos=PH.map((p,i)=>Object.assign(mk('media/ph/'+String(i+1).padStart(2,'0')+'.jpg'),{f:p}));
 
 hook.innerHTML=`<div style="position:absolute;inset:0;background:rgba(13,13,13,.2)"></div>
-  <div class="a zoom ctr" style="--d:.12;--dur:.3;top:700px;font:800 92px Poppins;letter-spacing:.16em;text-indent:.16em;text-shadow:0 4px 0 rgba(13,13,13,.55),0 6px 34px rgba(0,0,0,.8)">SOMEWHERE IN</div>
-  <div class="a zoom ctr t" style="--d:.42;--dur:.3;top:816px;font-size:206px;text-shadow:0 8px 0 rgba(13,13,13,.55),0 10px 46px rgba(0,0,0,.8)">KARACHI</div>
-  <div class="a stamp ctr" style="--d:1.15;--dur:.28;top:1066px"><span class="obox">FREE AI COMMUNITY</span></div>`;
+  <div class="a zoom ctr" style="--d:.08;--dur:.26;top:700px;font:800 92px Poppins;letter-spacing:.16em;text-indent:.16em;text-shadow:0 4px 0 rgba(13,13,13,.55),0 6px 34px rgba(0,0,0,.8)">SOMEWHERE IN</div>
+  <div class="a zoom ctr t" style="--d:.3;--dur:.26;top:816px;font-size:206px;text-shadow:0 8px 0 rgba(13,13,13,.55),0 10px 46px rgba(0,0,0,.8)">KARACHI</div>
+  <div class="a stamp ctr" style="--d:.7;--dur:.26;top:1066px"><span class="obox">FREE AI COMMUNITY</span></div>`;
 top_.innerHTML=`<div style="position:absolute;left:0;top:214px;width:1080px;display:flex;justify-content:center">${logo(300,'filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))')}</div>`;
 end.innerHTML=`<div style="position:absolute;inset:0;background:radial-gradient(700px 560px at 50% 32%,#241507 0%,#0D0D0D 72%)"></div>
   <div class="a down" style="--d:.03;--dur:.26;left:0;top:196px;width:1080px;display:flex;justify-content:center;align-items:center;gap:22px">${logo(250)}<span style="font:500 30px Poppins;color:#D9D5CD;transform:translateY(22px)">in partnership with</span><span style="background:#fff;border-radius:16px;width:206px;height:78px;display:grid;place-items:center;transform:translateY(24px)"><img src="../../posts/session8/assets/colabs-wordmark-4x.png" style="width:178px;height:69px;display:block" alt=""></span></div>
@@ -127,7 +128,7 @@ async function seek(t){
     last.L.style.display='block'; place(last.im,lf[0],lf[1],lf[2],-10); last.L.style.transform=`translateX(${(-e*W).toFixed(1)}px)`; }
   else end.style.transform='';
   top_.style.display = (t>=DROP && et<0) ? 'block':'none';
-  FLASH.style.opacity=(t>=DROP&&t<DROP+.16 ? .5*(1-(t-DROP)/.16) : 0).toFixed(3);
+  FLASH.style.opacity=(t>=KICK&&t<KICK+.16 ? .5*(1-(t-KICK)/.16) : 0).toFixed(3);
   const fr=Math.round(t*30); grain.style.backgroundPosition=`${(fr*73)%300}px ${(fr*131)%300}px`;
   await Promise.all(pend);
 }
