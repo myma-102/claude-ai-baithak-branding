@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AI Baithak: everyone builds here</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* A 1080x1920 film driven by window.seek(t) (async: resolves once the frame's images are decoded).
+   0 - 2.47 s    the logo glows on black and flies at the camera
+   2.47 s on     26 photos of women attendees, cut on the beat (0.4545 s), some with a whip smear
+   16.1 s on     the Session 8 card
+   Timings come from the client's track (mix.py). */
+:root{--K:#0D0D0D;--O:#F7941D}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Poppins',sans-serif;color:#fff;background:#000}
+.L{position:absolute;inset:0;overflow:hidden;display:none;background:#000}
+.L img.m{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,13,.5) 0%,rgba(13,13,13,0) 18%,rgba(13,13,13,0) 70%,rgba(13,13,13,.55) 100%)}
+#top,#fx,#grain,#end,#intro{position:absolute;inset:0;pointer-events:none}
+#intro{background:#050505;overflow:hidden}
+#grain{opacity:.06;mix-blend-mode:overlay;background-size:300px 300px}
+.a{position:absolute;animation-duration:calc(var(--dur,.4)*1s);animation-timing-function:cubic-bezier(.2,.85,.3,1);animation-fill-mode:both;animation-play-state:paused;animation-delay:calc((var(--d,0) - var(--lt,0))*1s)}
+.loop{animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.pop{animation-name:pop} .up{animation-name:up} .down{animation-name:down} .fade{animation-name:fade} .float{animation-name:float} .tw{animation-name:tw}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes up{from{transform:translateY(220px);opacity:0}to{transform:none;opacity:1}}
+@keyframes down{from{transform:translateY(-260px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
+@keyframes tw{0%,100%{transform:scale(.2);opacity:0}50%{transform:scale(1);opacity:1}}
+.t{font-weight:900;letter-spacing:-.045em;line-height:.9;white-space:nowrap;text-align:center}
+.ctr{left:0;width:1080px;text-align:center}
+.pill{display:inline-block;border-radius:99px;font-weight:800;white-space:nowrap}
+.ring{border-radius:50%;background:conic-gradient(from 210deg,#F7941D,#FFD08A 18%,#FF7A2F 42%,#B5390A 62%,#F7941D 82%,#F7941D);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - var(--rw,50px)),#000 calc(100% - var(--rw,50px) + 2px));mask:radial-gradient(closest-side,transparent calc(100% - var(--rw,50px)),#000 calc(100% - var(--rw,50px) + 2px))}
+</style></head>
+<body>
+<svg id="defs" width="0" height="0" style="position:absolute"></svg>
+<div id="stage"><div id="layers"></div><div id="top"></div><div id="intro"></div><div id="end"></div><div id="fx"></div><div id="grain"></div></div>
+<script src="../s8-colabs-recap/logo.js"></script>
+<script>
+document.getElementById('defs').innerHTML = window.LOGO_SYMBOL;
+const O='#F7941D', K='#0D0D0D', W=1080, H=1920;
+const BEAT=0.4545, T0=2.47, TOTAL=20.0;
+// each shot: beats on screen, focus x, focus y, zoom, how it arrives (cut | up | down | zoom)
+const SHOTS=[
+ [2,.18,.5,1,'cut'], [1,.5,.5,1,'up'],   [1,.62,.5,1,'cut'],  [1,.31,.5,1,'down'], [1,.58,.5,1,'cut'],  [1,.29,.5,1,'zoom'],
+ [1,.4,.5,1,'cut'],  [2,.53,.5,1,'up'],  [1,.26,.5,1,'cut'],  [1,.52,.5,1,'down'], [1,.5,.5,1,'cut'],   [1,.5,.5,1,'zoom'],
+ [1,.18,.5,1,'cut'], [1,.5,.5,1,'up'],   [1,.18,.5,1,'cut'],  [2,.5,.5,1,'down'],  [1,.5,.5,1,'cut'],   [1,.69,.5,1,'zoom'],
+ [1,.5,.5,1,'cut'],  [1,.21,.5,1,'up'],  [1,.5,.5,1,'cut'],   [1,.58,.5,1,'down'], [1,.45,.5,1,'cut'],  [1,.31,.5,1,'zoom'],
+ [1,.66,.95,1.5,'cut'], [2,.1,.5,1,'up'] ];
+let acc=0; SHOTS.forEach(s=>{ s.s=T0+acc*BEAT; acc+=s[0]; s.e=T0+acc*BEAT; });
+const END=T0+acc*BEAT;
+const logo=(w,st)=>`<svg viewBox="0 0 2807 880" style="display:block;width:${w}px;height:auto;color:#fff;${st||''}"><use href="#lg"/></svg>`;
+const ringSet=(x,y,size,rw,d)=>`<div class="a pop ring" style="--d:${d};--dur:.5;--rw:${rw}px;left:${x}px;top:${y}px;width:${size}px;height:${size}px;filter:blur(40px);opacity:.9"></div><div class="a pop ring" style="--d:${d};--dur:.5;--rw:${rw}px;left:${x}px;top:${y}px;width:${size}px;height:${size}px"></div>`;
+const ringFront=(x,y,size,rw,d)=>`<div class="a pop ring" style="--d:${d};--dur:.5;--rw:${rw}px;left:${x}px;top:${y}px;width:${size}px;height:${size}px;clip-path:inset(0 50% 0 0);z-index:4"></div>`;
+
+const layers=document.getElementById('layers'), top_=document.getElementById('top'), intro=document.getElementById('intro'), end=document.getElementById('end'), fx=document.getElementById('fx'), grain=document.getElementById('grain');
+const loads=[];
+SHOTS.forEach((s,i)=>{ const L=document.createElement('div'); L.className='L'; const im=document.createElement('img'); im.className='m'; im.alt='';
+  im.src='media/ph/'+String(i+1).padStart(2,'0')+'.jpg'; loads.push(im.decode().catch(()=>{}));
+  L.appendChild(im); const sh=document.createElement('div'); sh.className='shade'; L.appendChild(sh); layers.appendChild(L); s.L=L; s.im=im; });
+
+// intro: the logo, lit in orange, with a few sparks
+intro.innerHTML=`<div id="glow" style="position:absolute;left:50%;top:50%;width:1400px;height:1400px;margin:-700px 0 0 -700px;border-radius:50%;background:radial-gradient(closest-side,rgba(247,148,29,.42),rgba(247,148,29,.12) 45%,rgba(247,148,29,0) 72%)"></div>
+  ${[[180,560,.1],[880,640,.5],[240,1290,.9],[820,1210,.3],[540,420,.7],[130,960,1.2],[960,980,1.0],[560,1480,.6]].map(p=>`<div class="a tw loop" style="--d:${p[2]};--dur:.9;left:${p[0]}px;top:${p[1]}px;width:12px;height:12px;border-radius:50%;background:#FFD08A;box-shadow:0 0 16px 4px rgba(247,148,29,.8)"></div>`).join('')}
+  <div id="mark" style="position:absolute;left:50%;top:50%;width:760px;height:240px;margin-left:-380px;margin-top:-120px;transform-origin:50% 50%">
+    <div id="markglow" style="position:absolute;left:0;top:0">${logo(760,'filter:drop-shadow(0 0 14px rgba(247,148,29,.95)) drop-shadow(0 0 46px rgba(247,148,29,.7)) drop-shadow(0 0 110px rgba(247,148,29,.5))')}</div>
+    <div style="position:absolute;left:0;top:0">${logo(760)}</div></div>`;
+const MARK=document.getElementById('mark'), GLOW=document.getElementById('glow'), MARKGLOW=document.getElementById('markglow');
+top_.innerHTML=`<div style="position:absolute;left:0;top:214px;width:1080px;display:flex;justify-content:center">${logo(300,'filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))')}</div>`;
+end.innerHTML=`<div style="position:absolute;inset:0;background:radial-gradient(700px 560px at 50% 32%,#241507 0%,#0D0D0D 72%)"></div>
+  <div class="a down" style="--d:.03;--dur:.26;left:0;top:196px;width:1080px;display:flex;justify-content:center;align-items:center;gap:22px">${logo(250)}<span style="font:500 30px Poppins;color:#D9D5CD;transform:translateY(22px)">in partnership with</span><span style="background:#fff;border-radius:16px;width:206px;height:78px;display:grid;place-items:center;transform:translateY(24px)"><img src="../../posts/session8/assets/colabs-wordmark-4x.png" style="width:178px;height:69px;display:block" alt=""></span></div>
+  ${[[120,520,.2],[930,470,.6],[160,830,.9],[940,800,.4]].map(p=>`<div class="a float loop" style="--d:${p[2]};--dur:1.4;left:${p[0]}px;top:${p[1]}px;width:14px;height:14px;border-radius:50%;background:${O};opacity:.7"></div>`).join('')}
+  <div class="a pop ctr" style="--d:.3;--dur:.22;top:312px"><span class="pill" style="border:3px solid ${O};color:${O};font-size:30px;letter-spacing:.18em;padding:10px 26px 8px">FREE AI COMMUNITY · KARACHI</span></div>
+  ${ringSet(290,410,500,40,.03)}
+  <div class="a pop ctr t" style="--d:.12;--dur:.3;top:558px;font-size:176px;color:#fff;z-index:3;text-shadow:0 10px 40px rgba(0,0,0,.6)">BEYOND</div>
+  ${ringFront(290,410,500,40,.03)}
+  <div class="a fade ctr" style="--d:.3;--dur:.25;top:736px;font:700 36px Poppins;letter-spacing:.3em;text-indent:.3em;color:#E9E5DD;z-index:5">VIBE CODING</div>
+  <div class="a pop ctr" style="--d:${(BEAT).toFixed(3)};--dur:.22;top:944px"><span class="pill" style="background:${O};color:${K};font-size:36px;letter-spacing:.2em;padding:16px 30px">SESSION 8</span></div>
+  <div class="a up ctr" style="--d:${(2*BEAT).toFixed(3)};--dur:.26;top:1046px;font:800 70px Poppins;letter-spacing:-.02em">Sunday, 13 Dec 2026</div>
+  <div class="a up ctr" style="--d:${(2.5*BEAT).toFixed(3)};--dur:.26;top:1146px;font:700 54px Poppins;color:${O}">2:00 – 5:00 PM</div>
+  <div class="a up ctr" style="--d:${(3*BEAT).toFixed(3)};--dur:.26;top:1232px;font:600 44px Poppins">Colabs, DHA Phase 5, Karachi</div>
+  <div class="a pop" style="--d:${(4*BEAT).toFixed(3)};--dur:.26;left:150px;top:1340px;width:250px;height:250px;background:#fff;border-radius:22px;padding:16px"><img src="../../posts/session8/assets/qr.png" style="width:100%;display:block;image-rendering:pixelated" alt=""></div>
+  <div class="a up" style="--d:${(4.3*BEAT).toFixed(3)};--dur:.26;left:440px;top:1362px;font:700 40px Poppins;color:#D9D5CD">Register now</div>
+  <div class="a up" style="--d:${(4.6*BEAT).toFixed(3)};--dur:.26;left:440px;top:1422px;font:800 44px Poppins;color:${O};white-space:nowrap">ai-baithak.com/register</div>
+  <div class="a up" style="--d:${(4.9*BEAT).toFixed(3)};--dur:.26;left:440px;top:1498px;font:600 36px Poppins;color:#D9D5CD">Seats are limited</div>`;
+const FLASH=document.createElement('div'); FLASH.style.cssText='position:absolute;inset:0;background:#fff;opacity:0'; fx.appendChild(FLASH);
+grain.style.backgroundImage="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>\")";
+
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lerp=(a,b,p)=>a+(b-a)*p, eo=p=>1-Math.pow(1-cl(p),3), ei=p=>Math.pow(cl(p),3);
+function place(s, zoom){
+  const im=s.im, nw=im.naturalWidth||1080, nh=im.naturalHeight||1920, sc=Math.max(W/nw,H/nh)*s[3]*zoom, w=nw*sc, h=nh*sc;
+  // zoom about the focus point, so the subject stays put
+  const x=cl(-(nw*Math.max(W/nw,H/nh)*s[3]-W)*s[1] - (w-nw*Math.max(W/nw,H/nh)*s[3])*.5, -(w-W), 0), y=cl(-(nh*Math.max(W/nw,H/nh)*s[3]-H)*s[2] - (h-nh*Math.max(W/nw,H/nh)*s[3])*.42, -(h-H), 0);
+  im.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${sc.toFixed(5)})`;
+}
+const TR=.2;
+async function seek(t){
+  t=cl(t,0,TOTAL-1e-4);
+  SHOTS.forEach(s=>{ s.L.style.display='none'; s.L.style.transform=''; s.L.style.filter=''; s.L.style.opacity=''; s.L.style.zIndex='1'; });
+  // intro
+  const inIntro=t<T0;
+  intro.style.display=inIntro?'block':'none';
+  if(inIntro){
+    intro.style.setProperty('--lt',t.toFixed(4));
+    const beats=[.2,.65,1.11,1.56,2.02]; let lit=0; beats.forEach((b,k)=>{ if(t>=b) lit=(k+1)/beats.length; });
+    const pulse=Math.max(...beats.map(b=>t>=b?Math.exp(-(t-b)*7):0));
+    const fly=ei((t-1.95)/(T0-1.95));                               // the last half second: straight at the camera
+    const sc=lerp(.62,1.0,eo(t/1.9))*(1+.05*pulse)*(1+fly*13);
+    // the soft glow copy is costly to draw when huge, so it hands over to the big radial glow before the fly-through
+    const gk=1-cl((t-1.7)/.25); MARKGLOW.style.display=gk>0?'block':'none'; MARKGLOW.style.opacity=gk.toFixed(3);
+    MARK.style.transform=`scale(${sc.toFixed(4)})`; MARK.style.opacity=cl(.15+.85*lit+.2*pulse).toFixed(3);
+    GLOW.style.opacity=cl(.25+.75*lit+.3*pulse+(1-gk)*.4).toFixed(3); GLOW.style.transform=`scale(${(.8+.3*lit+.1*pulse+(1-gk)*.35+fly*2).toFixed(3)})`;
+  }
+  // photos
+  if(t>=T0 && t<END+TR){
+    let i=0; SHOTS.forEach((s,k)=>{ if(t>=s.s) i=k; });
+    const s=SHOTS[i], lt=t-s.s, dur=s.e-s.s, e=eo(lt/TR), tr=s[4];
+    if(t<END){
+      s.L.style.display='block';
+      place(s, lerp(1.12,1.0,eo(lt/.3))*lerp(1.0,1.05,cl(lt/dur)));
+      if(i>0 && lt<TR && tr!=='cut'){
+        const o=SHOTS[i-1]; o.L.style.display='block'; place(o,1.05);
+        const bl=`blur(${(Math.sin(Math.PI*cl(lt/TR))*10).toFixed(1)}px)`;
+        if(tr==='up'||tr==='down'){ const d=tr==='up'?1:-1, st=1+Math.sin(Math.PI*cl(lt/TR))*.9;
+          s.L.style.transform=`translateY(${(d*(1-e)*H).toFixed(1)}px) scaleY(${st.toFixed(3)})`; o.L.style.transform=`translateY(${(-d*e*H).toFixed(1)}px) scaleY(${st.toFixed(3)})`;
+          s.L.style.filter=o.L.style.filter=bl; }
+        else if(tr==='zoom'){ o.L.style.zIndex='2'; o.L.style.transform=`scale(${(1+e*1.6).toFixed(3)})`; o.L.style.opacity=(1-e).toFixed(3); o.L.style.filter=bl; s.L.style.transform=`scale(${(.78+.22*e).toFixed(3)})`; }
+      }
+    }
+  }
+  // end card rises in over the last photo
+  const et=t-END;
+  end.style.display=et>=0?'block':'none'; end.style.setProperty('--lt',Math.max(0,et).toFixed(4));
+  if(et>=0 && et<TR){ const e=eo(et/TR), last=SHOTS[SHOTS.length-1]; end.style.transform=`translateY(${((1-e)*H).toFixed(1)}px)`;
+    last.L.style.display='block'; place(last,1.05); last.L.style.transform=`translateY(${(-e*H).toFixed(1)}px)`; }
+  else end.style.transform='';
+  top_.style.display=(t>=T0 && et<0)?'block':'none';
+  FLASH.style.opacity=(t>=T0&&t<T0+.14 ? .7*(1-(t-T0)/.14) : 0).toFixed(3);
+  const fr=Math.round(t*30); grain.style.backgroundPosition=`${(fr*73)%300}px ${(fr*131)%300}px`;
+}
+window.seek=seek; window.DURATION=TOTAL;
+window.CLIPS=[{s:0,e:T0},...SHOTS.map(s=>({s:s.s,e:s.e})),{s:END,e:TOTAL}];
+window.READY=Promise.all(loads).then(()=>document.fonts.ready);
+if(!/[?&]still/.test(location.search)){ window.READY.then(()=>{ const t0=performance.now(); (async function tick(){ await seek(((performance.now()-t0)/1000)%TOTAL); requestAnimationFrame(tick); })(); }); }
+</script>
+</body></html>
