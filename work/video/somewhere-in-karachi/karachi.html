@@ -17,7 +17,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 .L img.m{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}
 .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,13,.55) 0%,rgba(13,13,13,0) 20%,rgba(13,13,13,0) 62%,rgba(13,13,13,.7) 100%)}
 #top,#fx,#grain,#end,#hook{position:absolute;inset:0;pointer-events:none}
-#grain{opacity:.1;mix-blend-mode:overlay;background-size:300px 300px}
+#grain{opacity:.06;mix-blend-mode:overlay;background-size:300px 300px}
 .a{position:absolute;animation-duration:calc(var(--dur,.4)*1s);animation-timing-function:cubic-bezier(.2,.85,.3,1);animation-fill-mode:both;animation-play-state:paused;animation-delay:calc((var(--d,0) - var(--lt,0))*1s)}
 .loop{animation-iteration-count:infinite;animation-timing-function:ease-in-out}
 .pop{animation-name:pop} .up{animation-name:up} .down{animation-name:down} .fade{animation-name:fade} .zoom{animation-name:zoom} .stamp{animation-name:stamp} .float{animation-name:float}
@@ -89,7 +89,7 @@ function place(im, fx_, fy, z, dx){
   const x=cl(-(w-W)*fx_+dx, -(w-W), 0), y=-(h-H)*fy;
   im.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(5)})`;
 }
-const SLIDE=.24;
+const SLIDE=.2;
 async function seek(t){
   t=cl(t,0,TOTAL-1e-4); const pend=[];
   [intro,...photos].forEach(o=>{ o.L.style.display='none'; o.L.style.transform=''; o.L.style.filter=''; });
@@ -101,7 +101,7 @@ async function seek(t){
     intro.L.style.display='block';
     // sway with the chant: left, right, left, right
     let sway=0; CHANT.forEach((c,k)=>{ const tgt=(k%2?1:-1)*46, prev=k?((k-1)%2?1:-1)*46:0; if(t>=c) sway=lerp(prev,tgt,eo((t-c)/.2)); });
-    place(intro.im,.5,.5,lerp(1.1,1.2,t/DROP),sway-((W*lerp(1.1,1.2,t/DROP)-W)*0)); intro.im.style.transform+='';
+    place(intro.im,.5,.5,lerp(1.02,1.08,t/DROP),sway);
   }
   hook.style.display = t<DROP ? 'block':'none'; hook.style.setProperty('--lt',t.toFixed(4));
   hook.style.transform = t<DROP ? `translateX(${(()=>{ let s=0; CHANT.forEach((c,k)=>{ const tgt=(k%2?1:-1)*18, prev=k?((k-1)%2?1:-1)*18:0; if(t>=c) s=lerp(prev,tgt,eo((t-c)/.2)); }); return s.toFixed(1); })()}px)` : '';
@@ -110,9 +110,9 @@ async function seek(t){
     const e=eo(lt/SLIDE), cur=photos[k], f=cur.f;
     if(i<NPH){
       cur.L.style.display='block';
-      place(cur.im,f[0],f[1],f[2]*lerp(1.08,1.0,cl(lt/BEAT)), dir*lerp(36,-10,cl(lt/BEAT)));
+      place(cur.im,f[0],f[1],f[2]*lerp(1.05,1.0,cl(lt/BEAT)), dir*lerp(30,-10,cl(lt/BEAT)));
       if(lt<SLIDE){
-        const bl=`blur(${(Math.sin(Math.PI*cl(lt/SLIDE))*12).toFixed(1)}px)`;
+        const bl=`blur(${(Math.sin(Math.PI*cl(lt/SLIDE))*5).toFixed(1)}px)`;
         cur.L.style.transform=`translateX(${(-dir*(1-e)*W).toFixed(1)}px)`; cur.L.style.filter=bl;
         const prev = k===0 ? intro : photos[k-1];
         if(k>0){ const pf=prev.f, pd=(k-1)%2?1:-1; prev.L.style.display='block'; place(prev.im,pf[0],pf[1],pf[2],pd*-10); }
