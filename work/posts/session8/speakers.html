@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AI Baithak Session 8: speaker announcement, four designs</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Four 1080x1350 posts announcing the Session 8 speaker: #a portal, #b editorial, #c bold orange, #d speaker pass.
+   The photos (assets/speaker-*.png|jpg) are cutouts and a crop of the two supplied pictures; they are not in the repository. */
+:root{--K:#0D0D0D;--O:#F7941D;--C:#F4EFE4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#333;display:flex;flex-wrap:wrap;gap:30px;padding:30px;font-family:'Poppins',sans-serif}
+.post{position:relative;width:1080px;height:1350px;overflow:hidden;flex:none;color:#fff}
+.post>*{position:absolute}
+.pill{display:inline-block;border-radius:99px;font-weight:800;white-space:nowrap}
+.ctr{left:0;width:1080px;text-align:center}
+.colabs{background:#fff;border-radius:14px;width:184px;height:70px;display:grid;place-items:center}
+.colabs img{width:158px;height:61px;display:block}
+
+/* a: portal */
+#a{background:radial-gradient(760px 640px at 50% 40%,#2B1706 0%,#140C05 46%,#0D0D0D 76%)}
+#a .ring{left:170px;top:166px;width:740px;height:740px;border-radius:50%;
+  background:conic-gradient(from 210deg,#F7941D,#FFD08A 18%,#FF7A2F 42%,#B5390A 62%,#F7941D 82%,#F7941D);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 54px),#000 calc(100% - 52px));mask:radial-gradient(closest-side,transparent calc(100% - 54px),#000 calc(100% - 52px))}
+#a .glow{filter:blur(46px);opacity:.9;transform:scale(1.03)}
+#a .front{clip-path:inset(62% 0 0 0);z-index:4}
+#a .who{left:128px;top:112px;width:716px;z-index:3;-webkit-mask:linear-gradient(180deg,#000 0%,#000 80%,transparent 99%);mask:linear-gradient(180deg,#000 0%,#000 80%,transparent 99%)}
+#a .who img{display:block;width:100%;filter:contrast(1.04) saturate(1.04)}
+#a .fade{left:0;top:780px;width:1080px;height:570px;z-index:5;background:linear-gradient(180deg,rgba(13,13,13,0) 0%,rgba(13,13,13,.86) 26%,#0D0D0D 44%)}
+#a .spark{width:12px;height:12px;border-radius:50%;background:var(--O);opacity:.75}
+
+/* b: editorial on cream */
+#b{background:var(--C);color:var(--K)}
+#b .name{left:60px;top:250px;font:900 204px/.86 'Poppins';letter-spacing:-.055em;z-index:2}
+#b .arch{left:520px;top:790px;width:490px;height:420px;background:var(--O);border-radius:255px 255px 0 0}
+#b .who{left:520px;top:640px;width:490px;height:570px;overflow-x:clip;overflow-y:visible;z-index:3;clip-path:inset(-200px 0 0 0)}
+#b .who img{position:absolute;left:-12px;bottom:-96px;width:514px;display:block}
+
+/* c: bold orange */
+#c{background:var(--O);color:var(--K)}
+#c .big{left:0;width:1080px;text-align:center;font:900 232px/1 'Poppins';letter-spacing:-.05em;white-space:nowrap}
+#c .ol{color:transparent;-webkit-text-stroke:5px var(--K)}
+#c .who{left:120px;top:236px;width:840px;z-index:3}
+#c .who img{display:block;width:100%;filter:drop-shadow(0 30px 50px rgba(0,0,0,.35))}
+#c .panel{left:0;top:1000px;width:1080px;height:350px;background:var(--K);z-index:4}
+
+/* d: speaker pass */
+#d{background:radial-gradient(800px 700px at 50% 45%,#2A1706 0%,#0D0D0D 70%)}
+#d .grid{inset:0;opacity:.07;background-image:linear-gradient(var(--O) 2px,transparent 2px),linear-gradient(90deg,var(--O) 2px,transparent 2px);background-size:90px 90px}
+#d .card{left:170px;top:262px;width:740px;height:900px;background:var(--C);color:var(--K);border-radius:38px;transform:rotate(-3deg);box-shadow:0 40px 90px rgba(0,0,0,.6);overflow:hidden;z-index:3}
+#d .card>*{position:absolute}
+#d .lab{font:700 20px 'Poppins';letter-spacing:.2em;color:#8C867B}
+#d .val{font:800 30px/1.25 'Poppins'}
+</style></head>
+<body>
+<svg id="defs" width="0" height="0" style="position:absolute"></svg>
+
+<!-- a: portal -->
+<div class="post" id="a">
+  <div class="spark" style="left:104px;top:330px"></div><div class="spark" style="left:960px;top:270px;width:9px;height:9px"></div>
+  <div class="spark" style="left:150px;top:720px;width:8px;height:8px"></div><div class="spark" style="left:940px;top:660px"></div>
+  <div class="ring glow"></div><div class="ring"></div>
+  <div class="who"><img src="assets/speaker-cut.png" alt=""></div>
+  <div class="ring front"></div><div class="fade"></div>
+  <div class="hdr" data-logo="230" style="left:0;top:54px;width:1080px;display:flex;justify-content:center;align-items:center;gap:20px;z-index:6"></div>
+  <div class="ctr" style="top:902px;z-index:6"><span class="pill" style="background:var(--O);color:var(--K);font-size:34px;letter-spacing:.2em;padding:15px 34px 12px">MEET YOUR SPEAKER</span></div>
+  <div class="ctr" style="top:986px;z-index:6;font:900 104px/1 Poppins;letter-spacing:-.035em">OMER <span style="color:var(--O)">RASTGAR</span></div>
+  <div class="ctr" style="top:1118px;z-index:6"><span style="font:700 30px Poppins;letter-spacing:.22em;color:var(--O)">SESSION 8</span><span style="font:700 30px Poppins;color:#77726A"> &nbsp;/&nbsp; </span><span style="font:800 32px Poppins;letter-spacing:.1em">BEYOND VIBE CODING</span></div>
+  <div style="left:70px;top:1226px;width:940px;height:2px;background:#2E2A24;z-index:6"></div>
+  <div style="left:70px;top:1250px;z-index:6"><div style="font:800 32px/1.2 Poppins">Sunday, 13 Dec 2026 <span style="color:var(--O)">·</span> 2:00 – 5:00 PM</div><div style="font:600 28px/1.3 Poppins;color:#D9D5CD;margin-top:4px">Colabs, DHA Phase 5, Karachi</div></div>
+  <div style="right:70px;top:1250px;text-align:right;z-index:6"><div style="font:600 24px/1.2 Poppins;color:#D9D5CD">Register now</div><div style="font:800 32px/1.3 Poppins;color:var(--O);margin-top:4px">ai-baithak.com/register</div></div>
+</div>
+
+<!-- b: editorial -->
+<div class="post" id="b">
+  <div class="hdr" data-logo="220" data-dark="1" style="left:70px;top:56px;display:flex;align-items:center;gap:18px"></div>
+  <div style="left:70px;top:176px"><span class="pill" style="background:var(--K);color:#fff;font-size:28px;letter-spacing:.22em;padding:13px 30px 10px">MEET THE SPEAKER</span></div>
+  <div class="name">OMER<br>RASTGAR</div>
+  <div class="arch"></div>
+  <div class="who"><img src="assets/speaker-head-cut.png" alt=""></div>
+  <div style="left:70px;top:690px;width:420px">
+    <div style="font:800 30px Poppins;letter-spacing:.24em;color:#C96A04">SESSION 8</div>
+    <div style="font:900 70px/1 Poppins;letter-spacing:-.035em;margin-top:14px">Beyond<br>Vibe Coding</div>
+    <div style="width:120px;height:10px;background:var(--O);margin:30px 0 28px"></div>
+    <div style="font:700 34px/1.6 Poppins">Live Build<br>Hands-on<br>Practical Build</div>
+  </div>
+  <div style="left:0;top:1210px;width:1080px;height:140px;background:var(--K);z-index:4"></div>
+  <div style="left:70px;top:1238px;z-index:5;color:#fff"><div style="font:800 32px/1.2 Poppins">Sunday, 13 Dec 2026 <span style="color:var(--O)">·</span> 2:00 – 5:00 PM</div><div style="font:600 28px/1.3 Poppins;color:#D9D5CD;margin-top:4px">Colabs, DHA Phase 5, Karachi</div></div>
+  <div style="right:70px;top:1238px;text-align:right;z-index:5"><div style="font:600 24px/1.2 Poppins;color:#D9D5CD">Register now</div><div style="font:800 32px/1.3 Poppins;color:var(--O);margin-top:4px">ai-baithak.com/register</div></div>
+</div>
+
+<!-- c: bold orange -->
+<div class="post" id="c">
+  <div style="left:70px;top:50px;background:var(--K);border-radius:22px;padding:16px 26px 14px;z-index:6" class="logo" data-logo="210"></div>
+  <div style="right:70px;top:56px;z-index:6;display:flex;align-items:center;gap:16px"><span style="font:600 26px Poppins">in partnership with</span><span class="colabs"><img src="assets/colabs-wordmark-4x.png" alt=""></span></div>
+  <div class="big" style="top:176px">SPEAKER</div>
+  <div class="big ol" style="top:398px">SPEAKER</div>
+  <div class="big ol" style="top:620px">SPEAKER</div>
+  <div class="who"><img src="assets/speaker-head-cut.png" alt=""></div>
+  <div class="panel"></div>
+  <div class="ctr" style="top:1024px;z-index:5;color:#fff;font:900 112px/1 Poppins;letter-spacing:-.035em">OMER <span style="color:var(--O)">RASTGAR</span></div>
+  <div class="ctr" style="top:1150px;z-index:5"><span style="font:700 30px Poppins;letter-spacing:.2em;color:var(--O)">SESSION 8</span><span style="font:700 30px Poppins;color:#77726A"> &nbsp;/&nbsp; </span><span style="font:800 32px Poppins;letter-spacing:.1em;color:#fff">BEYOND VIBE CODING</span></div>
+  <div style="left:70px;top:1222px;width:940px;height:2px;background:#2E2A24;z-index:5"></div>
+  <div style="left:70px;top:1244px;z-index:5;color:#fff"><div style="font:800 30px/1.2 Poppins">Sunday, 13 Dec 2026 <span style="color:var(--O)">·</span> 2:00 – 5:00 PM</div><div style="font:600 26px/1.3 Poppins;color:#D9D5CD;margin-top:4px">Colabs, DHA Phase 5, Karachi</div></div>
+  <div style="right:70px;top:1244px;text-align:right;z-index:5"><div style="font:600 22px/1.2 Poppins;color:#D9D5CD">Register now</div><div style="font:800 30px/1.3 Poppins;color:var(--O);margin-top:4px">ai-baithak.com/register</div></div>
+</div>
+
+<!-- d: speaker pass -->
+<div class="post" id="d">
+  <div class="grid"></div>
+  <div class="hdr" data-logo="230" style="left:0;top:54px;width:1080px;display:flex;justify-content:center;align-items:center;gap:20px;z-index:6"></div>
+  <div style="left:498px;top:150px;width:84px;height:170px;background:linear-gradient(90deg,#D97706,#F7941D 30%,#F7941D 70%,#D97706);transform:rotate(-3deg);transform-origin:50% 100%;z-index:2"></div>
+  <div style="left:486px;top:286px;width:108px;height:54px;border-radius:12px;background:linear-gradient(180deg,#8C867B,#4A463F);transform:rotate(-3deg);z-index:4"></div>
+  <div class="card">
+    <div style="left:310px;top:26px;width:120px;height:26px;border-radius:13px;background:#1A1A1A"></div>
+    <div style="left:0;top:78px;width:740px;height:132px;background:var(--K)"></div>
+    <div style="left:44px;top:96px;font:900 92px/1 Poppins;letter-spacing:.04em;color:var(--O)">SPEAKER</div>
+    <div style="right:44px;top:112px;text-align:right;color:#fff;font:800 24px/1.25 Poppins;letter-spacing:.16em">SESSION<br><span style="font-size:44px;letter-spacing:0;color:var(--O)">08</span></div>
+    <div style="left:44px;top:250px;width:290px;height:330px;border-radius:26px;overflow:hidden;background:#ddd"><img src="assets/speaker-head.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block"></div>
+    <div style="left:366px;top:266px;font:900 72px/.94 Poppins;letter-spacing:-.045em">OMER<br>RASTGAR</div>
+    <div style="left:370px;top:420px;width:90px;height:8px;background:var(--O)"></div>
+    <div style="left:370px;top:452px;font:800 36px/1.15 Poppins;letter-spacing:-.01em">Beyond<br>Vibe Coding</div>
+    <div style="left:44px;top:622px;width:652px;height:2px;background:#D5CFC3"></div>
+    <div style="left:44px;top:648px"><div class="lab">DATE</div><div class="val">Sun, 13 Dec 2026</div></div>
+    <div style="left:380px;top:648px"><div class="lab">TIME</div><div class="val">2:00 – 5:00 PM</div></div>
+    <div style="left:44px;top:746px"><div class="lab">VENUE</div><div class="val">Colabs, DHA Phase 5<br>Karachi</div></div>
+    <div style="left:540px;top:724px;width:156px;height:156px;background:#fff;border-radius:16px;padding:12px"><img src="assets/qr.png" alt="" style="width:100%;display:block;image-rendering:pixelated"></div>
+    <div style="left:380px;top:760px;width:150px;text-align:right" class="lab">SCAN TO<br>REGISTER</div>
+  </div>
+  <div class="ctr" style="top:1212px;z-index:6;font:800 42px Poppins;color:var(--O)">ai-baithak.com/register</div>
+  <div class="ctr" style="top:1274px;z-index:6;font:600 28px Poppins;color:#D9D5CD;letter-spacing:.08em">LIVE BUILD &nbsp;•&nbsp; HANDS-ON &nbsp;•&nbsp; PRACTICAL BUILD</div>
+</div>
+
+<script src="../../video/s8-colabs-recap/logo.js"></script>
+<script>
+document.getElementById('defs').innerHTML = window.LOGO_SYMBOL;
+const logo = (w, c) => `<svg viewBox="0 0 2807 880" style="display:block;width:${w}px;height:auto;color:${c}"><use href="#lg"/></svg>`;
+document.querySelectorAll('.hdr').forEach(h => { const d = h.dataset.dark;
+  h.innerHTML = logo(h.dataset.logo, d ? '#0D0D0D' : '#fff') +
+    `<span style="font:500 26px Poppins;color:${d ? '#4A463F' : '#D9D5CD'};transform:translateY(20px)">in partnership with</span>
+     <span class="colabs" style="transform:translateY(22px);${d ? 'border:2px solid #D5CFC3' : ''}"><img src="assets/colabs-wordmark-4x.png" alt=""></span>`; });
+document.querySelectorAll('.logo').forEach(h => { h.innerHTML = logo(h.dataset.logo, '#fff'); });
+</script>
+</body></html>
