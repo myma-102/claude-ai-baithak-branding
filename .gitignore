@@ -24,3 +24,6 @@ work/video/everyone-builds/out/
 work/posts/session8/assets/speaker-cut.png
 work/posts/session8/img/session8-speaker*
 work/posts/session8/assets/speaker-head*
+work/video/session-recaps/media/
+work/video/session-recaps/out/
+__pycache__/
