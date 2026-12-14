@@ -21,3 +21,6 @@ PHOTOS = dict(
     speaker=[18, 22, 21],
     demo=[68, 77, 72, 69, 76],
 )
+# The organiser's own photos from the same event (a second Drive folder). Candid ones only: on the mic, explaining
+# to someone, helping at a laptop. Posed portraits and group photos are left out. Shown in the reels as "m<number>".
+MINE = [3, 4, 7, 8, 10, 11, 49, 51, 52, 53, 54, 55, 57]
