@@ -5,9 +5,9 @@
 <style>
 /* Three reels from the Session 8 footage, one hook:  reel.html?t=<1|2|3>
      "They're not just using AI. They're building with AI. This is Beyond Vibe Coding."
-     t=1  hard rock, 140 BPM   poster type, whips and glitch cuts
-     t=2  punk, 172 BPM        one word per beat, a cut on every beat
-     t=3  stomp rock, 92 BPM   black and white, words land on stomp-stomp-clap, colour comes back for the builds
+     t=1  140 BPM   poster type, whips and glitch cuts                                   (music: dance-pop)
+     t=2  172 BPM   one word per beat, a cut on every beat                               (music: melodic drum and bass)
+     t=3  92 BPM    black and white, words land on stomp-stomp-clap, colour for builds   (music: bouncy hip-hop)
    A reel is a list of scenes measured in beats. window.seek(t) draws any frame (async: waits for images).
    window.SFX lists the sound effects the picture calls for; music.py puts them under the track. */
 :root{--K:#0D0D0D;--O:#F7941D;--C:#F4EFE4}
@@ -81,7 +81,7 @@ const clip=(v,b,lab,tr,x)=>Object.assign({b,kind:'clip',v,label:lab,tr},x||{});
 const pic=(tag,b,tr,x)=>Object.assign({b,kind:'photo',p:ph(tag),tr:tr||'flash'},x||{});
 
 // ---------- the hook, three ways, then the edit ----------
-function hard(){ return [
+function poster(){ return [
   clip('crowd1',4,'','cut',{over:dim(.58)+line('THEY’RE NOT',640,200,0)+line('JUST USING AI.',860,160,1)+
      `<div class="a gx" style="--d:${bt(2.5)};--dur:.18;left:110px;top:936px;width:860px;height:22px;background:${O};transform-origin:left center;box-shadow:0 6px 0 rgba(13,13,13,.8)"></div>`,sfx:[[0,'slam'],[1,'slam'],[2.5,'scratch']]}),
   clip('laptop1',4,'','glitch',{over:dim(.42)+line('THEY’RE',560,150,0)+line('BUILDING',730,270,1,'ob','transform:rotate(-3deg)')+line('WITH AI.',1050,200,2),sfx:[[0,'impact'],[1,'slam'],[2,'slam']]}),
@@ -98,7 +98,7 @@ function hard(){ return [
   clip('laptop1',2,'BUILT IN THE ROOM.','zoom',{o:40}),
   {b:4,kind:'group',v:'group1',riser:1},
   {kind:'end',line:'COME BUILD WITH US'} ]; }
-function punk(){ const w=(txt,cls,size,rot)=>dim(.4)+line(txt,760,size||300,0,cls||'sh',`transform:rotate(${rot||0}deg)`);
+function perbeat(){ const w=(txt,cls,size,rot)=>dim(.4)+line(txt,760,size||300,0,cls||'sh',`transform:rotate(${rot||0}deg)`);
   return [
   clip('crowd4',1,'','cut',{over:w('THEY’RE','sh',300,-3),sfx:[[0,'slam']]}), clip('talk2',1,'','glitch',{over:w('NOT JUST','sh',270,2)}),
   clip('crowd6',1,'','glitch',{over:w('USING','ol',340,-2)}), pic('laptops',1,'glitch',{over:w('AI.','sh',460,3)}),
@@ -125,7 +125,7 @@ function punk(){ const w=(txt,cls,size,rot)=>dim(.4)+line(txt,760,size||300,0,cl
   pic('laptops',1), pic('demo',1), pic('women',1), pic('wide',1),
   {b:4,kind:'group',v:'group2',riser:1},
   {kind:'end',line:'COME BUILD WITH US'} ]; }
-function stomp(){ return [
+function mono(){ return [
   clip('crowd1',4,'','cut',{over:dim(.5)+line('THEY’RE NOT',620,200,0)+line('JUST USING',840,220,1)+line('AI.',1080,300,2,'ol'),sfx:[[0,'slam'],[1,'slam'],[2,'slam']]}),
   clip('help2',4,'','flash',{colAt:1,over:dim(.38)+line('THEY’RE',600,170,0)+line('BUILDING',790,270,1,'ob','transform:rotate(-3deg)')+line('WITH AI.',1110,210,2),sfx:[[0,'slam'],[1,'impact'],[2,'slam']]}),
   clip('talk3',4,'','flash',{over:dim(.66)+small('THIS IS',610,0,O)+line('BEYOND',680,340,0)+line('VIBE CODING',1020,200,1)+
@@ -137,7 +137,7 @@ function stomp(){ return [
   clip('crowd2',2,'FULL ROOM.','flash'),
   {b:3,kind:'group',v:'group1',col:1},
   {kind:'end',line:'COME BUILD WITH US'} ]; }
-const SC = TP===1 ? hard() : TP===2 ? punk() : stomp();
+const SC = TP===1 ? poster() : TP===2 ? perbeat() : mono();
 const ENDB = TP===3 ? 6 : 8;
 
 // ---------- build the scenes ----------

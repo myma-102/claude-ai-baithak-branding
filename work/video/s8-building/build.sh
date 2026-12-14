@@ -1,9 +1,9 @@
 #!/bin/bash
 # Builds one reel end to end:  ./build.sh <reel 1|2|3>
-#   frames (render.js) -> rock track and sound effects (music.py) -> out/ai-baithak-session8-building-with-ai-<name>-1080x1920.mp4
+#   frames (render.js) -> upbeat track and sound effects (music.py) -> out/ai-baithak-session8-building-with-ai-<name>-1080x1920.mp4
 set -e
 cd "$(dirname "$0")"
-t=$1; names=("" "hard-rock" "punk" "stomp")
+t=$1; names=("" "1-dance-pop" "2-drum-and-bass" "3-hip-hop-bounce")
 export NODE_PATH=${NODE_PATH:-$(npm root -g)}
 node render.js "$t" video
 python3 music.py "$t"
