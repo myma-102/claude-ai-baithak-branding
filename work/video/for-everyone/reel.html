@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AI Baithak is for everyone</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* One script, three edits:  reel.html?t=<1|2|3>
+     "Stop scrolling. After this video, you will want to build too."
+     "AI Baithak is for everyone. Beginner ho? You are welcome. Learner ho? This is for you. Builder ho? You will love it here."
+     "We don't just learn AI. We build with AI. And the best part, it is 100% FREE."
+     t=1  140 BPM   poster type over whip and zoom cuts
+     t=2  172 BPM   the hook one word per beat, a cut on nearly every beat, two full-orange cards
+     t=3  92 BPM    black and white, lines land on stomp-stomp-clap, colour returns on the answers
+   The picture (SC: scenes measured in beats) and the words (CAP: captions measured in beats) run on separate tracks,
+   so the footage keeps cutting while a line stays up long enough to read.
+   Footage is the Session 8 set prepared in ../s8-building/media. window.seek(t) draws any frame (async: waits for images). */
+:root{--K:#0D0D0D;--O:#F7941D;--C:#F4EFE4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Poppins',sans-serif;color:#fff;background:var(--K)}
+#layers,#cap,#hud,#fx,#grain{position:absolute;inset:0}
+#layers{z-index:0}#cap{z-index:3}#hud{z-index:4}#fx{z-index:5;pointer-events:none}#grain{z-index:6;opacity:.08;mix-blend-mode:overlay;background-size:300px 300px}
+.L{position:absolute;inset:0;display:none;overflow:hidden;background:var(--K)}
+.C{position:absolute;inset:0;display:none}
+.M{position:absolute;inset:0;transform-origin:50% 50%}
+.bx{position:absolute;overflow:hidden;background:#111}
+.bx img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 45%}
+.bx img.bg{filter:blur(34px) brightness(.5) saturate(1.1);transform:scale(1.25)}
+.fg{position:absolute;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.fg img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.U{position:absolute;inset:0}
+.dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,13,.35) 0%,rgba(13,13,13,.62) 32%,rgba(13,13,13,.62) 70%,rgba(13,13,13,.45) 100%)}
+.a{position:absolute;animation-duration:calc(var(--dur,.3)*1s);animation-timing-function:cubic-bezier(.2,.85,.3,1);animation-fill-mode:both;animation-play-state:paused;animation-delay:calc((var(--d,0) - var(--lt,0))*1s)}
+.loop{animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.slam{animation-name:slam}.pop{animation-name:pop}.up{animation-name:up}.fromL{animation-name:fromL}.fade{animation-name:fade}.gx{animation-name:gx;transform-origin:left center}.float{animation-name:float}.cut{animation-name:cutin;animation-timing-function:steps(1)}
+@keyframes slam{0%{transform:scale(2.7);opacity:0}55%{transform:scale(.95);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes up{from{transform:translateY(180px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fromL{from{transform:translateX(-800px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
+@keyframes cutin{0%{opacity:0}1%{opacity:1}100%{opacity:1}}
+.ctr{left:0;width:1080px;text-align:center}
+.an{font-family:'Anton','Poppins',sans-serif;font-weight:400;line-height:.98;letter-spacing:.005em;white-space:nowrap;text-transform:uppercase;display:inline-block}
+.sh{text-shadow:0 8px 0 rgba(13,13,13,.9),0 0 60px rgba(13,13,13,.7)}
+.ob{background:var(--O);color:var(--K);padding:.04em .16em .0em;box-shadow:14px 14px 0 rgba(13,13,13,.92)}
+.kb{background:var(--K);color:#fff;padding:.06em .18em .02em}
+.ol{color:transparent;-webkit-text-stroke:5px #fff}
+.mk{font-family:'Permanent Marker',cursive;white-space:nowrap;display:inline-block}
+.pill{display:inline-block;border-radius:99px;font-weight:800;white-space:nowrap}
+</style></head>
+<body>
+<svg id="defs" width="0" height="0" style="position:absolute"></svg>
+<div id="stage"><div id="layers"></div><div id="cap"></div><div id="hud"></div><div id="fx"></div><div id="grain"></div></div>
+<script src="../s8-colabs-recap/logo.js"></script>
+<script src="../s8-building/media/manifest.js"></script>
+<script>
+document.getElementById('defs').innerHTML = window.LOGO_SYMBOL +
+  '<filter id="rgb" x="-5%" y="0" width="110%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset id="rgbR" in="r" dx="14" result="ro"/>' +
+  '<feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="gb"/><feOffset id="rgbB" in="gb" dx="-14" result="go"/><feBlend in="ro" in2="go" mode="screen"/></filter>';
+const Q=new URLSearchParams(location.search), TP=+(Q.get('t')||1);
+const MAN=window.MAN, MEDIA='../s8-building/media/', O='#F7941D', K='#0D0D0D', W=1080, H=1920;
+const BPM={1:140,2:172,3:92}[TP], B=60/BPM;
+const $=id=>document.getElementById(id), bt=n=>(n*B).toFixed(3);
+const logo=(w,st)=>`<svg viewBox="0 0 2807 880" style="display:block;width:${w}px;height:auto;color:#fff;${st||''}"><use href="#lg"/></svg>`;
+const DIM='<div class="dim"></div>';
+// one line of big type, centred, that lands at beat `at` of its caption.  cls: sh (white with shadow), ob (orange block), kb (black block), ol (outline)
+const line=(txt,y,size,at,cls='sh',extra='',anim='slam')=>`<div class="a ${anim} ctr" style="--d:${bt(at)};--dur:.16;top:${y}px"><span class="an fit ${cls}" style="font-size:${size}px;${extra}">${txt}</span></div>`;
+const small=(txt,y,at,col='#fff')=>`<div class="a fade ctr" style="--d:${bt(at)};--dur:.2;top:${y}px;font:800 44px Poppins;letter-spacing:.3em;text-indent:.3em;color:${col}">${txt}</div>`;
+const bar=(y,at)=>`<div class="a gx" style="--d:${bt(at)};--dur:.18;left:240px;top:${y}px;width:600px;height:18px;background:${O}"></div>`;
+
+// ---------- footage ----------
+const used={}; const cyc=(arr,key)=>arr[(used[key]=(used[key]||0)+1,used[key]-1)%arr.length];
+const ph=tag=>cyc(MAN.photos[tag],tag);
+const clip=(v,b,tr,x)=>Object.assign({b,kind:'clip',v,tr},x||{});
+const pic=(tag,b,tr,x)=>Object.assign({b,kind:'photo',p:ph(tag),tr:tr||'flash'},x||{});
+const named=(p,b,tr,x)=>Object.assign({b,kind:'photo',p,tr:tr||'flash'},x||{});
+const card=(b,html,x)=>Object.assign({b,kind:'text',tr:'flash',html},x||{});
+
+// ---------- the question-and-answer lines, in each reel's own type ----------
+function qa(s,e,q,ans,ab){ let h=DIM;
+  if(TP===1) h+=`<div class="a fromL" style="--d:0;--dur:.2;left:70px;top:600px"><span class="an kb fit" style="font-size:156px;border-left:18px solid ${O}">${q}</span></div>`+ans.map((a,k)=>line(a,840+k*196,176,ab,'ob','transform:rotate(-2deg)')).join('');
+  else if(TP===2) h+=`<div class="a slam ctr" style="--d:0;--dur:.14;top:540px"><span class="mk fit" style="font-size:170px;color:${O};transform:rotate(-4deg);text-shadow:0 8px 0 rgba(13,13,13,.9)">${q.toLowerCase()}</span></div>`+ans.map((a,k)=>line(a,800+k*210,190,ab)).join('');
+  else h+=line(q,610,200,0,'sh',`color:${O}`)+ans.map((a,k)=>line(a,850+k*190,170,ab)).join('')+bar(850+ans.length*190+14,ab);
+  return {s,e,html:h,sfx:[[0,'slam'],[ab,'slam']],colAt:ab}; }
+
+// ---------- three edits: SC is the picture, CAP is the words ----------
+let SC, CAP;
+if(TP===1){
+  SC=[ clip('laptop1',1,'cut'), clip('demo3',1,'glitch'), clip('crowd4',1,'glitch'), clip('help1',1,'glitch'),
+       clip('laptop1',4,'glitch',{o:20}), clip('help2',2,'whipL'), clip('demo3',2,'whipR',{o:30}),
+       named('g59',3,'flash'), clip('crowd1',3,'zoom'),
+       clip('crowd6',3,'whipL'), pic('women',3,'zoom'),
+       clip('help1',3,'whipR',{o:30}), named('m10',3,'zoom'),
+       clip('laptop1',3,'whipU',{o:50}), clip('demo3',3,'zoom',{o:50}),
+       {b:2,kind:'strips',ps:[ph('laptops'),ph('women'),ph('speaker')]}, clip('talk1',2,'whipL'),
+       {b:2,kind:'quad',ps:[ph('laptops'),ph('demo'),ph('laptops'),ph('laptops')]}, clip('demo1',2,'whipR'),
+       clip('host1',4,'zoom'), clip('group1',4,'flash'), {kind:'end'} ];
+  CAP=[ {s:0,e:4,html:DIM+line('STOP',590,390,0,'ob','transform:rotate(-3deg)')+line('SCROLLING.',1020,230,1),sfx:[[0,'impact'],[1,'slam']]},
+        {s:4,e:12,html:DIM+line('AFTER THIS VIDEO,',600,150,0)+line('YOU WILL WANT',790,180,2)+line('TO BUILD TOO.',1000,200,4,'ob','transform:rotate(-2deg)'),sfx:[[0,'slam'],[2,'slam'],[4,'slam']]},
+        {s:12,e:18,html:DIM+line('AI BAITHAK',600,240,0)+line('IS FOR',850,170,1)+line('EVERYONE.',1040,260,2,'ob','transform:rotate(-2deg)'),sfx:[[0,'impact'],[2,'slam']]},
+        qa(18,24,'BEGINNER HO?',['YOU ARE WELCOME.'],2), qa(24,30,'LEARNER HO?',['THIS IS FOR YOU.'],2), qa(30,36,'BUILDER HO?',['YOU WILL LOVE','IT HERE.'],2),
+        {s:36,e:40,html:DIM+line('WE DON’T JUST',680,190,0)+line('LEARN AI.',890,240,1),sfx:[[0,'slam'],[1,'slam']]},
+        {s:40,e:44,html:DIM+line('WE BUILD',650,280,0,'ob','transform:rotate(-3deg)')+line('WITH AI.',970,240,1),sfx:[[0,'impact'],[1,'slam']]},
+        {s:44,e:48,html:DIM+line('AND THE',680,180,0)+line('BEST PART?',880,240,1),sfx:[[0,'slam'],[1,'slam']]},
+        {s:48,e:52,html:DIM+small('IT IS',590,0,O)+line('100%',650,420,0)+line('FREE.',1090,330,1,'ob','transform:rotate(-3deg)'),sfx:[[0,'impact'],[1,'slam']]} ];
+} else if(TP===2){
+  const w=(b,txt,cls,size,rot)=>({s:b,e:b+1,html:DIM+line(txt,760,size||320,0,cls||'sh',`transform:rotate(${rot||0}deg)`)});
+  SC=[ clip('laptop1',1,'cut'), clip('crowd4',1,'glitch'), clip('demo3',1,'glitch'), clip('help1',1,'glitch'),
+       clip('crowd6',1,'glitch'), pic('laptops',1,'glitch'), clip('demo2',1,'glitch'), clip('help3',1,'glitch'), clip('talk2',1,'glitch'), pic('women',1,'glitch'), clip('laptop1',1,'glitch',{o:40}), clip('demo3',1,'glitch',{o:40}),
+       named('g59',2,'flash'), clip('crowd1',2,'zoom'),
+       card(4,`<div style="position:absolute;inset:0;background:${O}"></div>`+
+         `<div class="a cut ctr" style="--d:0;top:560px;font:800 54px Poppins;letter-spacing:.24em;text-indent:.24em;color:${K}">AI BAITHAK IS FOR</div>`+
+         `<div class="a slam ctr" style="--d:0;--dur:.16;top:700px"><span class="an fit" style="font-size:330px;color:${K}">EVERYONE.</span></div>`+
+         `<div class="a gx" style="--d:${bt(1)};--dur:.2;left:140px;top:1060px;width:800px;height:26px;background:${K}"></div>`,{sfx:[[0,'impact']]}),
+       clip('crowd4',2,'glitch',{o:30}), clip('crowd6',2,'cut',{o:30}), pic('women',2), clip('crowd2',2,'whipL'),
+       clip('help3',2,'glitch',{o:30}), clip('talk4',2,'cut'), named('m10',2), clip('help4',2,'whipR'),
+       clip('laptop1',2,'glitch',{o:10}), clip('demo2',2,'cut',{o:30}), pic('laptops',2), clip('demo3',2,'whipU',{o:10}),
+       clip('talk5',1,'cut'), clip('crowd7',1,'cut'), clip('help5',1,'cut'), clip('net2',1,'cut'),
+       clip('laptop1',1,'glitch',{o:60}), clip('demo5',1,'cut'), clip('demo8',1,'cut'), clip('demo6',1,'cut'),
+       clip('host1',2,'zoom'), clip('crowd3',2,'cut',{o:20}),
+       card(4,`<div style="position:absolute;inset:0;background:${O}"></div>`+
+         `<div class="a cut ctr" style="--d:0;top:520px;font:800 60px Poppins;letter-spacing:.3em;text-indent:.3em;color:${K}">IT IS</div>`+
+         `<div class="a slam ctr" style="--d:0;--dur:.16;top:620px"><span class="an fit" style="font-size:440px;color:${K}">100%</span></div>`+
+         `<div class="a slam ctr" style="--d:${bt(1)};--dur:.16;top:1090px"><span class="an kb fit" style="font-size:330px;transform:rotate(-3deg)">FREE.</span></div>`,{sfx:[[0,'impact'],[1,'slam']]}),
+       {kind:'end'} ];
+  CAP=[ {s:0,e:1,html:DIM+line('STOP',700,440,0,'ob','transform:rotate(-3deg)'),sfx:[[0,'impact']]},
+        {s:1,e:4,html:DIM+line('STOP',560,400,0,'ob','transform:rotate(-3deg)','cut')+line('SCROLLING.',1000,240,0),sfx:[[0,'slam']]},
+        w(4,'AFTER','sh',360,-2), w(5,'THIS','sh',400,2), w(6,'VIDEO,','sh',340,-2), w(7,'YOU','ol',440,2), w(8,'WILL','sh',400,-2), w(9,'WANT TO','sh',300,2), w(10,'BUILD','ob',380,-4), w(11,'TOO.','sh',420,3),
+        {s:12,e:16,html:DIM+line('AI BAITHAK',640,240,0)+line('IS FOR',900,220,2),sfx:[[0,'impact'],[2,'slam']]},
+        qa(20,28,'BEGINNER HO?',['YOU ARE WELCOME.'],4), qa(28,36,'LEARNER HO?',['THIS IS FOR YOU.'],4), qa(36,44,'BUILDER HO?',['YOU WILL LOVE','IT HERE.'],4),
+        {s:44,e:48,html:DIM+line('WE DON’T JUST',690,190,0)+line('LEARN AI.',900,240,2),sfx:[[0,'slam'],[2,'slam']]},
+        {s:48,e:52,html:DIM+line('WE BUILD',650,290,0,'ob','transform:rotate(-3deg)')+line('WITH AI.',980,250,2),sfx:[[0,'impact'],[2,'slam']]},
+        {s:52,e:56,html:DIM+`<div class="a slam ctr" style="--d:0;--dur:.14;top:640px"><span class="mk" style="font-size:150px;color:${O};transform:rotate(-4deg);text-shadow:0 8px 0 rgba(13,13,13,.9)">and the</span></div>`+line('BEST PART?',830,250,2),sfx:[[0,'slam'],[2,'slam']]} ];
+} else {
+  SC=[ clip('crowd1',4,'cut'),
+       clip('laptop1',4,'flash',{colAt:2}),
+       named('g59',4,'flash',{col:1}),
+       clip('crowd2',2,'flash'), clip('crowd4',2,'flash',{o:30,col:1}),
+       clip('help1',2,'flash'), named('m51',2,'flash',{pos:'14% 50%',col:1}),
+       clip('help3',2,'flash'), clip('demo3',2,'flash',{col:1}),
+       {b:2,kind:'strips',ps:[ph('laptops'),ph('women'),ph('speaker')]}, clip('laptop1',2,'zoom',{o:40,col:1}),
+       clip('host1',2,'flash'), clip('group1',2,'flash',{col:1}), {kind:'end'} ];
+  CAP=[ {s:0,e:4,html:DIM+line('STOP',600,400,0)+line('SCROLLING.',1030,230,1)+bar(1280,2),sfx:[[0,'slam'],[1,'slam'],[2,'scratch']]},
+        {s:4,e:8,html:DIM+line('AFTER THIS VIDEO,',610,150,0)+line('YOU WILL WANT',800,180,1)+line('TO BUILD TOO.',1010,200,2,'ob','transform:rotate(-2deg)'),sfx:[[0,'slam'],[1,'slam'],[2,'impact']]},
+        {s:8,e:12,html:DIM+line('AI BAITHAK',610,240,0)+line('IS FOR',860,170,1)+line('EVERYONE.',1050,260,2,'ob','transform:rotate(-2deg)'),sfx:[[0,'slam'],[1,'slam'],[2,'impact']]},
+        qa(12,16,'BEGINNER HO?',['YOU ARE WELCOME.'],2), qa(16,20,'LEARNER HO?',['THIS IS FOR YOU.'],2), qa(20,24,'BUILDER HO?',['YOU WILL LOVE','IT HERE.'],2),
+        {s:24,e:28,html:DIM+line('WE DON’T JUST',520,150,0)+line('LEARN AI.',680,150,0)+line('WE BUILD',880,250,2,'ob','transform:rotate(-3deg)')+line('WITH AI.',1170,210,2),sfx:[[0,'slam'],[2,'impact']]},
+        {s:28,e:32,html:DIM+line('AND THE BEST PART?',520,130,0)+line('100%',680,400,2)+line('FREE.',1100,320,2,'ob','transform:rotate(-3deg)'),sfx:[[0,'slam'],[2,'impact']]} ];
+}
+const ENDB = TP===3 ? 6 : 8;
+
+// ---------- build the picture ----------
+const layers=$('layers'), loads=[];
+const mkimg=(src,cls)=>{ const im=document.createElement('img'); im.alt=''; if(cls) im.className=cls; if(src){ im.src=src; loads.push(im.decode().catch(()=>{})); } return im; };
+const div=(par,css,cls)=>{ const d=document.createElement('div'); if(cls) d.className=cls; d.style.cssText=css||''; par.appendChild(d); return d; };
+const psrc=p=>MEDIA+'ph/'+p+'.jpg';
+function photoInto(par,p,sc){                    // tall photos fill the frame; wide ones show through a tall window over a blurred copy
+  const sz=MAN.size[p]||[3,4], tall=sz[1]>sz[0]*1.1, bx=div(par,'left:0;top:0;width:1080px;height:1920px','bx');
+  if(tall){ const im=mkimg(psrc(p)); if(sc.pos) im.style.objectPosition=sc.pos; bx.appendChild(im); sc.kb.push(im); }
+  else { bx.appendChild(mkimg(psrc(p),'bg')); const fg=div(bx,'left:0;top:262px;width:1080px;height:1396px','fg'); const im=mkimg(psrc(p)); fg.appendChild(im); sc.opan.push(im); }
+}
+const tiles=(s,M,cols,rows)=>{ const g=8, w=(W-(cols+1)*g)/cols, h=(H-(rows+1)*g)/rows; s.ps.forEach((p,k)=>{ const bx=div(M,`left:${g+(k%cols)*(w+g)}px;top:${g+Math.floor(k/cols)*(h+g)}px;width:${w}px;height:${h}px;border-radius:14px`,'bx'); const im=mkimg(psrc(p)); bx.appendChild(im); s.pop.push(bx); s.kb.push(im); }); };
+let acc=0; const SFX=[];
+SC.forEach((s,i)=>{
+  if(s.kind==='end') s.b=ENDB;
+  s.s=acc*B; s.sb=acc; acc+=s.b; s.e=acc*B; s.kb=[]; s.opan=[]; s.pop=[];
+  const L=div(layers,'','L'), M=div(L,'','M'); s.L=L; s.M=M;
+  if(s.kind==='clip'){ const bx=div(M,'left:0;top:0;width:1080px;height:1920px','bx'); s.vim=mkimg(null); bx.appendChild(s.vim); s.cur=''; }
+  else if(s.kind==='photo') photoInto(M,s.p,s);
+  else if(s.kind==='strips') tiles(s,M,1,3);
+  else if(s.kind==='quad') tiles(s,M,2,2);
+  let over='';
+  if(s.kind==='text') over=s.html;
+  if(s.kind==='end') over=`<div style="position:absolute;inset:0;background:radial-gradient(700px 600px at 50% 44%,#2B1706 0%,#0D0D0D 72%)"></div>
+     ${[[130,500,.2],[930,460,.6],[170,1380,.9],[930,1340,.4]].map(p=>`<div class="a float loop" style="--d:${p[2]};--dur:1.4;left:${p[0]}px;top:${p[1]}px;width:14px;height:14px;border-radius:50%;background:${O};opacity:.7"></div>`).join('')}
+     <div class="a fade ctr" style="--d:.05;--dur:.25;top:540px;font:800 40px Poppins;letter-spacing:.24em;text-indent:.24em;color:#D9D5CD">COME BUILD WITH US</div>
+     <div class="a pop" style="--d:.12;--dur:.28;left:160px;top:660px;width:760px">${logo(760,'filter:drop-shadow(0 0 12px rgba(247,148,29,.85)) drop-shadow(0 0 44px rgba(247,148,29,.5))')}</div>
+     <div class="a slam ctr" style="--d:.42;--dur:.18;top:970px"><span class="an ob fit" style="font-size:100px">FOR EVERYONE. 100% FREE.</span></div>
+     <div class="a up ctr" style="--d:.7;--dur:.24;top:1140px"><span class="pill" style="border:3px solid ${O};color:${O};font-size:36px;letter-spacing:.14em;padding:14px 34px 10px">FREE AI COMMUNITY · KARACHI</span></div>
+     <div class="a fade ctr" style="--d:.95;--dur:.25;top:1260px;font:700 42px Poppins;letter-spacing:.04em">@ai_baithak &nbsp;·&nbsp; ai-baithak.com</div>`;
+  s.U=div(L,'','U'); s.U.innerHTML=over;
+  const t=s.s; (s.sfx||[]).forEach(x=>SFX.push({t:t+x[0]*B,k:x[1]}));
+  if(i>0 && /whip|zoom/.test(s.tr||'')) SFX.push({t:t-.14,k:'whoosh'});
+  if(s.kind==='end') SFX.push({t,k:'impact'},{t:t-.18,k:'whoosh'});
+});
+const TOTAL=acc*B, ENDSTART=(acc-ENDB);
+// ---------- build the words ----------
+const capL=$('cap');
+CAP.forEach(c=>{ c.el=div(capL,'','C'); c.el.innerHTML=c.html; (c.sfx||[]).forEach(x=>SFX.push({t:(c.s+x[0])*B,k:x[1]})); });
+const fit=()=>document.querySelectorAll('.fit').forEach(el=>{ const par=el.closest('.L,.C'); par.style.display='block'; const w=el.offsetWidth, max=960; if(w>max) el.style.fontSize=(parseFloat(el.style.fontSize)*max/w).toFixed(1)+'px'; par.style.display=''; });
+
+// ---------- overlays that stay on screen ----------
+const hud=$('hud');
+hud.innerHTML=`<div style="position:absolute;right:56px;top:210px;background:rgba(13,13,13,.72);border-radius:30px;padding:13px 24px 11px">${logo(170)}</div>`;
+const fx=$('fx');
+const SL=[0,1,2].map(()=>div(fx,`position:absolute;left:0;width:${W}px;display:none`));
+const FLASH=div(fx,'position:absolute;inset:0;background:#fff;opacity:0');
+$('grain').style.backgroundImage="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>\")";
+
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lerp=(a,b,p)=>a+(b-a)*p, eo=p=>1-Math.pow(1-cl(p),3);
+const back=p=>{ p=cl(p); const c=1.6; return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2); };
+const rnd=n=>{ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+const GRADE = TP===1 ? 'contrast(1.1) saturate(1.1)' : TP===2 ? 'contrast(1.16) saturate(1.2)' : 'grayscale(1) contrast(1.28) brightness(.94)';
+const GRADECOL = 'contrast(1.12) saturate(1.16)';
+function draw(i,t,pend){
+  const s=SC[i], lt=t-s.s, dur=s.e-s.s, L=s.L; L.style.display='block'; L.style.transform=''; L.style.filter=''; L.style.opacity=''; L.style.zIndex='1';
+  s.U.style.setProperty('--lt',lt.toFixed(4));
+  if(s.vim){ const n=cl(1+(s.o||0)+Math.floor(Math.max(0,lt)*30),1,MAN.frames[s.v]), src=MEDIA+'v/'+s.v+'/f'+String(n).padStart(4,'0')+'.jpg';
+    if(s.cur!==src){ s.cur=src; s.vim.src=src; pend.push(s.vim.decode().catch(()=>{})); } }
+  const d=cl(lt/dur);
+  s.kb.forEach((im,k)=>{ im.style.transform=`scale(${(1.03+.08*(k%2?1-d:d)).toFixed(4)})`; });
+  s.opan.forEach(im=>{ const dirn=i%2?1:-1; im.style.objectPosition=`${(50+dirn*lerp(-22,22,d)).toFixed(2)}% 40%`; im.style.transform=`scale(${lerp(1.02,1.07,d).toFixed(4)})`; });
+  s.pop.forEach((bx,k)=>{ const q=cl((lt-k*.06)/.2); bx.style.opacity=cl(q*2.5).toFixed(3); bx.style.transform=`scale(${lerp(.84,1,back(q)).toFixed(4)})`; });
+  let sc=1; if(s.kind!=='text'&&s.kind!=='end'){ sc+=.07*(1-eo(lt/.22)); const phs=(t/B)%1; sc+=(TP===3?.03:.018)*Math.exp(-phs*(TP===3?4:6)); sc+=.03*d; }
+  s.M.style.transform=sc===1?'':`scale(${sc.toFixed(4)})`;
+  const col = TP!==3 ? null : (s.col || (s.colAt!=null && lt>=s.colAt*B));
+  s.M.style.filter = (s.kind==='text'||s.kind==='end') ? '' : (TP===3 && col ? GRADECOL : GRADE);
+}
+async function seek(t){
+  t=cl(t,0,TOTAL-1e-4); let i=0; SC.forEach((s,k)=>{ if(t>=s.s) i=k; });
+  const s=SC[i], lt=t-s.s, pend=[], fr=Math.round(t*30);
+  SC.forEach(x=>{ x.L.style.display='none'; });
+  draw(i,t,pend);
+  const multi=s.pop.length>1, TD=multi?.3:.18, p=lt/TD, e=eo(p), tr=s.tr||'cut';
+  if(i>0 && p<1){ const o=SC[i-1];
+    if(multi){ draw(i-1,t,pend); s.L.style.zIndex='2'; s.L.style.background='transparent'; }
+    else if(/whip|zoom/.test(tr)){ draw(i-1,t,pend); const bl=`blur(${(Math.sin(Math.PI*cl(p))*12).toFixed(1)}px)`;
+      if(tr==='whipL'){ s.L.style.transform=`translateX(${((1-e)*W).toFixed(1)}px)`; o.L.style.transform=`translateX(${(-e*W).toFixed(1)}px)`; s.L.style.filter=o.L.style.filter=bl; }
+      else if(tr==='whipR'){ s.L.style.transform=`translateX(${(-(1-e)*W).toFixed(1)}px)`; o.L.style.transform=`translateX(${(e*W).toFixed(1)}px)`; s.L.style.filter=o.L.style.filter=bl; }
+      else if(tr==='whipU'){ s.L.style.transform=`translateY(${((1-e)*H).toFixed(1)}px)`; o.L.style.transform=`translateY(${(-e*H).toFixed(1)}px)`; s.L.style.filter=o.L.style.filter=bl; }
+      else { o.L.style.zIndex='2'; o.L.style.transform=`scale(${(1+e*1.8).toFixed(3)})`; o.L.style.opacity=(1-e).toFixed(3); o.L.style.filter=bl; s.L.style.transform=`scale(${(.74+.26*e).toFixed(3)})`; } }
+  }
+  if(!multi) s.L.style.background='';
+  // glitch cut: colour split, sideways jitter and three torn slices for a few frames
+  const g = tr==='glitch' && lt<.13 ? 1-lt/.13 : 0;
+  if(g>0){ const dx=Math.round((8+26*g)*(rnd(fr)>.5?1:-1)); $('rgbR').setAttribute('dx',dx); $('rgbB').setAttribute('dx',-dx);
+    s.L.style.filter='url(#rgb)'; s.L.style.transform=`translateX(${Math.round((rnd(fr+7)-.5)*60*g)}px)`; }
+  SL.forEach((el,k)=>{ if(g<=0){ el.style.display='none'; return; } const y=Math.floor(rnd(fr*3+k)*1700), h=24+Math.floor(rnd(fr*5+k)*110);
+    el.style.display='block'; el.style.top=y+'px'; el.style.height=h+'px'; el.style.background=k===1?K:O; el.style.opacity=(.8*g).toFixed(2); el.style.transform=`translateX(${Math.round((rnd(fr+k*13)-.5)*500)}px)`; });
+  // camera shake on the backbeat (the clap in the black-and-white reel); the words stay still
+  const bi=Math.floor(t/B), bp=t-bi*B, hit = s.kind==='end'||s.kind==='text' ? 0 : TP===3 ? (bi%4===2) : (bi%2===1);
+  const k=hit&&bp<.14 ? (1-bp/.14)*(TP===3?14:TP===2?10:8) : 0;
+  layers.style.transform=k?`translate(${((rnd(fr)-.5)*2*k).toFixed(1)}px,${((rnd(fr+3)-.5)*2*k).toFixed(1)}px)`:'';
+  FLASH.style.opacity=((tr==='flash'||s.kind==='end')&&i>0&&lt<.16 ? .55*(1-lt/.16) : 0).toFixed(3);
+  // the words
+  const beat=t/B;
+  CAP.forEach(c=>{ const on=beat>=c.s&&beat<c.e; c.el.style.display=on?'block':'none'; if(on) c.el.style.setProperty('--lt',(t-c.s*B).toFixed(4)); });
+  hud.style.display=(s.kind==='end'||s.kind==='text')?'none':'block';
+  $('grain').style.backgroundPosition=`${(fr*73)%300}px ${(fr*131)%300}px`;
+  await Promise.all(pend);
+}
+window.seek=seek; window.DURATION=TOTAL; window.SFX=SFX.filter(x=>x.t>=0).sort((a,b)=>a.t-b.t); window.BPM=BPM; window.BEATS=acc; window.ENDBEAT=ENDSTART;
+window.CLIPS=CAP.map(c=>({s:c.s*B,e:c.e*B,kind:'cap'})).concat(SC.filter(s=>s.kind==='text'||s.kind==='end').map(s=>({s:s.s,e:s.e,kind:s.kind}))).sort((a,b)=>a.s-b.s);
+window.READY=Promise.all(loads).then(()=>document.fonts.ready).then(()=>Promise.all(['400 100px Anton','400 100px "Permanent Marker"','800 40px Poppins'].map(f=>document.fonts.load(f)))).then(fit);
+if(!/[?&]still/.test(location.search)){ window.READY.then(()=>{ const t0=performance.now(); (async function tick(){ await seek(((performance.now()-t0)/1000)%TOTAL); requestAnimationFrame(tick); })(); }); }
+</script>
+</body></html>

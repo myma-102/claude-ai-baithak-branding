@@ -24,3 +24,5 @@ PHOTOS = dict(
 # The organiser's own photos from the same event (a second Drive folder). Candid ones only: on the mic, explaining
 # to someone, helping at a laptop. Posed portraits and group photos are left out. Shown in the reels as "m<number>".
 MINE = [10, 51, 54, 55, 57]      # 10 and 51: explaining one to one; 54, 55, 57: helping at a laptop (used inside collages only)
+# Posed group photos from the organiser's folder, for the "AI Baithak is for everyone" reels (shown as "g<number>").
+GROUPS = [59, 62]
