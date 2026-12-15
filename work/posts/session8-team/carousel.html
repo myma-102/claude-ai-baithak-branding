@@ -27,7 +27,7 @@ img{display:block}
 document.getElementById('defs').innerHTML=window.LOGO_SYMBOL;
 const NAMES={ p02:{role:'SPEAKER · SESSION 8'} };
 const ORDER=['p01','p02','p13','p03','p04','p14','p05','p06','p08','p09','p10','p11'];
-const POS={p01:'50% 14%',p06:'50% 85%',p10:'50% 30%',p08:'50% 30%',p09:'50% 10%',p13:'50% 40%',p14:'50% 30%'};       // where each portrait is cropped from
+const POS={p01:'50% 50%',p06:'50% 85%',p10:'50% 30%',p08:'50% 30%',p09:'50% 10%',p13:'50% 40%',p14:'50% 30%'};       // where each portrait is cropped from
 const TOTAL=ORDER.length+3, n=+(new URLSearchParams(location.search).get('n')||1), O='#F7941D', K='#0D0D0D';
 const logo=w=>`<svg viewBox="0 0 2807 880" style="display:block;width:${w}px;height:auto;color:#fff"><use href="#lg"/></svg>`;
 const count=`<div class="count">${String(n).padStart(2,'0')} <span style="opacity:.6">/ ${TOTAL}</span></div>`;

@@ -7,7 +7,7 @@ SRC = sys.argv[1]; HERE = os.path.dirname(os.path.abspath(__file__))
 # name: (listing number, crop box as fractions of the upright photo or None)
 PHOTOS = {
     "cover": (1112, None), "everyone": (1030, None), "thanks": (1113, None),
-    "p01": (180, None), "p02": (730, None), "p03": (314, None), "p04": (117, None), "p05": (129, None), "p06": (494, None),
+    "p01": (180, (.18, .10, .74, .567)), "p02": (730, None), "p03": (314, None), "p04": (117, None), "p05": (129, None), "p06": (494, None),
     "p08": (908, (.52, .0, 1.0, .90)), "p09": (845, None), "p10": (1113, (.545, .50, .735, .857)), "p11": (1050, None), "p13": (590, None), "p14": (1038, (.375, .03, .625, .50)),
 }
 for name, (k, box) in PHOTOS.items():
