@@ -5,8 +5,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sym = json.loads('"' + re.search(r'window\.LOGO_SYMBOL="(.*)";?\s*$', open(os.path.join(HERE, "../../video/s8-colabs-recap/logo.js")).read(), re.S).group(1) + '"')
 TAGS = "#AIBaithak #BeyondVibeCoding #Session8 #KarachiTech #AICommunity #BuildWithAI #LearnAI #TechCommunityPakistan #Colabs #FreeAICommunity"
 POSTS = [
- dict(id="team", kind="carousel", n=17, day="Post 1", when="Tomorrow", title="The people behind Session 8", form="Carousel · 17 slides · 1080×1350",
-      note="One team member per slide, picked by matching each person in the team group photo to their portrait. Please check that everyone shown is on the team and that nobody is missing. Names and roles can be added to each slide if you send them.",
+ dict(id="team", kind="carousel", n=15, day="Post 1", when="Tomorrow", title="The people behind Session 8", form="Carousel · 15 slides · 1080×1350",
+      note="One team member per slide, twelve people, updated with your photo choices. Names and roles can be added to each slide if you send them.",
       caption="The people behind a successful Session 8. 🧡\n\nA session like Beyond Vibe Coding doesn't run itself. These are the people who planned it, set up the room, ran the mic, shot the photos, helped at every laptop and stayed back to pack up.\n\nSwipe to meet the team, and say thanks to them in the comments. 👇\n\nAnd to everyone who showed up and built with us: this community is free, in person, and growing because of you.\n\n" + TAGS),
  dict(id="reactions", kind="reel", len="0:57", day="Post 2", when="This week", title="What they said about Session 8", form="Reel · attendee and speaker reactions",
       note="Four voices from the banner interviews: three attendees and the speaker. Subtitles are in the speakers' own words (Roman Urdu and English).",
