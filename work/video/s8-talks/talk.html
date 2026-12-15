@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AI Baithak Session 8 talking reels</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* One page for every talking reel:  talk.html?id=<interviews|voxpop|skit|tips>
+   The edit list lives in reels.py; prep.py turns it into media/<id>/reel.js (segments, frame counts, subtitles in reel time).
+   Picture: the clip's own frames, a small punch-in on every cut. Words: subtitles at the bottom, a hook at the top for the
+   first seconds, optional name plate, tip headline and score. window.seek(t) draws any frame (async: waits for the image). */
+:root{--K:#0D0D0D;--O:#F7941D;--C:#F4EFE4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Poppins',sans-serif;color:#fff;background:var(--K)}
+#vid{position:absolute;inset:0;overflow:hidden}
+#vid img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 38%}
+#shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,13,.5) 0%,rgba(13,13,13,0) 20%,rgba(13,13,13,0) 55%,rgba(13,13,13,.8) 100%)}
+#ui,#end,#fx{position:absolute;inset:0}
+#end{display:none}
+.a{position:absolute;animation-duration:calc(var(--dur,.3)*1s);animation-timing-function:cubic-bezier(.2,.85,.3,1);animation-fill-mode:both;animation-play-state:paused;animation-delay:calc((var(--d,0) - var(--lt,0))*1s)}
+.loop{animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.slam{animation-name:slam}.pop{animation-name:pop}.up{animation-name:up}.fromL{animation-name:fromL}.fade{animation-name:fade}.float{animation-name:float}
+@keyframes slam{0%{transform:scale(2.4);opacity:0}55%{transform:scale(.96);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes up{from{transform:translateY(120px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fromL{from{transform:translateX(-700px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
+.ctr{left:0;width:1080px;text-align:center}
+.an{font-family:'Anton','Poppins',sans-serif;font-weight:400;line-height:.98;white-space:nowrap;text-transform:uppercase;display:inline-block}
+.sh{text-shadow:0 8px 0 rgba(13,13,13,.9),0 0 60px rgba(13,13,13,.7)}
+.ob{background:var(--O);color:var(--K);padding:.04em .16em 0;box-shadow:12px 12px 0 rgba(13,13,13,.92)}
+.pill{display:inline-block;border-radius:99px;font-weight:800;white-space:nowrap}
+#cap{position:absolute;left:70px;width:940px;top:1250px;height:260px;display:flex;align-items:center;justify-content:center;text-align:center}
+#cap span.t{font:800 62px/1.22 'Poppins';letter-spacing:-.01em;color:#fff;paint-order:stroke fill;-webkit-text-stroke:12px #0D0D0D;text-shadow:0 6px 18px rgba(0,0,0,.55);display:inline-block}
+#cap b{color:var(--O);font-weight:900}
+</style></head>
+<body>
+<svg id="defs" width="0" height="0" style="position:absolute"></svg>
+<div id="stage"><div id="vid"><img id="fr" alt=""></div><div id="shade"></div><div id="ui"></div><div id="cap"></div><div id="end"></div><div id="fx"></div></div>
+<script src="../s8-colabs-recap/logo.js"></script>
+<script>document.write('<script src="media/'+(new URLSearchParams(location.search).get('id')||'skit')+'/reel.js"><\/script>');</script>
+<script>
+document.getElementById('defs').innerHTML = window.LOGO_SYMBOL;
+const R=window.REEL, O='#F7941D', K='#0D0D0D', W=1080, H=1920, ENDT=2.8;
+const $=id=>document.getElementById(id);
+const logo=(w,st)=>`<svg viewBox="0 0 2807 880" style="display:block;width:${w}px;height:auto;color:#fff;${st||''}"><use href="#lg"/></svg>`;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), eo=p=>1-Math.pow(1-cl(p),3);
+const BODY=R.segs.reduce((a,s)=>a+s.dur,0), TOTAL=BODY+ENDT, HOOKT=Math.min(3.2,R.segs[0].dur);
+// every cut inside the same clip alternates between the full frame and a punch-in, so a jump in time reads as a change of shot
+R.segs.forEach((s,i)=>{ const p=R.segs[i-1]; s.zoom = i && p.src===s.src ? (p.zoom>1 ? 1 : 1.14) : 1; });
+const CAPS=R.segs.flatMap(s=>s.caps), SFX=[{t:0,k:'impact'}];
+R.segs.forEach((s,i)=>{ if(i) SFX.push({t:s.t0-.1,k:R.segs[i-1].src===s.src?'tick':'whoosh'}); if(s.head) SFX.push({t:s.t0+.05,k:'slam'}); });
+(R.score||[]).forEach(x=>SFX.push({t:x[0],k:'pop'})); SFX.push({t:BODY-.15,k:'whoosh'},{t:BODY,k:'impact'});
+
+// ---------- fixed overlays ----------
+let ui=`<div style="position:absolute;left:56px;top:214px"><span class="pill" style="background:${O};color:${K};font-size:28px;letter-spacing:.14em;padding:12px 26px 10px">${R.tag}</span></div>
+  <div style="position:absolute;right:56px;top:210px;background:rgba(13,13,13,.72);border-radius:30px;padding:13px 24px 11px">${logo(170)}</div>
+  <div id="hook" style="position:absolute;inset:0">${R.hook.map((l,k)=>`<div class="a slam ctr" style="--d:${(.05+k*.22).toFixed(2)};--dur:.18;top:${330+k*150}px"><span class="an ${k===R.hook.length-1?'ob':'sh'}" style="font-size:${k===R.hook.length-1?128:118}px;${k===R.hook.length-1?'transform:rotate(-2deg)':''}">${l}</span></div>`).join('')}</div>`;
+R.segs.forEach((s,i)=>{
+  if(s.head) ui+=`<div class="seg" data-i="${i}" style="position:absolute;inset:0;display:none"><div class="a slam" style="--d:.05;--dur:.18;left:56px;top:320px"><span class="an ob" style="font-size:150px;padding:.02em .22em 0">${s.head[0]}</span></div>
+     <div class="a fromL" style="--d:.18;--dur:.22;left:56px;top:500px"><span class="an sh" style="font-size:104px">${s.head[1]}</span></div></div>`;
+  if(s.label) ui+=`<div class="seg" data-i="${i}" style="position:absolute;inset:0;display:none"><div class="a fromL" style="--d:.5;--dur:.25;left:56px;top:1090px"><div style="background:${K};border-left:14px solid ${O};padding:14px 30px 10px 22px;box-shadow:0 14px 34px rgba(0,0,0,.45)">
+     <div class="an" style="font-size:66px">${s.label[0]}</div><div style="font:800 26px Poppins;letter-spacing:.18em;color:${O};margin-top:2px">${s.label[1]}</div></div></div></div>`;
+});
+if(R.score&&R.score.length) ui+=`<div id="score" style="position:absolute;left:56px;top:300px;display:none"><span class="pill" id="scA" style="background:${K};border:4px solid ${O};color:${O};font-size:38px;letter-spacing:.08em;padding:12px 26px 8px;margin-right:14px"></span><span class="pill" id="scB" style="background:${K};border:4px solid #fff;color:#fff;font-size:38px;letter-spacing:.08em;padding:12px 26px 8px"></span></div>`;
+$('ui').innerHTML=ui;
+$('end').innerHTML=`<div style="position:absolute;inset:0;background:radial-gradient(700px 600px at 50% 44%,#2B1706 0%,#0D0D0D 72%)"></div>
+  ${[[130,500,.2],[930,460,.6],[170,1380,.9],[930,1340,.4]].map(p=>`<div class="a float loop" style="--d:${p[2]};--dur:1.4;left:${p[0]}px;top:${p[1]}px;width:14px;height:14px;border-radius:50%;background:${O};opacity:.7"></div>`).join('')}
+  <div class="a pop" style="--d:.1;--dur:.28;left:160px;top:640px;width:760px">${logo(760,'filter:drop-shadow(0 0 12px rgba(247,148,29,.85)) drop-shadow(0 0 44px rgba(247,148,29,.5))')}</div>
+  <div class="a slam ctr" style="--d:.4;--dur:.18;top:950px"><span class="an ob" id="endline" style="font-size:92px">${R.end}</span></div>
+  <div class="a up ctr" style="--d:.65;--dur:.24;top:1110px"><span class="pill" style="border:3px solid ${O};color:${O};font-size:36px;letter-spacing:.14em;padding:14px 34px 10px">FREE AI COMMUNITY · KARACHI</span></div>
+  <div class="a fade ctr" style="--d:.9;--dur:.25;top:1230px;font:700 42px Poppins;letter-spacing:.04em">@ai_baithak &nbsp;·&nbsp; ai-baithak.com</div>`;
+const FLASH=document.createElement('div'); FLASH.style.cssText='position:absolute;inset:0;background:#fff;opacity:0'; $('fx').appendChild(FLASH);
+const fmt=t=>t.replace(/\*([^*]+)\*/g,'<b>$1</b>');
+let cur='', curCap=-2, curSc='';
+async function seek(t){
+  t=cl(t,0,TOTAL-1e-4); const inEnd=t>=BODY;
+  $('end').style.display=inEnd?'block':'none'; $('end').style.setProperty('--lt',(t-BODY).toFixed(4));
+  let i=0; R.segs.forEach((s,k)=>{ if(t>=s.t0) i=k; }); const s=R.segs[i], lt=Math.min(t,BODY-1e-3)-s.t0;
+  const n=cl(1+Math.floor(lt*30),1,s.n), src='media/'+R.id+'/s'+i+'/f'+String(n).padStart(4,'0')+'.jpg'; let wait=null;
+  if(src!==cur){ cur=src; $('fr').src=src; wait=$('fr').decode().catch(()=>{}); }
+  const z=s.zoom*(1+.05*(1-eo(lt/.22)))*(1+.03*cl(lt/s.dur)); $('fr').style.transform=`scale(${z.toFixed(4)})`;
+  FLASH.style.opacity=((i>0&&R.segs[i-1].src!==s.src&&lt<.14&&!inEnd)?.5*(1-lt/.14):(inEnd&&t-BODY<.16?.55*(1-(t-BODY)/.16):0)).toFixed(3);
+  $('ui').style.display=$('cap').style.display=$('shade').style.display=inEnd?'none':'';
+  $('ui').style.setProperty('--lt',t.toFixed(4));
+  $('hook').style.display=t<HOOKT?'block':'none'; $('hook').style.opacity=cl((HOOKT-t)/.2).toFixed(2);
+  document.querySelectorAll('.seg').forEach(el=>{ const k=+el.dataset.i, hold=k===0?HOOKT:0, on=k===i&&lt>=hold; el.style.display=on?'block':'none'; if(on) el.style.setProperty('--lt',(lt-hold).toFixed(4)); });   // the first segment's plates wait for the hook to clear
+  if(R.score&&R.score.length){ let sc=null; R.score.forEach(x=>{ if(t>=x[0]) sc=x; }); const el=$('score'); el.style.display=sc&&t>=HOOKT?'block':'none';
+    if(sc){ $('scA').textContent='CREATIVITY '+sc[1]; $('scB').textContent='CHEATING '+sc[2]; const k=1+.25*(1-eo((t-sc[0])/.25)); el.style.transform=`scale(${k.toFixed(3)})`; el.style.transformOrigin='left center'; } }
+  let ci=-1; CAPS.forEach((c,k)=>{ if(t>=c[0]&&t<c[1]+.12) ci=k; });
+  if(ci!==curCap){ curCap=ci; $('cap').innerHTML=ci<0?'':`<span class="t">${fmt(CAPS[ci][2])}</span>`; }
+  if(ci>=0){ const q=eo((t-CAPS[ci][0])/.12); $('cap').firstChild.style.transform=`scale(${(.86+.14*q).toFixed(3)})`; $('cap').firstChild.style.opacity=cl(q*2).toFixed(2); }
+  if(wait) await wait;
+}
+window.seek=seek; window.DURATION=TOTAL; window.BODY=BODY; window.SFX=SFX.filter(x=>x.t>=0).sort((a,b)=>a.t-b.t);
+window.CLIPS=CAPS.map(c=>({s:c[0],e:c[1]})).concat([{s:0,e:HOOKT},{s:BODY,e:TOTAL}]).sort((a,b)=>a.s-b.s);
+window.READY=document.fonts.ready.then(()=>Promise.all(['400 100px Anton','800 62px Poppins','900 62px Poppins'].map(f=>document.fonts.load(f)))).then(()=>{ const el=$('endline'); $('end').style.display='block'; if(el.offsetWidth>960) el.style.fontSize=(92*960/el.offsetWidth).toFixed(1)+'px'; $('end').style.display='none'; });
+if(!/[?&]still/.test(location.search)){ window.READY.then(()=>{ const t0=performance.now(); (async function tick(){ await seek(((performance.now()-t0)/1000)%TOTAL); requestAnimationFrame(tick); })(); }); }
+</script>
+</body></html>
