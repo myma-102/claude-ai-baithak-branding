@@ -45,9 +45,8 @@ const R=window.REEL, O='#F7941D', K='#0D0D0D', W=1080, H=1920, ENDT=2.8;
 const $=id=>document.getElementById(id);
 const logo=(w,st)=>`<svg viewBox="0 0 2807 880" style="display:block;width:${w}px;height:auto;color:#fff;${st||''}"><use href="#lg"/></svg>`;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), eo=p=>1-Math.pow(1-cl(p),3);
-const BODY=R.segs.reduce((a,s)=>a+s.dur,0), TOTAL=BODY+ENDT, HOOKT=Math.min(3.2,R.segs[0].dur);
-// every cut inside the same clip alternates between the full frame and a punch-in, so a jump in time reads as a change of shot
-R.segs.forEach((s,i)=>{ const p=R.segs[i-1]; s.zoom = i && p.src===s.src ? (p.zoom>1 ? 1 : 1.14) : 1; });
+const BODY=R.segs.reduce((a,s)=>a+s.dur,0), TOTAL=BODY+ENDT, HOOKT=Math.min(R.hookT,R.segs[0].dur);
+// Punch-ins are already cut into the frames by prep.py, and every overlay position below was chosen there to stay off faces.
 const CAPS=R.segs.flatMap(s=>s.caps), SFX=[{t:0,k:'impact'}];
 R.segs.forEach((s,i)=>{ if(i) SFX.push({t:s.t0-.1,k:R.segs[i-1].src===s.src?'tick':'whoosh'}); if(s.head) SFX.push({t:s.t0+.05,k:'slam'}); });
 (R.score||[]).forEach(x=>SFX.push({t:x[0],k:'pop'})); SFX.push({t:BODY-.15,k:'whoosh'},{t:BODY,k:'impact'});
@@ -55,14 +54,14 @@ R.segs.forEach((s,i)=>{ if(i) SFX.push({t:s.t0-.1,k:R.segs[i-1].src===s.src?'tic
 // ---------- fixed overlays ----------
 let ui=`<div style="position:absolute;left:56px;top:214px"><span class="pill" style="background:${O};color:${K};font-size:28px;letter-spacing:.14em;padding:12px 26px 10px">${R.tag}</span></div>
   <div style="position:absolute;right:56px;top:210px;background:rgba(13,13,13,.72);border-radius:30px;padding:13px 24px 11px">${logo(170)}</div>
-  <div id="hook" style="position:absolute;inset:0">${R.hook.map((l,k)=>`<div class="a slam ctr" style="--d:${(.05+k*.22).toFixed(2)};--dur:.18;top:${330+k*150}px"><span class="an ${k===R.hook.length-1?'ob':'sh'}" style="font-size:${k===R.hook.length-1?128:118}px;${k===R.hook.length-1?'transform:rotate(-2deg)':''}">${l}</span></div>`).join('')}</div>`;
+  <div id="hook" style="position:absolute;inset:0">${R.hook.map((l,k)=>`<div class="a slam ctr" style="--d:${(.05+k*.22).toFixed(2)};--dur:.18;top:${Math.round(R.hookY+k*150*R.hookS)}px"><span class="an ${k===R.hook.length-1?'ob':'sh'}" style="font-size:${Math.round((k===R.hook.length-1?128:118)*R.hookS)}px;${k===R.hook.length-1?'transform:rotate(-2deg)':''}">${l}</span></div>`).join('')}</div>`;
 R.segs.forEach((s,i)=>{
-  if(s.head) ui+=`<div class="seg" data-i="${i}" style="position:absolute;inset:0;display:none"><div class="a slam" style="--d:.05;--dur:.18;left:56px;top:320px"><span class="an ob" style="font-size:150px;padding:.02em .22em 0">${s.head[0]}</span></div>
-     <div class="a fromL" style="--d:.18;--dur:.22;left:56px;top:500px"><span class="an sh" style="font-size:104px">${s.head[1]}</span></div></div>`;
-  if(s.label) ui+=`<div class="seg" data-i="${i}" style="position:absolute;inset:0;display:none"><div class="a fromL" style="--d:.5;--dur:.25;left:56px;top:1090px"><div style="background:${K};border-left:14px solid ${O};padding:14px 30px 10px 22px;box-shadow:0 14px 34px rgba(0,0,0,.45)">
+  if(s.head) ui+=`<div class="seg" data-i="${i}" style="position:absolute;inset:0;display:none"><div class="a slam" style="--d:.05;--dur:.18;left:56px;top:${s.headY}px"><span class="an ob" style="font-size:150px;padding:.02em .22em 0">${s.head[0]}</span></div>
+     <div class="a fromL" style="--d:.18;--dur:.22;left:56px;top:${s.headY+180}px"><span class="an sh" style="font-size:104px">${s.head[1]}</span></div></div>`;
+  if(s.label) ui+=`<div class="seg" data-i="${i}" style="position:absolute;inset:0;display:none"><div class="a fromL" style="--d:.5;--dur:.25;left:56px;top:${s.labelY}px"><div style="background:${K};border-left:14px solid ${O};padding:14px 30px 10px 22px;box-shadow:0 14px 34px rgba(0,0,0,.45)">
      <div class="an" style="font-size:66px">${s.label[0]}</div><div style="font:800 26px Poppins;letter-spacing:.18em;color:${O};margin-top:2px">${s.label[1]}</div></div></div></div>`;
 });
-if(R.score&&R.score.length) ui+=`<div id="score" style="position:absolute;left:56px;top:300px;display:none"><span class="pill" id="scA" style="background:${K};border:4px solid ${O};color:${O};font-size:38px;letter-spacing:.08em;padding:12px 26px 8px;margin-right:14px"></span><span class="pill" id="scB" style="background:${K};border:4px solid #fff;color:#fff;font-size:38px;letter-spacing:.08em;padding:12px 26px 8px"></span></div>`;
+if(R.score&&R.score.length) ui+=`<div id="score" style="position:absolute;left:56px;top:${R.scoreY}px;display:none"><span class="pill" id="scA" style="background:${K};border:4px solid ${O};color:${O};font-size:38px;letter-spacing:.08em;padding:12px 26px 8px;margin-right:14px"></span><span class="pill" id="scB" style="background:${K};border:4px solid #fff;color:#fff;font-size:38px;letter-spacing:.08em;padding:12px 26px 8px"></span></div>`;
 $('ui').innerHTML=ui;
 $('end').innerHTML=`<div style="position:absolute;inset:0;background:radial-gradient(700px 600px at 50% 44%,#2B1706 0%,#0D0D0D 72%)"></div>
   ${[[130,500,.2],[930,460,.6],[170,1380,.9],[930,1340,.4]].map(p=>`<div class="a float loop" style="--d:${p[2]};--dur:1.4;left:${p[0]}px;top:${p[1]}px;width:14px;height:14px;border-radius:50%;background:${O};opacity:.7"></div>`).join('')}
@@ -79,7 +78,8 @@ async function seek(t){
   let i=0; R.segs.forEach((s,k)=>{ if(t>=s.t0) i=k; }); const s=R.segs[i], lt=Math.min(t,BODY-1e-3)-s.t0;
   const n=cl(1+Math.floor(lt*30),1,s.n), src='media/'+R.id+'/s'+i+'/f'+String(n).padStart(4,'0')+'.jpg'; let wait=null;
   if(src!==cur){ cur=src; $('fr').src=src; wait=$('fr').decode().catch(()=>{}); }
-  const z=s.zoom*(1+.05*(1-eo(lt/.22)))*(1+.03*cl(lt/s.dur)); $('fr').style.transform=`scale(${z.toFixed(4)})`;
+  const z=1+.05*(1-eo(lt/.22)); $('fr').style.transform=z>1.0005?`scale(${z.toFixed(4)})`:'';        // a short punch on the cut, then the frame is shown untouched
+  $('cap').style.top=s.capY+'px';
   FLASH.style.opacity=((i>0&&R.segs[i-1].src!==s.src&&lt<.14&&!inEnd)?.5*(1-lt/.14):(inEnd&&t-BODY<.16?.55*(1-(t-BODY)/.16):0)).toFixed(3);
   $('ui').style.display=$('cap').style.display=$('shade').style.display=inEnd?'none':'';
   $('ui').style.setProperty('--lt',t.toFixed(4));

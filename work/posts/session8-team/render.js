@@ -10,7 +10,7 @@ const path = require('path'), fs = require('fs');
     await p.goto('file://' + path.join(__dirname, 'carousel.html') + '?n=' + n);
     await p.evaluate(() => window.READY); await p.waitForTimeout(250);
     total = await p.evaluate(() => window.TOTAL);
-    await p.screenshot({ path: path.join(out, 'session8-team-' + String(n).padStart(2, '0') + '.jpg'), type: 'jpeg', quality: 93 });
+    await p.screenshot({ path: path.join(out, 'session8-team-' + String(n).padStart(2, '0') + '.jpg'), type: 'jpeg', quality: 96 });
   }
   console.log('slides', total, errs);
   await b.close();

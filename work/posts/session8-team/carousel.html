@@ -5,6 +5,7 @@
 <style>
 /* Instagram carousel, 1080x1350 per slide:  carousel.html?n=<1..16>
    1 cover (team photo), 2-14 one team member per slide, 15 everyone who came, 16 thank-you.
+   Photos are cut to the slide's exact size by prep.py, so they are shown one-to-one.
    To add names, fill NAMES below: {p01:{name:'First Last', role:'What they do'}}. Empty entries show only the team tag. */
 :root{--K:#0D0D0D;--O:#F7941D;--C:#F4EFE4}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -27,7 +28,6 @@ img{display:block}
 document.getElementById('defs').innerHTML=window.LOGO_SYMBOL;
 const NAMES={ p02:{role:'SPEAKER · SESSION 8'} };
 const ORDER=['p01','p02','p13','p03','p04','p14','p05','p06','p08','p09','p10','p11','p15'];
-const POS={p01:'50% 50%',p06:'50% 85%',p10:'50% 30%',p08:'50% 30%',p09:'50% 10%',p13:'50% 40%',p14:'50% 30%'};       // where each portrait is cropped from
 const TOTAL=ORDER.length+3, n=+(new URLSearchParams(location.search).get('n')||1), O='#F7941D', K='#0D0D0D';
 const logo=w=>`<svg viewBox="0 0 2807 880" style="display:block;width:${w}px;height:auto;color:#fff"><use href="#lg"/></svg>`;
 const count=`<div class="count">${String(n).padStart(2,'0')} <span style="opacity:.6">/ ${TOTAL}</span></div>`;
@@ -46,7 +46,7 @@ else if(n===TOTAL) h=group('thanks',`<div style="position:absolute;left:0;top:80
   <div style="position:absolute;left:0;top:986px;width:1080px;text-align:center"><span class="an ob" style="font-size:170px;transform:rotate(-2deg)">team.</span></div>
   <div style="position:absolute;left:0;top:1226px;width:1080px;text-align:center;font:700 34px Poppins;letter-spacing:.06em">@ai_baithak &nbsp;·&nbsp; ai-baithak.com</div>`)+count;
 else { const p=ORDER[n-2], nm=NAMES[p]||{};
-  h=`<img class="full" src="assets/${p}.jpg" style="object-position:${POS[p]||'50% 20%'}"><div class="grad"></div>
+  h=`<img class="full" src="assets/${p}.jpg"><div class="grad"></div>
    <div class="corner" style="left:40px;bottom:40px;border-right:0;border-top:0"></div><div class="corner" style="right:40px;bottom:40px;border-left:0;border-top:0"></div>
    ${nm.name?`<div style="position:absolute;left:84px;bottom:${nm.role?168:150}px"><span class="an" style="font-size:110px;text-shadow:0 6px 0 rgba(13,13,13,.8)">${nm.name}</span></div>`:''}
    <div class="chip" style="left:84px;bottom:92px;background:${O};color:${K};font-size:30px;padding:13px 28px 10px">${nm.role||'TEAM AI BAITHAK'}</div>

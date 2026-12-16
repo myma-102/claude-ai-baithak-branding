@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
 (async () => {
-  const [id, mode = 'stills', q = '93'] = process.argv.slice(2);
+  const [id, mode = 'stills', q = '97'] = process.argv.slice(2);
   const out = path.join(__dirname, 'out', id);
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: mode === 'video' ? 1 : 0.25 });
