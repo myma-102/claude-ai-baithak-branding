@@ -33,7 +33,7 @@ DROP1 = [
     (2, "r071", 0.0, "card", {}),               # Session 2 hands-in huddle
     (1, "s8:group1", 0.5, "full", {}),          # Session 8, hands up
     (1, "r418", 6.0, "full", {}),               # Session 4 activity
-    (2, "r366", 0.2, "full", {}),               # Session 4, laughing hello
+    (2, "r901", 0.3, "full", {}),               # KU meetup: the organiser walking someone through it on a laptop (901 = clip from his own folder)
     (1, "r282", 5.0, "card", {}),               # meetup: bumper cars
     (1, "s8:help1", 0.4, "full", {}),
     (2, "r075", 3.6, "full", {"rot": 2}),       # Session 2, working it out together
