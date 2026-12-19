@@ -65,9 +65,10 @@ function SessionHero() {
   // Authored moment: the pass is "printed" onto the page, then taped down; the date unmasks beside it.
   useGSAP(() => {
     motion(() => {
-      gsap.from('.c6-stage', { clipPath: 'inset(0 0 100% 0)', yPercent: -12, duration: 1.1, ease: OUT, delay: 0.25, clearProps: 'clipPath,transform' });
+      // the clip leaves room for the hard shadow, so the shadow prints with the pass and clearing the clip changes nothing
+      gsap.fromTo('.c6-stage', { clipPath: 'inset(-24px -24px 100% -24px)', yPercent: -8 }, { clipPath: 'inset(-24px -24px -24px -24px)', yPercent: 0, duration: 0.9, ease: OUT, delay: 0.05, clearProps: 'clipPath,transform' });
       unmask('.c6-date, .c6-session-name');
-      settle('.c6-session-topic, .c6-facts, .c6-count, .c6-nameform, .c6-row');
+      settle('.c6-session-topic, .c6-facts, .c6-count, .c6-nameform, .c6-row', { delay: 0.1 });
     });
   }, { scope: hero });
   return (
@@ -107,7 +108,11 @@ function IdeasWall() {
   // The notes get stuck on the wall as it comes into view, each landing with a small slap.
   useGSAP(() => {
     motion(() => {
-      gsap.from('.c6-note', { y: -90, rotation: '+=14', scale: 1.14, opacity: 0, duration: 0.5, ease: 'power3.out', stagger: 0.12, clearProps: 'transform,opacity', scrollTrigger: { trigger: wall.current, start: 'top 78%', once: true } });
+      const st = { trigger: wall.current, start: 'top 78%', once: true };
+      const notes = gsap.utils.toArray('.c6-note');
+      // short travel that starts inside the board; the paper is opaque almost at once so it never looks washed out
+      gsap.from(notes, { y: -44, rotation: '+=10', scale: 1.1, duration: 0.45, ease: 'power3.out', stagger: 0.08, clearProps: 'transform', scrollTrigger: st });
+      gsap.from(notes, { opacity: 0, duration: 0.12, stagger: 0.08, clearProps: 'opacity', scrollTrigger: st });
     });
   }, { scope: wall });
   // A note the visitor adds lands the same way, which confirms it went up.
@@ -116,7 +121,7 @@ function IdeasWall() {
     fresh.current = false;
     const el = wall.current.querySelector('.c6-note:last-of-type');
     motion(
-      () => gsap.from(el, { y: -70, scale: 1.25, rotation: '+=10', opacity: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform,opacity' }),
+      () => { gsap.from(el, { y: -44, scale: 1.2, rotation: '+=10', duration: 0.45, ease: 'power3.out', clearProps: 'transform' }); gsap.from(el, { opacity: 0, duration: 0.12, clearProps: 'opacity' }); },
       () => gsap.from(el, { opacity: 0, duration: 0.2, clearProps: 'opacity' }),
     );
   }, { dependencies: [notes.length], scope: wall });
@@ -257,7 +262,8 @@ export default function Final() {
   // Switching between "session scheduled" and "none" swaps the hero; a short settle makes the swap legible.
   useGSAP(() => {
     if (!switched.current) { switched.current = true; return; }
-    motion(() => gsap.from('.c6-session, .c6-wallhero', { opacity: 0, y: 24, duration: 0.45, ease: OUT, stagger: 0.08, clearProps: 'transform,opacity' }), () => gsap.from('.c6-session, .c6-wallhero', { opacity: 0, duration: 0.2, clearProps: 'opacity' }));
+    // one entrance per swap: the session hero plays its own, so only the wall (which changes role) settles here
+    motion(() => gsap.from('.c6-wallhero-copy', { opacity: 0, y: 16, duration: 0.4, ease: OUT, clearProps: 'transform,opacity' }), () => gsap.from('.c6-wallhero-copy', { opacity: 0, duration: 0.2, clearProps: 'opacity' }));
     ScrollTrigger.refresh();
   }, { dependencies: [hasUpcoming], scope: root });
   // An answer opens by growing to its height; closing is immediate (exits are faster than entrances).

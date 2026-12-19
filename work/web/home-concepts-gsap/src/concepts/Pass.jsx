@@ -65,7 +65,8 @@ export default function Pass() {
   // Authored moment: the pass is "printed", sliding out from under a slot edge before it can be tilted.
   useGSAP(() => {
     motion(() => {
-      gsap.from('.c5-stage', { clipPath: 'inset(0 0 100% 0)', yPercent: -12, duration: 1.1, ease: OUT, delay: 0.25, clearProps: 'clipPath,transform' });
+      // the clip leaves room for the soft shadow, so the shadow prints with the pass and clearing the clip changes nothing
+      gsap.fromTo('.c5-stage', { clipPath: 'inset(-90px -90px 100% -90px)', yPercent: -8 }, { clipPath: 'inset(-90px -90px -90px -90px)', yPercent: 0, duration: 0.9, ease: OUT, delay: 0.1, clearProps: 'clipPath,transform' });
       unmask('.c5-hero h1');
       settle('.c5-sub, .c5-count, .c5-form, .c5-cta');
       listIn('.c5-day li', '.c5-day ol');

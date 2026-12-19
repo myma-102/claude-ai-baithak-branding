@@ -24,7 +24,10 @@ function IdeasWall() {
   // Authored moment: the notes get stuck on the wall one after another, each landing with a small slap.
   useGSAP(() => {
     motion(() => {
-      gsap.from('.c2-note', { y: -90, rotation: '+=14', scale: 1.14, opacity: 0, duration: 0.5, ease: 'power3.out', stagger: 0.12, delay: 0.35, clearProps: 'transform,opacity' });
+      const notes = gsap.utils.toArray('.c2-note');
+      // short travel that starts inside the board; the paper is opaque almost at once so it never looks washed out
+      gsap.from(notes, { y: -44, rotation: '+=10', scale: 1.1, duration: 0.45, ease: 'power3.out', stagger: 0.08, clearProps: 'transform', delay: 0.3 });
+      gsap.from(notes, { opacity: 0, duration: 0.12, stagger: 0.08, clearProps: 'opacity', delay: 0.3 });
     });
   }, { scope: wall });
   // A note the visitor adds lands the same way, which confirms it went up.
@@ -33,7 +36,7 @@ function IdeasWall() {
     fresh.current = false;
     const el = wall.current.querySelector('.c2-note:last-of-type');
     motion(
-      () => gsap.from(el, { y: -70, scale: 1.25, rotation: '+=10', opacity: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform,opacity' }),
+      () => { gsap.from(el, { y: -44, scale: 1.2, rotation: '+=10', duration: 0.45, ease: 'power3.out', clearProps: 'transform' }); gsap.from(el, { opacity: 0, duration: 0.12, clearProps: 'opacity' }); },
       () => gsap.from(el, { opacity: 0, duration: 0.2, clearProps: 'opacity' }),
     );
   }, { dependencies: [notes.length], scope: wall });
