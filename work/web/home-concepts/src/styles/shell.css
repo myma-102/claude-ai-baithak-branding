@@ -1,0 +1,24 @@
+/* The switcher bar. It is the only part that follows the viewer's light or dark theme;
+   each concept below it commits to one look of its own. */
+:root { --sw-bg: #ffffff; --sw-fg: #17130f; --sw-mute: #615a4e; --sw-line: #e4ddd0; --sw-tab: #f3eee4; --sw-acc: #f7941d; --sw-on-fg: #0d0d0d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sw-bg: #14110e; --sw-fg: #f4efe4; --sw-mute: #b3a996; --sw-line: #2c261f; --sw-tab: #211c16; --sw-acc: #f7941d; --sw-on-fg: #0d0d0d; color-scheme: dark; } }
+:root[data-theme="dark"] { --sw-bg: #14110e; --sw-fg: #f4efe4; --sw-mute: #b3a996; --sw-line: #2c261f; --sw-tab: #211c16; --sw-acc: #f7941d; --sw-on-fg: #0d0d0d; color-scheme: dark; }
+body { background: var(--sw-bg); color: var(--sw-fg); font-family: Poppins, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sw-bg); }
+*, *::before, *::after { box-sizing: border-box; }
+.sw { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sw-bg); border-bottom: 1px solid var(--sw-line); }
+.sw-in { display: flex; align-items: center; gap: 20px; padding-block: 10px 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sw-title { margin: 0; font: 700 14px/1.2 Poppins, sans-serif; white-space: nowrap; }
+.sw-title span { font-weight: 500; color: var(--sw-mute); }
+.sw-tabs { display: flex; gap: 6px; overflow-x: auto; min-width: 0; flex: 1; scrollbar-width: none; padding: 3px; }
+.sw-tabs::-webkit-scrollbar { display: none; }
+.sw-tabs button { flex: none; display: inline-flex; align-items: center; gap: 9px; font: 600 13.5px/1 Poppins, sans-serif; color: var(--sw-fg); background: var(--sw-tab); border: 0; border-radius: 999px; padding: 6px 15px 6px 6px; min-height: 40px; cursor: pointer; }
+.sw-tabs button b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sw-bg); font-weight: 700; }
+.sw-tabs button[aria-selected="true"] { background: var(--sw-acc); color: var(--sw-on-fg); }
+.sw-tabs button[aria-selected="true"] b { background: var(--sw-on-fg); color: var(--sw-acc); }
+.sw-tabs button:focus-visible { outline: 3px solid var(--sw-fg); outline-offset: 2px; }
+.sw-note { margin: 0; font-size: 13px; line-height: 1.45; color: var(--sw-mute); padding-block: 0 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sw-note b { color: var(--sw-fg); font-weight: 600; }
+#concept { overflow-x: clip; }
+#concept img { max-width: 100%; }
+@media (max-width: 760px) { .sw-in { flex-direction: column; align-items: stretch; gap: 8px; } }
