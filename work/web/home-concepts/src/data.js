@@ -76,3 +76,35 @@ export const PHOTOS = {
   wall: 'img/wall.jpg',
   laptop: 'img/laptop.jpg',
 };
+
+// ---- Added for the combined design (concept 6) ----
+
+// A photo per past session (none exists for Session 1, which falls back to a plain tile).
+export const SESSION_PHOTOS = { 8: 'img/s/8.jpg', W: 'img/s/w.jpg', 7: 'img/s/7.jpg', X: 'img/s/x.jpg', 6: 'img/s/6.jpg', 5: 'img/s/5.jpg', 4: 'img/s/4.jpg', 3: 'img/s/3.jpg', 2: 'img/s/2.jpg' };
+
+// The team as listed on ai-baithak.com/team. Every member gets the same card.
+const li = (h) => 'https://www.linkedin.com/in/' + h;
+export const TEAM = [
+  { name: 'Kamran Sikandar', role: 'Founder and Executive Director', group: 'Leadership', img: 'kamran-sikandar', url: li('kamransikandar/') },
+  { name: 'Talha Siddiqui', role: 'Growth Strategic Partner', group: 'Leadership', img: 'talha-siddiqui', url: li('muhammad-talha-siddiqui-818a441b2/') },
+  { name: 'Abdullah Iqbal', role: 'Technical Director', group: 'Leadership', img: 'abdullah-iqbal', url: li('engineerabdullahiqbal/') },
+  { name: 'Mahmood Ahmad', role: 'Managing Director', group: 'Leadership', img: 'mahmood-ahmad', url: li('mahmood--ahmed') },
+  { name: 'Omaima Tanveer', role: 'Social Media Lead', group: 'Social media', img: 'omaima-tanveer', url: li('omaima-tanveer-5631b8425') },
+  { name: 'Umair', role: 'Social Media', group: 'Social media', img: 'umair' },
+  { name: 'Muhammad Hamza', role: 'Social Media', group: 'Social media', img: 'muhammad-hamza', url: li('muhammad-hamza-96188a419') },
+  { name: 'Haleema', role: 'Social Media', group: 'Social media', img: 'haleema' },
+  { name: 'Syed Yousuf', role: 'Marketing Lead', group: 'Marketing', img: 'syed-yousuf', url: li('yousuf-anwer-29b718242') },
+  { name: 'Naveen Kumar', role: 'Marketing', group: 'Marketing', img: 'naveen-kumar', url: li('naveen-kumarr-') },
+  { name: 'Anchal Kumari', role: 'Marketing', group: 'Marketing', img: 'anchal-kumari' },
+  { name: 'Maryam Fatima Asad', role: 'Marketing', group: 'Marketing', img: 'maryam-fatima-asad', url: li('maryam-fatima-asad-225219354') },
+  { name: 'Syed Irtaza Abbas', role: 'Photography', group: 'Photography', img: 'syed-irtaza-abbas' },
+];
+
+export const FAQ = [
+  { q: 'Is it really free?', a: 'Yes. There is no ticket, no fee and nothing to buy. Venues lend the rooms and volunteers run the day.' },
+  { q: 'I have never used AI or written code. Can I come?', a: 'Yes. Nobody assumes you already know anything. The room is a mix of students, developers, working professionals, founders and people who are simply curious.' },
+  { q: 'How do I get a seat?', a: 'Register on the session page. Seats are limited, so the organisers choose who comes, and everyone who registers gets an email either way. If you are in, that email has your pass: a QR code you show at the door.' },
+  { q: 'What should I bring?', a: 'A laptop if you have one, and one thing you would like to build. If you do not have a laptop, come anyway and pair up with someone.' },
+  { q: 'Where and how often?', a: 'In person in Karachi, every few weeks. The venue changes each time, so check the session page for the place and area.' },
+  { q: 'How do I hear about the next one?', a: 'The next session is always on this page and on Instagram at @ai_baithak. You can also ask to be emailed when a new date is announced.' },
+];

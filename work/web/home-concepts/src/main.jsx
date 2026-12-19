@@ -1,4 +1,4 @@
-// The switcher around the five concepts. Only the selected concept is mounted.
+// The switcher around the concepts. Only the selected concept is mounted.
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Circle from './concepts/Circle';
@@ -6,6 +6,7 @@ import Wall from './concepts/Wall';
 import Terminal from './concepts/Terminal';
 import Together from './concepts/Together';
 import Pass from './concepts/Pass';
+import Final from './concepts/Final';
 
 const CONCEPTS = [
   { id: 'seat', name: 'Pull up a seat', C: Circle, note: '3D room you can turn. Use the Session buttons to watch it fill, then find the empty cushion.' },
@@ -13,6 +14,7 @@ const CONCEPTS = [
   { id: 'terminal', name: 'Type it, build it', C: Terminal, note: 'A working terminal. Tap a chip or type a request; the preview builds the answer, including a game.' },
   { id: 'together', name: 'Come. Build. Together.', C: Together, note: 'The headline is 3,000 particles. Move the pointer through it, click to burst, pick a word.' },
   { id: 'pass', name: 'Your pass', C: Pass, note: 'Type your name, pick a spot on the floor, tilt the pass with the pointer and turn it over.' },
+  { id: 'final', name: 'Ideas wall + session', C: Final, note: 'The combined design. Use the dark preview bar to see the page with and without a scheduled session.' },
 ];
 const fromHash = () => Math.max(0, CONCEPTS.findIndex((c) => '#' + c.id === window.location.hash));
 
