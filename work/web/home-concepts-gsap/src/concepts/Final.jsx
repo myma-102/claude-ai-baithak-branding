@@ -1,0 +1,415 @@
+// Concept 6 — "Ideas wall + session"
+// The ideas wall (concept 2) as the main design, with the session hero from "Your pass" (concept 5) on top
+// whenever a session is scheduled. With no session on the calendar, the wall itself is the hero.
+// Self-contained: its own classes (c6-) so the earlier concepts stay untouched.
+// Next.js: add 'use client'. In production `hasUpcoming` comes from the sessions data; the preview
+// switch at the top exists only so both states can be reviewed.
+import React, { useRef, useState } from 'react';
+import { NEXT, SESSIONS, SESSION_PHOTOS, AUDIENCE, WAYS, PROGRAMS, PARTNERS, TEAM, FAQ, WALL_QUOTE, REGISTER_URL } from '../data';
+import { useTilt } from '../hooks';
+import { Logo, RegisterLink, Countdown, Arrow } from '../ui';
+import { gsap, useGSAP, motion, unmask, settle, listIn, scrubTicker, OUT, prefersReduced, ScrollTrigger } from '../motion';
+
+const START_NOTES = [
+  { id: 1, x: 4, y: 4, r: -4, c: 'y', t: WALL_QUOTE, by: 'left on the wall after a session' },
+  { id: 2, x: 60, y: 4, r: 3, c: 'o', t: 'An app that reads my lecture slides and quizzes me before exams.', by: 'example idea' },
+  { id: 3, x: 8, y: 64, r: -2, c: 'w', t: 'Can AI plan the cheapest bus route across Karachi?', by: 'example idea' },
+  { id: 4, x: 66, y: 62, r: 5, c: 'y', t: 'A bot that answers my shop’s WhatsApp orders at night.', by: 'example idea' },
+  { id: 5, x: 36, y: 34, r: 2, c: 'p', img: 'img/realwall.jpg', t: 'The real wall', by: 'Session 6, University of Karachi' },
+];
+
+/* ---------- 1. Session hero (only when a session is scheduled) ---------- */
+
+function SessionPass({ name, flipped, onFlip }) {
+  const tilt = useTilt(12);
+  return (
+    <div className="c6-stage" {...tilt}>
+      <button type="button" className={'c6-pass' + (flipped ? ' is-flipped' : '')} onClick={onFlip} aria-label={flipped ? 'Pass, back side. Activate to turn it over.' : 'Pass, front side. Activate to turn it over.'}>
+        <span className="c6-face c6-front">
+          <span className="c6-pass-top">
+            <Logo className="c6-pass-logo" label="" />
+            <span className="c6-free">FREE</span>
+          </span>
+          <span className="c6-pass-title">{NEXT.title.toUpperCase()}</span>
+          <span className="c6-pass-rows">
+            <span><i>Date</i><b>{NEXT.day}, {NEXT.date}</b></span>
+            <span><i>Time</i><b>{NEXT.time} PKT</b></span>
+            <span><i>Venue</i><b>{NEXT.venue}</b></span>
+          </span>
+          <span className="c6-pass-cut" aria-hidden="true" />
+          <span className="c6-pass-rows">
+            <span><i>Name</i><b className="c6-pass-name">{name || 'Your name here'}</b></span>
+          </span>
+          <span className="c6-sheen" aria-hidden="true" />
+        </span>
+        <span className="c6-face c6-back">
+          <span className="c6-back-h">BRING</span>
+          <span className="c6-back-list">
+            <span>A laptop, if you have one</span>
+            <span>One thing you want to build</span>
+            <span>Questions, including the basic ones</span>
+          </span>
+          <svg className="c6-bars" viewBox="0 0 120 20" preserveAspectRatio="none" aria-hidden="true" fill="currentColor"><rect x="0" width="3" height="20" /><rect x="5" width="2" height="20" /><rect x="8" width="1" height="20" /><rect x="10" width="1" height="20" /><rect x="12" width="3" height="20" /><rect x="17" width="1" height="20" /><rect x="19" width="1" height="20" /><rect x="22" width="3" height="20" /><rect x="26" width="3" height="20" /><rect x="31" width="3" height="20" /><rect x="35" width="1" height="20" /><rect x="37" width="1" height="20" /><rect x="39" width="1" height="20" /><rect x="42" width="1" height="20" /><rect x="45" width="3" height="20" /><rect x="50" width="1" height="20" /><rect x="52" width="1" height="20" /><rect x="55" width="1" height="20" /><rect x="58" width="3" height="20" /><rect x="62" width="2" height="20" /><rect x="65" width="3" height="20" /><rect x="69" width="2" height="20" /><rect x="72" width="1" height="20" /><rect x="75" width="1" height="20" /><rect x="77" width="1" height="20" /><rect x="79" width="3" height="20" /><rect x="83" width="1" height="20" /><rect x="85" width="3" height="20" /><rect x="90" width="1" height="20" /><rect x="93" width="1" height="20" /><rect x="95" width="1" height="20" /><rect x="97" width="2" height="20" /><rect x="100" width="1" height="20" /><rect x="102" width="1" height="20" /><rect x="105" width="1" height="20" /><rect x="108" width="3" height="20" /><rect x="113" width="1" height="20" /><rect x="115" width="1" height="20" /><rect x="117" width="1" height="20" /></svg>
+          <span className="c6-back-foot">Sample pass. The real one arrives by email after you register.</span>
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function SessionHero() {
+  const [name, setName] = useState('');
+  const [flipped, setFlipped] = useState(false);
+  const [d, m] = NEXT.short.split(' ');
+  const hero = useRef(null);
+  // Authored moment: the pass is "printed" onto the page, then taped down; the date unmasks beside it.
+  useGSAP(() => {
+    motion(() => {
+      gsap.from('.c6-stage', { clipPath: 'inset(0 0 100% 0)', yPercent: -12, duration: 1.1, ease: OUT, delay: 0.25, clearProps: 'clipPath,transform' });
+      unmask('.c6-date, .c6-session-name');
+      settle('.c6-session-topic, .c6-facts, .c6-count, .c6-nameform, .c6-row');
+    });
+  }, { scope: hero });
+  return (
+    <section className="c6-session" ref={hero}>
+      <div className="c6-session-copy">
+        <p className="c6-tag">Next session · registration open</p>
+        <h1><span className="c6-date">{d}<em>{m}</em></span><span className="c6-session-name">{NEXT.title}</span></h1>
+        <p className="c6-session-topic">{NEXT.topic}</p>
+        <dl className="c6-facts">
+          <div><dt>When</dt><dd>{NEXT.day}, {NEXT.time} PKT</dd></div>
+          <div><dt>Where</dt><dd>{NEXT.venue}, {NEXT.area}</dd></div>
+          <div><dt>Cost</dt><dd>Free, as always</dd></div>
+        </dl>
+        <Countdown className="c6-count" />
+        <form className="c6-nameform" onSubmit={(e) => e.preventDefault()}>
+          <label htmlFor="c6-name">Try your name on the pass</label>
+          <input id="c6-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={26} placeholder="Type your name" autoComplete="off" />
+        </form>
+        <div className="c6-row">
+          <RegisterLink className="c6-btn c6-btn--big">Register for a seat <Arrow /></RegisterLink>
+          <button type="button" className="c6-btn c6-btn--ghost" onClick={() => setFlipped((f) => !f)}>Turn the pass over</button>
+        </div>
+      </div>
+      <SessionPass name={name} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
+    </section>
+  );
+}
+
+/* ---------- 2. The ideas wall (hero when nothing is scheduled) ---------- */
+
+function IdeasWall() {
+  const [notes, setNotes] = useState(START_NOTES);
+  const [text, setText] = useState('');
+  const wall = useRef(null);
+  const drag = useRef(null);
+  const fresh = useRef(false);
+  // The notes get stuck on the wall as it comes into view, each landing with a small slap.
+  useGSAP(() => {
+    motion(() => {
+      gsap.from('.c6-note', { y: -90, rotation: '+=14', scale: 1.14, opacity: 0, duration: 0.5, ease: 'power3.out', stagger: 0.12, clearProps: 'transform,opacity', scrollTrigger: { trigger: wall.current, start: 'top 78%', once: true } });
+    });
+  }, { scope: wall });
+  // A note the visitor adds lands the same way, which confirms it went up.
+  useGSAP(() => {
+    if (!fresh.current) return;
+    fresh.current = false;
+    const el = wall.current.querySelector('.c6-note:last-of-type');
+    motion(
+      () => gsap.from(el, { y: -70, scale: 1.25, rotation: '+=10', opacity: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform,opacity' }),
+      () => gsap.from(el, { opacity: 0, duration: 0.2, clearProps: 'opacity' }),
+    );
+  }, { dependencies: [notes.length], scope: wall });
+  const clampX = (x) => Math.min(78, Math.max(0, x)), clampY = (y) => Math.min(72, Math.max(0, y));
+  const onDown = (e, n) => {
+    const r = wall.current.getBoundingClientRect();
+    drag.current = { id: n.id, dx: e.clientX - r.left - (n.x / 100) * r.width, dy: e.clientY - r.top - (n.y / 100) * r.height };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setNotes((ns) => [...ns.filter((x) => x.id !== n.id), n]);
+  };
+  const onMove = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    const r = wall.current.getBoundingClientRect();
+    const x = clampX(((e.clientX - r.left - d.dx) / r.width) * 100), y = clampY(((e.clientY - r.top - d.dy) / r.height) * 100);
+    setNotes((ns) => ns.map((n) => (n.id === d.id ? { ...n, x, y } : n)));
+  };
+  const onUp = () => { drag.current = null; };
+  const nudge = (e, n) => {
+    const step = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    setNotes((ns) => ns.map((x) => (x.id === n.id ? { ...x, x: clampX(x.x + step[0]), y: clampY(x.y + step[1]) } : x)));
+  };
+  const add = (e) => {
+    e.preventDefault();
+    const t = text.trim();
+    if (!t) return;
+    fresh.current = true;
+    setNotes((ns) => [...ns, { id: Date.now(), x: 20 + Math.random() * 40, y: 14 + Math.random() * 36, r: Math.round(Math.random() * 10 - 5), c: 'o', t, by: 'you, just now' }]);
+    setText('');
+  };
+  return (
+    <div className="c6-wallbox">
+      <div className="c6-wall" ref={wall}>
+        <span className="c6-wall-title">THE IDEAS WALL</span>
+        {notes.map((n) => (
+          <button
+            key={n.id} type="button" className={'c6-note c6-note--' + n.c}
+            style={{ '--x': n.x + '%', top: n.y + '%', '--r': n.r + 'deg' }}
+            onPointerDown={(e) => onDown(e, n)} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onKeyDown={(e) => nudge(e, n)}
+            aria-label={`${n.img ? 'Photo' : 'Sticky note'}: ${n.t}. Drag, or use the arrow keys, to move it.`}
+          >
+            {n.img && <img src={n.img} alt="" draggable="false" />}
+            <span>{n.t}</span>
+            <small>{n.by}</small>
+          </button>
+        ))}
+      </div>
+      <form className="c6-add" onSubmit={add}>
+        <label htmlFor="c6-idea">What should we build next?</label>
+        <div>
+          <input id="c6-idea" value={text} onChange={(e) => setText(e.target.value)} maxLength={90} placeholder="Write an idea and stick it on the wall" />
+          <button type="submit">Stick it</button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function WallHero({ lead }) {
+  const H = lead ? 'h1' : 'h2';
+  return (
+    <section className={'c6-wallhero' + (lead ? ' is-lead' : '')}>
+      <div className="c6-wallhero-copy">
+        <p className="c6-tag">Karachi · every few weeks · free</p>
+        <H className="c6-shout">Don’t learn<br />AI <em>alone.</em></H>
+        <p className="c6-lede">Bring an idea, a laptop if you have one, and an afternoon. Leave with something you built and people who will help you finish it.</p>
+        {lead ? (
+          <div className="c6-nodate">
+            <p><b>No session on the calendar right now.</b> New dates are announced here and on Instagram at @ai_baithak.</p>
+            <div className="c6-row">
+              <a className="c6-btn c6-btn--big" href="https://ai-baithak.com/get-involved" target="_blank" rel="noreferrer">Tell me when the next one is <Arrow /></a>
+              <a className="c6-btn c6-btn--ghost" href="https://ai-baithak.com/sessions" target="_blank" rel="noreferrer">See past sessions</a>
+            </div>
+          </div>
+        ) : (
+          <p className="c6-wallhint">This wall stands at every session. Drag the notes around, or add your own.</p>
+        )}
+      </div>
+      <IdeasWall />
+    </section>
+  );
+}
+
+/* ---------- Sections ---------- */
+
+function SessionCard({ s }) {
+  const tilt = useTilt(9);
+  const photo = SESSION_PHOTOS[s.n];
+  return (
+    <article className={'c6-card' + (photo ? '' : ' c6-card--plain')} {...tilt}>
+      <div className="c6-card-in">
+        {photo ? <img src={photo} alt={`${s.kind}: ${s.title}, at ${s.venue}`} loading="lazy" /> : <div className="c6-card-blank" aria-hidden="true">Where it started</div>}
+        <span className="c6-card-n">{s.n}</span>
+        <div className="c6-card-text">
+          <p>{s.kind} · {s.date}</p>
+          <h3>{s.title}</h3>
+          <small>{s.venue}</small>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Member({ m }) {
+  return (
+    <li className="c6-member">
+      <div className="c6-member-photo"><img src={`img/team/${m.img}.jpg`} alt={`Portrait of ${m.name}`} loading="lazy" /></div>
+      <p className="c6-member-group">{m.group}</p>
+      <h3>{m.url ? <a href={m.url} target="_blank" rel="noreferrer">{m.name}</a> : m.name}</h3>
+      <p className="c6-member-role">{m.role}</p>
+    </li>
+  );
+}
+
+export default function Final() {
+  // Real rule: a session counts as upcoming until it has started.
+  const scheduled = !!NEXT && new Date(NEXT.iso).getTime() > Date.now();
+  const [preview, setPreview] = useState(scheduled ? 'on' : 'off');
+  const hasUpcoming = preview === 'on';
+  const topics = SESSIONS.map((s) => s.title);
+  const root = useRef(null);
+  const switched = useRef(false);
+  useGSAP(() => {
+    motion(() => {
+      scrubTicker('.c6-ticker div', '.c6-ticker');
+      listIn('.c6-card', '.c6-cards', { y: 60, rotation: (i) => (i % 2 ? 2.5 : -2.5) });
+      gsap.from('.c6-who figure', { rotation: -8, y: 50, opacity: 0, duration: 0.8, ease: OUT, clearProps: 'transform,opacity', scrollTrigger: { trigger: '.c6-who', start: 'top 82%', once: true } });
+      listIn('.c6-who li', '.c6-who', { y: 0, x: 40 });
+      listIn('.c6-progs article', '.c6-progs');
+      // every portrait is revealed the same way: wiped up out of its frame
+      gsap.from('.c6-member-photo img', { clipPath: 'inset(100% 0 0 0)', scale: 1.15, duration: 0.85, ease: OUT, stagger: { amount: 0.5 }, clearProps: 'clipPath,transform', scrollTrigger: { trigger: '.c6-team', start: 'top 84%', once: true } });
+      listIn('.c6-partners li', '.c6-partners ul', { y: 0, scale: 0.86, duration: 0.45 });
+      listIn('.c6-ways a', '.c6-ways');
+    });
+  }, { scope: root });
+  // Switching between "session scheduled" and "none" swaps the hero; a short settle makes the swap legible.
+  useGSAP(() => {
+    if (!switched.current) { switched.current = true; return; }
+    motion(() => gsap.from('.c6-session, .c6-wallhero', { opacity: 0, y: 24, duration: 0.45, ease: OUT, stagger: 0.08, clearProps: 'transform,opacity' }), () => gsap.from('.c6-session, .c6-wallhero', { opacity: 0, duration: 0.2, clearProps: 'opacity' }));
+    ScrollTrigger.refresh();
+  }, { dependencies: [hasUpcoming], scope: root });
+  // An answer opens by growing to its height; closing is immediate (exits are faster than entrances).
+  const onFaq = (e) => {
+    const d = e.currentTarget;
+    if (!d.open || prefersReduced()) return;
+    gsap.from(d.querySelector('p'), { height: 0, opacity: 0, duration: 0.34, ease: 'power2.out', clearProps: 'height,opacity' });
+  };
+  return (
+    <div className="c6" ref={root}>
+      <div className="c6-preview" role="group" aria-label="Design preview: is a session scheduled?">
+        <span>Preview only, not part of the page:</span>
+        <button type="button" aria-pressed={hasUpcoming} onClick={() => setPreview('on')}>Session scheduled</button>
+        <button type="button" aria-pressed={!hasUpcoming} onClick={() => setPreview('off')}>No session scheduled</button>
+      </div>
+
+      <header className="c6-nav">
+        <Logo className="c6-logo" />
+        <nav aria-label="Main">
+          <a href="https://ai-baithak.com/sessions" target="_blank" rel="noreferrer">Sessions</a>
+          <a href="https://ai-baithak.com/team" target="_blank" rel="noreferrer">Team</a>
+          <a href="https://ai-baithak.com/gallery" target="_blank" rel="noreferrer">Gallery</a>
+          <a href="https://ai-baithak.com/get-involved" target="_blank" rel="noreferrer">Get involved</a>
+        </nav>
+        <RegisterLink className="c6-btn">Register</RegisterLink>
+      </header>
+
+      {hasUpcoming && <SessionHero />}
+      <WallHero lead={!hasUpcoming} />
+
+      <div className="c6-ticker" aria-hidden="true">
+        <div>{[...topics, ...topics].map((t, i) => <span key={i}>{t}</span>)}</div>
+      </div>
+
+      <section className="c6-sec">
+        <div className="c6-head">
+          <h2>What we have built so far</h2>
+          <p>Ten afternoons since May 2026, in rooms all over Karachi.</p>
+        </div>
+        <div className="c6-cards">
+          {SESSIONS.map((s) => <SessionCard key={s.kind + s.title} s={s} />)}
+        </div>
+      </section>
+
+      <section className="c6-sec c6-who">
+        <figure>
+          <img src="img/who.jpg" alt="Everyone who came to Session 6, gathered at the front of a lecture hall at the University of Karachi" loading="lazy" />
+          <figcaption>Session 6, University of Karachi</figcaption>
+        </figure>
+        <div>
+          <h2>Who is in the room</h2>
+          <ul>
+            {AUDIENCE.map((a) => <li key={a.name}><b>{a.name}</b><span>{a.d}</span></li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section className="c6-sec">
+        <div className="c6-head">
+          <h2>What we run</h2>
+          <p>One format today, two more on the way.</p>
+        </div>
+        <div className="c6-progs">
+          {PROGRAMS.map((p) => (
+            <article key={p.name}>
+              <p className={'c6-status' + (p.status === 'Running now' ? ' is-on' : '')}>{p.status}</p>
+              <h3>{p.name}</h3>
+              <p>{p.d}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="c6-sec">
+        <div className="c6-head">
+          <h2>The people who run it</h2>
+          <p>Thirteen volunteers, alongside their studies and jobs. Somebody will meet you at the door.</p>
+        </div>
+        <ul className="c6-team">
+          {TEAM.map((m) => <Member key={m.name} m={m} />)}
+        </ul>
+      </section>
+
+      <section className="c6-sec c6-partners">
+        <h2>Never paid for a room</h2>
+        <p>Every session has happened because someone opened a door.</p>
+        <ul>{PARTNERS.map((p) => <li key={p}>{p}</li>)}</ul>
+      </section>
+
+      <section className="c6-sec c6-faq">
+        <div className="c6-head">
+          <h2>Before you come</h2>
+          <p>The questions people ask most.</p>
+        </div>
+        <div>
+          {FAQ.map((f, i) => (
+            <details key={f.q} open={i === 0} onToggle={onFaq}>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="c6-sec">
+        <div className="c6-head">
+          <h2>Four ways in</h2>
+          <p>Run by volunteers. Every session free.</p>
+        </div>
+        <div className="c6-ways">
+          {WAYS.map((w, i) => (
+            <a key={w.name} href={i === 0 ? REGISTER_URL : 'https://ai-baithak.com/get-involved'} target="_blank" rel="noreferrer">
+              <h3>{w.name}</h3>
+              <p>{w.d}</p>
+              <span>{w.cta} <Arrow /></span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section className="c6-sec c6-close">
+        {hasUpcoming ? (
+          <>
+            <div>
+              <p className="c6-tag c6-tag--dark">Seats are limited</p>
+              <h2>{NEXT.title}<br />{NEXT.day} {NEXT.short}</h2>
+              <p>{NEXT.time} PKT · {NEXT.venue}, {NEXT.area}</p>
+            </div>
+            <RegisterLink className="c6-btn c6-btn--big c6-btn--invert">Register, it’s free <Arrow /></RegisterLink>
+          </>
+        ) : (
+          <>
+            <div>
+              <p className="c6-tag c6-tag--dark">Between sessions</p>
+              <h2>The next date<br />lands here first.</h2>
+              <p>Ask to be emailed, or follow @ai_baithak on Instagram.</p>
+            </div>
+            <a className="c6-btn c6-btn--big c6-btn--invert" href="https://ai-baithak.com/get-involved" target="_blank" rel="noreferrer">Tell me when <Arrow /></a>
+          </>
+        )}
+      </section>
+
+      <footer className="c6-foot">
+        <Logo className="c6-logo" />
+        <nav aria-label="Footer">
+          <a href="https://ai-baithak.com/about" target="_blank" rel="noreferrer">About</a>
+          <a href="https://ai-baithak.com/partners" target="_blank" rel="noreferrer">Partners</a>
+          <a href="https://ai-baithak.com/play" target="_blank" rel="noreferrer">Play</a>
+          <a href="https://ai-baithak.com/verify" target="_blank" rel="noreferrer">Verify a certificate</a>
+        </nav>
+        <p>A free, in-person AI community in Karachi.</p>
+      </footer>
+    </div>
+  );
+}
