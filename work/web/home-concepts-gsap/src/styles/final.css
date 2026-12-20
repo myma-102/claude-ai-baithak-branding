@@ -1,9 +1,7 @@
 /* Concept 6 — Ideas wall + session. Same printed-poster world as concept 2 (paper, ink, tape, hard shadows),
    kept in its own c6- classes so the earlier concepts are not affected. */
 .c6 { --c6-paper: #f4efe4; --c6-card: #fffdf8; --c6-ink: #0d0d0d; --c6-mute: #5d574c; --c6-body: #2b2822; --c6-acc: #f7941d; --c6-acc-deep: #a85300; --c6-dark: #1a1714; --c6-note-y: #ffe27a; --c6-note-o: #ffb866;
-  background: var(--c6-paper); color: var(--c6-ink); font-family: Poppins, system-ui, sans-serif; position: relative; isolation: isolate; }
-/* particle field: above the paper, below everything else */
-.c6-space { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  background: var(--c6-paper); color: var(--c6-ink); font-family: Poppins, system-ui, sans-serif; }
 .c6 a { color: inherit; }
 .c6 h2 { font: 400 clamp(36px, 4.6vw, 60px)/1 Anton, Impact, sans-serif; text-transform: uppercase; margin: 0; text-wrap: balance; }
 .c6-nav, .c6-session, .c6-wallhero, .c6-sec, .c6-foot { max-width: 1240px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }

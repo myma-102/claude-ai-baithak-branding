@@ -13,88 +13,7 @@ import { gsap, useGSAP, motion, unmask, settle, listIn, scrubTicker, OUT, prefer
 // a note never starts above the board: its fall is capped by the room above it (tape, scale and tilt included)
 const drop = (i, el) => -Math.min(44, Math.max(0, el.offsetTop - 24));
 
-/* ---------- Background: particles drifting in space ---------- */
-
-// A fixed canvas behind the whole page. Small dots drift at different depths, slide a little as the page
-// scrolls, and move out of the pointer's way before easing back. With reduced motion they are drawn once and stay still.
-function Space() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const cv = ref.current, ctx = cv.getContext('2d');
-    const still = prefersReduced();
-    const R = 150; // reach of the pointer, px
-    let w = 0, h = 0, parts = [], lastY = window.scrollY;
-    const ptr = { x: 0, y: 0, on: false };
-    const rnd = (a, b) => a + Math.random() * (b - a);
-    const make = () => {
-      const n = Math.round(Math.min(120, Math.max(34, (w * h) / 15000)));
-      parts = Array.from({ length: n }, () => {
-        const z = rnd(0.25, 1); // depth: far ones are smaller, fainter and slower
-        return { x: rnd(0, w), y: rnd(0, h), z, vx: rnd(-9, 9) * z, vy: rnd(-7, 7) * z, r: 0.7 + z * 1.7, hot: Math.random() < 0.16, sq: Math.random() < 0.12, ph: rnd(0, 6.28), ox: 0, oy: 0, px: 0, py: 0 };
-      });
-    };
-    const draw = (time) => {
-      ctx.clearRect(0, 0, w, h);
-      for (const p of parts) {
-        const x = p.x + p.ox, y = p.y + p.oy;
-        const near = ptr.on ? Math.max(0, 1 - Math.hypot(x - ptr.x, y - ptr.y) / R) : 0;
-        const tw = still ? 1 : 0.82 + 0.18 * Math.sin(time * 0.9 + p.ph);
-        const warm = p.hot || near > 0.25;
-        const a = (warm ? 0.45 + p.z * 0.35 : 0.1 + p.z * 0.2) * tw + near * 0.3;
-        ctx.fillStyle = warm ? `rgba(247,148,29,${Math.min(1, a).toFixed(3)})` : `rgba(13,13,13,${a.toFixed(3)})`;
-        const r = p.r * (1 + near * 0.7);
-        if (p.sq) { ctx.save(); ctx.translate(x, y); ctx.rotate(0.785); ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore(); }
-        else { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
-      }
-    };
-    const size = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      w = window.innerWidth; h = window.innerHeight;
-      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      make();
-      draw(0);
-    };
-    size();
-    window.addEventListener('resize', size);
-    if (still) return () => window.removeEventListener('resize', size);
-    const tick = (time, delta) => {
-      const dt = Math.min(0.05, delta / 1000);
-      const sy = window.scrollY, ds = sy - lastY; lastY = sy;
-      for (const p of parts) {
-        p.x += p.vx * dt; p.y += p.vy * dt - ds * p.z * 0.14;
-        if (p.x < -20) p.x += w + 40; else if (p.x > w + 20) p.x -= w + 40;
-        if (p.y < -20) p.y += h + 40; else if (p.y > h + 20) p.y -= h + 40;
-        if (ptr.on) {
-          const dx = p.x + p.ox - ptr.x, dy = p.y + p.oy - ptr.y, d = Math.hypot(dx, dy) || 1;
-          if (d < R) { const f = (1 - d / R) ** 2 * 1500 * p.z; p.px += (dx / d) * f * dt; p.py += (dy / d) * f * dt; }
-        }
-        // a soft spring brings each dot back to its own path
-        p.px += -p.ox * 7 * dt; p.py += -p.oy * 7 * dt;
-        const damp = Math.exp(-3.6 * dt); p.px *= damp; p.py *= damp;
-        p.ox += p.px * dt; p.oy += p.py * dt;
-      }
-      draw(time);
-    };
-    const move = (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; };
-    const out = () => { ptr.on = false; };
-    gsap.ticker.add(tick);
-    window.addEventListener('pointermove', move, { passive: true });
-    window.addEventListener('pointerdown', move, { passive: true });
-    const lift = (e) => { if (e.pointerType !== 'mouse') out(); }; // a finger that lifts is gone; a mouse is still there
-    window.addEventListener('pointerup', lift, { passive: true });
-    document.documentElement.addEventListener('pointerleave', out);
-    return () => {
-      gsap.ticker.remove(tick);
-      window.removeEventListener('resize', size);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerdown', move);
-      window.removeEventListener('pointerup', lift);
-      document.documentElement.removeEventListener('pointerleave', out);
-    };
-  }, []);
-  return <canvas className="c6-space" ref={ref} aria-hidden="true" />;
-}
+/* ---------- Hero: the pointer as a lamp ---------- */
 
 // The pointer acts as the lamp: the hard poster shadows of the chosen elements fall away from it,
 // and return to the usual bottom-right when the pointer leaves. Mouse only, and not with reduced motion.
@@ -616,7 +535,6 @@ export default function Final() {
   };
   return (
     <div className="c6" ref={root}>
-      <Space />
       <div className="c6-preview" role="group" aria-label="Design preview: is a session scheduled?">
         <span>Preview only, not part of the page:</span>
         <button type="button" aria-pressed={hasUpcoming} onClick={() => setPreview('on')}>Session scheduled</button>
