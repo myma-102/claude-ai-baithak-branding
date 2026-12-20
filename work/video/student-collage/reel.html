@@ -6,37 +6,39 @@
 <script src="media/cut.js"></script>
 <style>
 /* 1080 x 1920, 30 fps. window.seek(t) draws the frame for second t; render.js screenshots every frame.
-   The headline lives above a framed stage, so type never sits on footage. The stage is split into panels;
-   a new clip pushes the old one out of its panel on the beat. */
+   The footage fills the screen, split into panels; a new clip pushes the old one out of its panel on the beat.
+   The headline is laid over the top (cut.py crops every top panel so no face sits under it). */
 :root{--ink:#0D0D0D;--orange:#F7941D;--paper:#F4EFE4}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden;font-family:Poppins,sans-serif;color:var(--paper)}
 .abs{position:absolute}
-#glow{left:-200px;top:-260px;width:1480px;height:1100px;background:radial-gradient(closest-side,rgba(247,148,29,.2),rgba(247,148,29,0))}
-#hdr{left:40px;top:150px;width:1000px;height:420px;text-align:center}
+#scrim{left:0;top:0;width:1080px;height:760px;background:linear-gradient(rgba(0,0,0,.86) 0%,rgba(0,0,0,.66) 52%,rgba(0,0,0,0) 100%)}
+#foot{left:0;top:1640px;width:1080px;height:280px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55))}
+#hdr{left:40px;top:150px;width:1000px;height:420px;text-align:center;text-shadow:0 4px 26px rgba(0,0,0,.6)}
 #hdr>div{position:absolute;left:0;width:1000px;display:none}
 /* hook */
 #k1{top:26px;font:400 104px/1 Anton;letter-spacing:.015em}
 #k2{top:140px;font:400 176px/1 Anton;letter-spacing:.012em;color:var(--orange)}
 #k3{top:328px}
-#k3 span{display:inline-block;font:800 46px/1 Poppins;color:var(--ink);background:var(--paper);padding:17px 30px 15px;border-radius:14px}
+#k3 span{text-shadow:none;display:inline-block;font:800 46px/1 Poppins;color:var(--ink);background:var(--paper);padding:17px 30px 15px;border-radius:14px}
 /* one word at a time */
-#kick{top:52px;font:600 34px/1 Poppins;letter-spacing:.34em;text-indent:.34em;color:#B9AF9C}
+#kick{top:52px;font:600 34px/1 Poppins;letter-spacing:.34em;text-indent:.34em;color:#E4DCCB}
 #word{top:118px;font:400 236px/1 Anton;letter-spacing:.01em;white-space:nowrap}
 #word i{font-style:normal;color:var(--orange)}
 /* lines that build */
-#s1{top:70px;font:400 134px/1 Anton;letter-spacing:.015em;white-space:nowrap}
-#s2{top:226px;font:400 134px/1 Anton;letter-spacing:.015em;color:var(--orange);white-space:nowrap}
+#s1{top:70px;font:400 112px/1 Anton;letter-spacing:.015em;white-space:nowrap}
+#s2{top:200px;font:400 112px/1 Anton;letter-spacing:.015em;color:var(--orange);white-space:nowrap}
 #s1 b,#s2 b{font-weight:400;display:inline-block}
-#stage{left:40px;top:590px;width:1000px;height:1050px}
-.pn{position:absolute;overflow:hidden;border-radius:26px;background:#1A1714;filter:contrast(1.04) saturate(1.08)}
+#s1 b.o{color:var(--orange)}
+#stage{left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+.pn{position:absolute;overflow:hidden;background:#14110E;filter:contrast(1.04) saturate(1.08)}
 .pn img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-.pn.empty{background:transparent;box-shadow:inset 0 0 0 3px #3A342C}
+.pn.empty{background:#0D0D0D;box-shadow:inset 0 0 0 3px #3A342C}
 .pn .tick{position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--orange);transform-origin:left center}
-#bar{left:40px;top:1668px;width:1000px;height:6px;display:flex;gap:10px}
-#bar i{flex:1;background:#2E2924;position:relative;overflow:hidden;border-radius:3px}
+#bar{left:40px;top:96px;width:1000px;height:6px;display:flex;gap:10px}
+#bar i{flex:1;background:rgba(244,239,228,.3);position:relative;overflow:hidden;border-radius:3px}
 #bar i b{position:absolute;inset:0;background:var(--orange);transform-origin:left center}
-#wm{left:0;top:1700px;width:1080px;text-align:center;font:600 28px Poppins;letter-spacing:.08em;color:#CFC8BA}
+#wm{left:0;top:1790px;width:1080px;text-align:center;font:600 27px Poppins;letter-spacing:.06em;color:#fff;opacity:.82;text-shadow:0 2px 10px #000}
 #flash{left:0;top:0;width:1080px;height:1920px;background:#fff;opacity:0;pointer-events:none}
 #end{left:0;top:0;width:1080px;height:1920px;background:var(--ink);display:none;text-align:center}
 #end svg{position:absolute;left:190px;top:560px;width:700px;height:219px;color:#fff}
@@ -47,15 +49,16 @@ html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden;font-
 #e4{position:absolute;left:0;width:1080px;top:1370px;font:600 32px Poppins;color:#fff;opacity:.85}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" id="defs"></svg>
-<div class="abs" id="glow"></div>
+<div class="abs" id="stage"></div>
+<div class="abs" id="scrim"></div>
+<div class="abs" id="foot"></div>
 <div class="abs" id="hdr">
   <div id="k1"></div><div id="k2"></div><div id="k3"><span></span></div>
   <div id="kick">AT A BAITHAK YOU</div><div id="word"></div>
   <div id="s1"></div><div id="s2"></div>
 </div>
-<div class="abs" id="stage"></div>
 <div class="abs" id="bar"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
-<div class="abs" id="wm">@ai_baithak · free · in person · Karachi</div>
+<div class="abs" id="wm">@ai_baithak</div>
 <div class="abs" id="end">
   <svg viewBox="0 0 2807 880"><use href="#lg"/></svg>
   <div id="e1">YOUR SEAT<br>IS <i>FREE.</i></div>
@@ -139,8 +142,15 @@ window.seek = async function (t) {
   if (stackSec) {
     const mine = cues.filter(c => c[0] >= sec.t0 - 1e-6 && (c[1] === 'stack' || c[1] === 'stack2'));
     const part = c => `<b style="transform:translateY(${(60 * (1 - back((t - c[0]) / 0.22))).toFixed(1)}px);opacity:${cl((t - c[0]) / 0.05).toFixed(2)}">${c[2]}</b>`;
-    $('s1').innerHTML = mine.filter(c => c[1] === 'stack').map(part).join(' ');
-    $('s2').innerHTML = mine.filter(c => c[1] === 'stack2').map(part).join(' ');
+    if (sec.layout === 'quad') {      // four tiles: one compact line, so the top tiles keep more room for faces
+      $('s1').style.fontSize = '94px';
+      $('s1').innerHTML = mine.map(c => part(c).replace('<b ', c[1] === 'stack2' ? '<b class="o" ' : '<b ')).join(' ');
+      $('s2').innerHTML = '';
+    } else {
+      $('s1').style.fontSize = '';
+      $('s1').innerHTML = mine.filter(c => c[1] === 'stack').map(part).join(' ');
+      $('s2').innerHTML = mine.filter(c => c[1] === 'stack2').map(part).join(' ');
+    }
   }
   // progress: one segment per part of the reel
   [...document.querySelectorAll('#bar b')].forEach((b, i) => { const s = C.secs[i]; b.style.transform = `scaleX(${cl((t - s.t0) / (s.t1 - s.t0)).toFixed(4)})`; });
