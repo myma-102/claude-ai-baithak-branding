@@ -43,3 +43,7 @@ node_modules/
 work/web/home-concepts-gsap/img/
 work/web/home-concepts-gsap/dist/
 .impeccable/
+
+# Team poster: portraits of real people and rendered outputs stay out of the public repo
+work/posters/*/media/
+work/posters/*/out/

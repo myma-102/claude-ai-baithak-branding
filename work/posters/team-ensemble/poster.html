@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Baithak team poster</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* An ensemble film-poster layout for the AI Baithak team. Original composition and type; portraits are the
+   ones published on ai-baithak.com/team, cut out and graded (no face is redrawn). 2160 x 2700 px. */
+:root { --ink: #0b0907; --paper: #f4efe4; --acc: #f7941d; --W: 2160px; --H: 2700px; --cy: 1010px; --sun: 2300px; --fade1: 1540px; --fade2: 1900px; --fade3: 2080px; --title: 2030px; }
+body.wide { --W: 3840px; --H: 2160px; --cy: 900px; --sun: 2500px; --fade1: 1300px; --fade2: 1545px; --fade3: 1650px; --title: 1625px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; }
+#poster { position: relative; width: var(--W); height: var(--H); overflow: hidden; background: var(--ink); font-family: Poppins, sans-serif; color: var(--paper); }
+.layer { position: absolute; inset: 0; }
+/* the light behind the group */
+.sun { inset: auto; left: 50%; top: var(--cy); width: var(--sun); height: var(--sun); transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 190, 96, .95) 0%, rgba(247, 148, 29, .9) 22%, rgba(176, 88, 8, .72) 44%, rgba(70, 34, 6, .5) 62%, rgba(20, 10, 3, 0) 74%); }
+.rays { background: repeating-conic-gradient(from 0deg at 50% var(--cy), rgba(255, 214, 150, .075) 0deg 2.4deg, transparent 2.4deg 9deg);
+  -webkit-mask-image: radial-gradient(circle at 50% var(--cy), #000 0, #000 34%, transparent 62%); mask-image: radial-gradient(circle at 50% var(--cy), #000 0, #000 34%, transparent 62%); }
+.fig { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.fig img { display: block; }
+.shade { background: linear-gradient(180deg, rgba(11, 9, 7, .78) 0, rgba(11, 9, 7, 0) 330px, rgba(11, 9, 7, 0) var(--fade1), rgba(11, 9, 7, .86) var(--fade2), var(--ink) var(--fade3)); }
+.vig { background: radial-gradient(ellipse 78% 62% at 50% 44%, transparent 55%, rgba(0, 0, 0, .62) 100%); }
+.floor { inset: auto 0 auto 0; top: calc(var(--fade2) - 100px); height: 260px; background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(247, 148, 29, .34), transparent 70%); mix-blend-mode: screen; }
+/* type */
+.top { position: absolute; left: 0; right: 0; top: 96px; text-align: center; }
+.top p { margin: 0; font: 600 30px/1 Poppins, sans-serif; letter-spacing: .5em; text-indent: .5em; text-transform: uppercase; color: #e9dcc4; }
+.leads { margin-top: 34px; display: flex; justify-content: center; gap: 86px; font: 400 54px/1 Anton, sans-serif; letter-spacing: .09em; text-transform: uppercase; }
+.leads span i { font-style: normal; color: var(--acc); }
+.title { position: absolute; left: 0; right: 0; top: var(--title); text-align: center; }
+body.wide .leads { display: none; }
+body.wide .top { top: 84px; }
+body.wide .bill { width: 3300px; }
+body.wide .logo { width: 780px; height: 245px; }
+.logo { width: 960px; height: 301px; color: var(--paper); display: block; margin: 0 auto; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, .7)); }
+.tagline { margin: 4px 0 0; font: 400 70px/1 Anton, sans-serif; letter-spacing: .2em; text-indent: .2em; text-transform: uppercase; color: var(--acc); }
+.bill { margin: 40px auto 0; width: 1980px; font: 400 29px/1.55 Anton, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: #cfc4ae; text-wrap: balance; }
+.bill span { white-space: nowrap; margin: 0 16px; }
+.bill small { font: 500 16px/1 Poppins, sans-serif; letter-spacing: .2em; color: #9c917c; margin-right: 12px; vertical-align: middle; }
+.date { margin: 30px 0 0; font: 400 42px/1 Anton, sans-serif; letter-spacing: .26em; text-indent: .26em; text-transform: uppercase; }
+.date b { font-weight: 400; color: var(--acc); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="lg" viewBox="0 0 2807 880"><g fill="currentColor"><path fill-rule="evenodd" d="M241 240L390 240L628 880L461 880ZM176 408L250 630L167 873L164 880L1 880ZM742 559L923 560L960 569L990 590L1001 608L1006 626L1004 666L996 684L982 700L954 713L988 730L1003 748L1012 770L1014 798L1011 816L1002 837L987 854L960 869L926 876L741 876ZM1520 559L1786 559L1786 638L1702 638L1702 876L1603 876L1603 638L1520 638ZM1814 559L1912 559L1912 673L2007 673L2007 559L2106 559L2106 876L2007 876L2007 753L1912 753L1912 876L1813 876ZM2245 559L2360 561L2474 876L2369 876L2354 829L2248 829L2233 876L2129 876ZM2497 559L2596 559L2596 692L2687 559L2799 559L2690 712L2806 876L2688 876L2597 740L2596 876L2497 876ZM842 638L841 683L887 683L898 679L904 672L905 653L899 643L885 638ZM2302 666L2273 754L2330 754ZM842 752L841 796L896 796L909 789L912 768L903 755L894 752Z"/><circle cx="1442" cy="446" r="48"/></g><g fill="#F7941D"><path fill-rule="evenodd" d="M1141 559L1256 560L1371 876L1266 876L1251 829L1145 829L1130 876L1025 876ZM1394 559L1493 560L1493 876L1393 876ZM1198 666L1169 754L1226 754Z"/><circle cx="281.5" cy="88.5" r="87.5"/></g></symbol></svg>
+<div id="poster">
+  <div class="layer sun"></div>
+  <div class="layer rays"></div>
+  <canvas class="layer" id="dust"></canvas>
+  <div class="layer" id="cast"></div>
+  <div class="layer floor"></div>
+  <div class="layer shade"></div>
+  <canvas class="layer" id="sparks"></canvas>
+  <div class="layer vig"></div>
+  <div class="top">
+    <p>Karachi’s free AI community</p>
+    <div class="leads"><span>Kamran <i>Sikandar</i></span><span>Talha <i>Siddiqui</i></span><span>Abdullah <i>Iqbal</i></span><span>Mahmood <i>Ahmad</i></span></div>
+  </div>
+  <div class="title">
+    <svg class="logo" viewBox="0 0 2807 880" role="img" aria-label="AI Baithak"><use href="#lg"/></svg>
+    <p class="tagline">Come. Build. Together.</p>
+    <p class="bill"><span><small>Leadership</small>Kamran Sikandar &nbsp;Talha Siddiqui &nbsp;Abdullah Iqbal &nbsp;Mahmood Ahmad</span> <span><small>Social media</small>Omaima Tanveer &nbsp;Umair &nbsp;Muhammad Hamza &nbsp;Haleema</span> <span><small>Marketing</small>Syed Yousuf &nbsp;Naveen Kumar &nbsp;Anchal Kumari &nbsp;Maryam Fatima Asad</span> <span><small>Photography</small>Syed Irtaza Abbas</span></p>
+    <p class="date">Session 9 <b>·</b> 26 December <b>·</b> Karachi <b>·</b> Free, as always</p>
+  </div>
+</div>
+<script src="media/info.js"></script>
+<script>
+// Where everyone stands. x, y = centre of the face on the poster; fw = width of the face in px; tone = how bright
+// (people further back sit deeper in the haze); cut = how far down the portrait is kept (0-1) before it fades out.
+const CAST = [
+  // back row
+  { n: 'umair', x: 300, y: 610, fw: 172, tone: .66, cut: .7 },
+  { n: 'muhammad-hamza', x: 1860, y: 610, fw: 172, tone: .66, cut: .7 },
+  { n: 'anchal-kumari', x: 690, y: 545, fw: 172, tone: .68, cut: .68 },
+  { n: 'haleema', x: 1470, y: 545, fw: 172, tone: .68, cut: .68, side: 8 },
+  { n: 'naveen-kumar', x: 1080, y: 500, fw: 172, tone: .7, cut: .7 },
+  // middle row
+  { n: 'omaima-tanveer', x: 215, y: 935, fw: 208, tone: .8, cut: .72 },
+  { n: 'maryam-fatima', x: 1945, y: 935, fw: 208, tone: .8, cut: .72 },
+  { n: 'syed-yousuf', x: 640, y: 860, fw: 212, tone: .84, cut: .72 },
+  { n: 'syed-irtaza-abbas', x: 1520, y: 860, fw: 212, tone: .84, cut: .8, fade: 16 },
+  { n: 'abdullah-iqbal', x: 1080, y: 800, fw: 212, tone: .88, cut: .92, side: 12 },
+  // either side of the lead
+  { n: 'kamran-sikandar', x: 440, y: 1260, fw: 262, tone: .8, cut: .9, fade: 26 },
+  { n: 'talha-siddiqui', x: 1720, y: 1260, fw: 262, tone: .96, cut: .9, fade: 20, side: 14 },
+  // the lead
+  { n: 'mahmood-ahmad', x: 1080, y: 1410, fw: 440, tone: 1.08, cut: 1, side: 7, lead: true },
+];
+// The same people for a 16:9 cover (3840 x 2160): a wider, lower pyramid.
+const CAST_WIDE = [
+  { n: 'umair', x: 880, y: 470, fw: 168, tone: .66, cut: .7 },
+  { n: 'muhammad-hamza', x: 2960, y: 470, fw: 168, tone: .66, cut: .7 },
+  { n: 'anchal-kumari', x: 1400, y: 410, fw: 168, tone: .68, cut: .68 },
+  { n: 'haleema', x: 2440, y: 410, fw: 168, tone: .68, cut: .68, side: 8 },
+  { n: 'naveen-kumar', x: 1920, y: 360, fw: 168, tone: .7, cut: .7 },
+  { n: 'omaima-tanveer', x: 620, y: 800, fw: 206, tone: .8, cut: .72 },
+  { n: 'maryam-fatima', x: 3220, y: 800, fw: 206, tone: .8, cut: .72 },
+  { n: 'syed-yousuf', x: 1190, y: 720, fw: 210, tone: .84, cut: .72 },
+  { n: 'syed-irtaza-abbas', x: 2650, y: 720, fw: 210, tone: .84, cut: .8, fade: 16 },
+  { n: 'abdullah-iqbal', x: 1920, y: 640, fw: 206, tone: .88, cut: .92, side: 12 },
+  { n: 'kamran-sikandar', x: 1270, y: 1090, fw: 262, tone: .8, cut: .9, fade: 26 },
+  { n: 'talha-siddiqui', x: 2570, y: 1090, fw: 262, tone: .96, cut: .9, fade: 20, side: 14 },
+  { n: 'mahmood-ahmad', x: 1920, y: 1200, fw: 430, tone: 1.08, cut: 1, side: 7, lead: true },
+];
+const WIDE = new URLSearchParams(location.search).has('wide');
+document.body.classList.toggle('wide', WIDE);
+const W = WIDE ? 3840 : 2160, H = WIDE ? 2160 : 2700, CY = WIDE ? 900 : 1010;
+const cast = document.getElementById('cast');
+for (const c of WIDE ? CAST_WIDE : CAST) {
+  const i = window.TEAM_INFO[c.n], [fx, fy, fw, fh] = i.face;
+  const k = c.fw / fw, w = i.w * k, h = i.h * k;
+  const d = document.createElement('div');
+  d.className = 'fig';
+  d.style.left = (c.x - (fx + fw / 2) * k) + 'px';
+  d.style.top = (c.y - (fy + fh / 2) * k) + 'px';
+  const img = new Image();
+  img.src = 'media/cut/' + c.n + '.png';
+  img.width = w; img.height = h; img.alt = '';
+  // one grade for everyone: monochrome, warmed, with an orange rim from the light behind
+  img.style.filter = 'grayscale(1) contrast(' + (c.lead ? 1.16 : 1.1) + ') brightness(' + c.tone + ') sepia(.3) saturate(1.35) drop-shadow(0 0 ' + (c.lead ? 26 : 16) + 'px rgba(247,148,29,' + (c.lead ? .55 : .42) + ')) drop-shadow(0 18px 30px rgba(0,0,0,.55))';
+  // portraits that were cropped by their own frame fade out before that edge, so no straight cut shows
+  const a = (c.cut * 100 - (c.fade || 9)).toFixed(1), b = (c.cut * 100).toFixed(1), sd = c.side || 7;
+  const masks = [];
+  if (c.cut < 1) masks.push('linear-gradient(180deg,#000 ' + a + '%,transparent ' + b + '%)');
+  if (sd) masks.push('linear-gradient(90deg,transparent 0,#000 ' + sd + '%,#000 ' + (100 - sd) + '%,transparent 100%)');
+  if (masks.length) { img.style.webkitMaskImage = img.style.maskImage = masks.join(','); img.style.webkitMaskComposite = 'source-in'; img.style.maskComposite = 'intersect'; }
+  d.appendChild(img); cast.appendChild(d);
+}
+// gold dust in the light, and a few brighter sparks in front of everyone (seeded, so every render is the same)
+let s = 20261220; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+function scatter(id, n, big) {
+  const cv = document.getElementById(id); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * 6.2832, r = Math.pow(rnd(), big ? .5 : .75) * (WIDE ? 2100 : 1500), x = W / 2 + Math.cos(a) * r, y = CY + Math.sin(a) * r * (WIDE ? .6 : .95);
+    const z = rnd(), rad = big ? 3 + z * 9 : .8 + z * z * 4.2, al = big ? .1 + z * .22 : .25 + z * .6;
+    const grd = g.createRadialGradient(x, y, 0, x, y, rad);
+    grd.addColorStop(0, 'rgba(255,214,140,' + al + ')'); grd.addColorStop(.5, 'rgba(247,160,50,' + al * .6 + ')'); grd.addColorStop(1, 'rgba(247,148,29,0)');
+    g.fillStyle = grd; g.beginPath(); g.arc(x, y, rad, 0, 6.2832); g.fill();
+  }
+}
+scatter('dust', WIDE ? 3600 : 2600, false);
+scatter('sparks', WIDE ? 120 : 90, true);
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((im) => im.decode().catch(() => {}))]);
+</script>
+</body>
+</html>
