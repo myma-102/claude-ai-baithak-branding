@@ -1,0 +1,150 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>AI Baithak reel: if you’re a student in Karachi</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="../s8-colabs-recap/logo.js"></script>
+<script src="media/cut.js"></script>
+<style>
+/* 1080 x 1920, 30 fps. window.seek(t) draws the frame for second t; render.js screenshots every frame.
+   Footage frames are shown 1:1 (no continuous rescaling); only a short punch, whip or tilt on each cut. */
+:root{--ink:#0D0D0D;--orange:#F7941D;--paper:#F4EFE4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;background:#000;overflow:hidden;font-family:Poppins,sans-serif}
+.abs{position:absolute}
+#stage{left:0;top:0;width:1080px;height:1920px;overflow:hidden;filter:contrast(1.04) saturate(1.08)}
+#bg{left:-90px;top:-160px;width:1260px;height:2240px;object-fit:cover;filter:blur(30px) brightness(.62) saturate(1.25);display:none}
+#pan{left:0;top:0;height:1920px;display:none;will-change:transform}
+#full{left:0;top:0;width:1080px;height:1920px;display:none;will-change:transform}
+#card{left:40px;top:0;width:1000px;display:none;border:14px solid var(--paper);border-bottom-width:70px;box-shadow:0 30px 80px rgba(0,0,0,.55);background:var(--paper)}
+#card img{display:block;width:972px}
+#card span{position:absolute;left:0;right:0;bottom:-58px;text-align:center;font:600 26px Poppins;color:var(--ink);letter-spacing:.04em}
+#scrim{left:0;top:0;width:1080px;height:700px;background:linear-gradient(#000d 0%,#000a 55%,#0000 100%)}
+#hook{left:50px;top:215px;width:980px;text-align:center;color:#fff}
+#h1{font:400 122px/1.06 Anton;letter-spacing:.012em;text-shadow:0 6px 30px #000a}
+#h1 i{font-style:normal;color:var(--orange)}
+#h2{font:600 42px/1.32 Poppins;margin:24px auto 0;width:860px;text-shadow:0 3px 16px #000c}
+#h3{display:inline-block;margin-top:30px;font:800 52px/1 Poppins;color:var(--ink);background:var(--orange);padding:14px 30px 13px;border-radius:14px}
+#mid{left:60px;top:240px;width:960px;text-align:center;font:400 104px/1.08 Anton;letter-spacing:.02em;color:#fff;text-shadow:0 6px 30px #000a;display:none}
+#cap{left:90px;width:900px;text-align:center}
+#cap span{display:inline;font:800 54px/1.36 Poppins;color:#fff;background:rgba(13,13,13,.78);padding:6px 20px;border-radius:14px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#cap b{color:var(--orange);font-weight:800}
+#wm{left:0;top:1790px;width:1080px;text-align:center;font:600 27px Poppins;color:#fff;letter-spacing:.06em;opacity:.78;text-shadow:0 2px 10px #000}
+#flash{left:0;top:0;width:1080px;height:1920px;background:#fff;opacity:0;pointer-events:none}
+#black{left:0;top:0;width:1080px;height:1920px;background:#000;opacity:0}
+#end{left:0;top:0;width:1080px;height:1920px;background:var(--ink);display:none;color:var(--paper);text-align:center}
+#end svg{position:absolute;left:190px;top:560px;width:700px;height:219px;color:#fff}
+#e1{position:absolute;left:0;width:1080px;top:880px;font:400 96px/1.05 Anton;letter-spacing:.02em}
+#e1 i{font-style:normal;color:var(--orange)}
+#e2{position:absolute;left:0;width:1080px;top:1128px;font:600 32px Poppins;letter-spacing:.16em;color:#CFC8BA}
+#e3{position:absolute;left:190px;width:700px;top:1230px;font:700 40px/1 Poppins;color:var(--ink);background:var(--orange);padding:26px 0 24px;border-radius:18px}
+#e4{position:absolute;left:0;width:1080px;top:1370px;font:600 32px Poppins;color:#fff;opacity:.85}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" id="defs"></svg>
+<div class="abs" id="stage">
+  <img class="abs" id="bg"><img class="abs" id="full"><img class="abs" id="pan">
+  <div class="abs" id="card"><img id="cimg"><span>AI BAITHAK · KARACHI</span></div>
+</div>
+<div class="abs" id="scrim"></div>
+<div class="abs" id="hook"><div id="h1"></div><div id="h3"></div></div>
+<div class="abs" id="mid"></div>
+<div class="abs" id="cap"></div>
+<div class="abs" id="wm">@ai_baithak</div>
+<div class="abs" id="black"></div>
+<div class="abs" id="end">
+  <svg viewBox="0 0 2807 880"><use href="#lg"/></svg>
+  <div id="e1">YOUR SEAT<br>IS <i>FREE.</i></div>
+  <div id="e2">NEXT BAITHAK · SAT 26 DEC · KARACHI</div>
+  <div id="e3">ai-baithak.com/register</div>
+  <div id="e4">@ai_baithak</div>
+</div>
+<div class="abs" id="flash"></div>
+<script>
+const C = window.CUT, $ = id => document.getElementById(id);
+$('defs').innerHTML = window.LOGO_SYMBOL;
+$('h1').innerHTML = C.hook[0]; $('h3').textContent = C.hook[1]; $('mid').innerHTML = C.mid;
+window.DURATION = C.dur; window.SHOTS = C.shots;
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => 1 - Math.pow(1 - cl(x), 3);
+const back = x => { x = cl(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+function load(img, src) {
+  if (img.dataset.src === src) return Promise.resolve();
+  img.dataset.src = src; img.src = src;
+  return img.decode().catch(() => new Promise(r => { img.onload = img.onerror = r; }));
+}
+let cards = 0;
+C.shots.forEach(s => { if (s.mode === 'card') s.side = (cards++ % 2) ? 1 : -1; });
+window.seek = async function (t) {
+  const full = $('full'), bg = $('bg'), card = $('card'), end = $('end'), pan = $('pan');
+  const endOn = t >= C.endAt;
+  end.style.display = endOn ? 'block' : 'none';
+  let s = C.shots.find(x => t >= x.t0 && t < x.t1) || C.shots[C.shots.length - 1];
+  const age = t - s.t0, f = String(Math.min(s.n, Math.floor(age * 30 + 1e-6) + 1)).padStart(4, '0');
+  const src = 'media/' + String(s.i).padStart(2, '0') + '/f' + f + '.jpg';
+  const drop = s.sec.startsWith('run'), first = s.sec.endsWith('0');
+  // a short move on the cut, then the frame sits still
+  const k = Math.exp(-age / 0.065);
+  if (s.mode === 'full') {
+    await load(full, src); full.style.display = 'block'; bg.style.display = card.style.display = pan.style.display = 'none';
+    let tr = '';
+    if (drop) {
+      if (s.fx === 'punch') tr = `scale(${1 + 0.13 * k})`;
+      else if (s.fx === 'whipL') tr = `translateX(${-150 * k}px) scale(${1 + 0.32 * k})`;
+      else if (s.fx === 'whipR') tr = `translateX(${150 * k}px) scale(${1 + 0.32 * k})`;
+      else tr = `rotate(${3.2 * k}deg) scale(${1 + 0.17 * k})`;
+      full.style.filter = (s.fx.startsWith('whip') && k > 0.12) ? `blur(${10 * k}px)` : 'none';
+    } else { tr = `scale(${1 + 0.05 * Math.exp(-age / 0.09)})`; full.style.filter = 'none'; }
+    full.style.transform = tr;
+  } else if (s.mode === 'pan') {
+    // a wide group photo: fills the height and slides across, no rescaling
+    await load(pan, src); pan.style.display = 'block'; full.style.display = bg.style.display = card.style.display = 'none';
+    const w = pan.naturalWidth, u = cl(age / (s.n / 30));
+    pan.style.transform = `translateX(${-(w - 1080) * (0.36 + 0.28 * u)}px)`;
+  } else {
+    await Promise.all([load($('cimg'), src), load(bg, src)]);
+    full.style.display = pan.style.display = 'none'; bg.style.display = card.style.display = 'block';
+    const h = $('cimg').naturalHeight * 972 / $('cimg').naturalWidth + 84, p = back(age / 0.22);
+    card.style.top = (960 - h / 2 - 40) + 'px';
+    card.style.transform = `rotate(${s.side * (2.6 + 5 * k)}deg) scale(${0.78 + 0.22 * p})`;
+  }
+  // white flash on the first cut of a section and, softer, on two-beat shots
+  let fl = 0;
+  if (drop) fl = (first ? 0.8 : 0) * Math.exp(-age / 0.055);
+  if (endOn) fl = Math.max(fl, 0.9 * Math.exp(-(t - C.endAt) / 0.07));
+  $('flash').style.opacity = fl.toFixed(3);
+  $('e3').style.scale = endOn ? (1 + 0.08 * Math.exp(-Math.max(0, t - C.lastHit) / 0.09) * (t >= C.lastHit ? 1 : 0)).toFixed(4) : 1;
+  // hook: the headline lands at once, the orange line on the fourth beat, both leave before the fast run
+  const hk = t < C.hookOut;
+  $('hook').style.display = hk ? 'block' : 'none';
+  const md = t >= C.midIn && t < C.midOut;
+  $('mid').style.display = md ? 'block' : 'none';
+  $('scrim').style.display = (hk || md) ? 'block' : 'none';
+  if (hk) {
+    const out = ease((t - (C.hookOut - 0.24)) / 0.24);
+    $('hook').style.transform = `translateY(${-120 * out}px)`; $('hook').style.opacity = 1 - out; $('scrim').style.opacity = 1 - out;
+    const a = back((t - 0.1) / 0.3); $('h1').style.transform = `scale(${1.3 - 0.3 * a})`; $('h1').style.opacity = cl((t - 0.1) / 0.1);
+    const c = back((t - 2.229) / 0.28); $('h3').style.opacity = cl((t - 2.229) / 0.08); $('h3').style.transform = `scale(${0.6 + 0.4 * c})`;
+  }
+  if (md) {
+    const a = back((t - C.midIn) / 0.26), out = ease((t - (C.midOut - 0.2)) / 0.2);
+    $('mid').style.transform = `scale(${1.25 - 0.25 * a}) translateY(${-80 * out}px)`; $('mid').style.opacity = cl((t - C.midIn) / 0.08) * (1 - out);
+    $('scrim').style.opacity = cl((t - C.midIn) / 0.1) * (1 - out);
+  }
+  // subtitles for the reactions
+  const cap = (s.caps || []).find(c => t >= c[0] && t < c[1] + 0.12);
+  $('cap').style.display = cap ? 'block' : 'none';
+  if (cap) {
+    $('cap').innerHTML = '<span>' + cap[2].replace(/\*(.+?)\*/g, '<b>$1</b>') + '</span>';
+    $('cap').style.top = '1250px'; const p = back((t - cap[0]) / 0.18);
+    $('cap').style.transform = `scale(${0.86 + 0.14 * p})`;
+  }
+  $('wm').style.display = endOn ? 'none' : 'block';
+  // out to black before the final hit
+  const last = C.shots[C.shots.length - 1];
+  $('black').style.opacity = 0;
+  if (endOn) {
+    const e = t - C.endAt, p = back(e / 0.35);
+    end.querySelector('svg').style.transform = `scale(${1.5 - 0.5 * p})`;
+    [['e1', 0.2], ['e2', 0.4], ['e3', 0.55], ['e4', 0.7]].forEach(([id, d]) => { const q = ease((e - d) / 0.35); $(id).style.opacity = q; $(id).style.transform = `translateY(${30 * (1 - q)}px)`; });
+  }
+};
+window.READY = document.fonts.ready.then(() => window.seek(0));
+</script></body></html>
