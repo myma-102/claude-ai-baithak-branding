@@ -8,6 +8,9 @@ import { useTilt } from '../hooks';
 import { Logo, RegisterLink, Countdown, Arrow } from '../ui';
 import { gsap, useGSAP, motion, unmask, settle, listIn, countUp, scrubTicker, OUT, prefersReduced, ScrollTrigger } from '../motion';
 
+// a note never starts above the board: its fall is capped by the room above it (tape, scale and tilt included)
+const drop = (i, el) => -Math.min(44, Math.max(0, el.offsetTop - 24));
+
 const START_NOTES = [
   { id: 1, x: 4, y: 6, r: -4, c: 'y', t: WALL_QUOTE, by: 'left on the wall after a session' },
   { id: 2, x: 58, y: 4, r: 3, c: 'o', t: 'An app that reads my lecture slides and quizzes me before exams.', by: 'example idea' },
@@ -26,7 +29,7 @@ function IdeasWall() {
     motion(() => {
       const notes = gsap.utils.toArray('.c2-note');
       // short travel that starts inside the board; the paper is opaque almost at once so it never looks washed out
-      gsap.from(notes, { y: -44, rotation: '+=10', scale: 1.1, duration: 0.45, ease: 'power3.out', stagger: 0.08, clearProps: 'transform', delay: 0.3 });
+      gsap.from(notes, { y: drop, rotation: '+=10', scale: 1.1, duration: 0.45, ease: 'power3.out', stagger: 0.08, clearProps: 'transform', delay: 0.3 });
       gsap.from(notes, { opacity: 0, duration: 0.12, stagger: 0.08, clearProps: 'opacity', delay: 0.3 });
     });
   }, { scope: wall });
@@ -36,7 +39,7 @@ function IdeasWall() {
     fresh.current = false;
     const el = wall.current.querySelector('.c2-note:last-of-type');
     motion(
-      () => { gsap.from(el, { y: -44, scale: 1.2, rotation: '+=10', duration: 0.45, ease: 'power3.out', clearProps: 'transform' }); gsap.from(el, { opacity: 0, duration: 0.12, clearProps: 'opacity' }); },
+      () => { gsap.from(el, { y: drop(0, el), scale: 1.2, rotation: '+=10', duration: 0.45, ease: 'power3.out', clearProps: 'transform' }); gsap.from(el, { opacity: 0, duration: 0.12, clearProps: 'opacity' }); },
       () => gsap.from(el, { opacity: 0, duration: 0.2, clearProps: 'opacity' }),
     );
   }, { dependencies: [notes.length], scope: wall });
