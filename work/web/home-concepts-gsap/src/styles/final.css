@@ -9,28 +9,9 @@
 .c6-nav, .c6-session, .c6-wallhero, .c6-sec, .c6-foot { max-width: 1240px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 .c6 a:focus-visible, .c6 button:focus-visible, .c6 input:focus-visible, .c6 summary:focus-visible { outline: 3px solid var(--c6-acc); outline-offset: 3px; }
 
-/* Night look: the same design on the brand's warm black, so the particles can glow. The tokens flip, and the
-   rules below pin the few places where a colour is tied to its own surface (orange or yellow) and not to the page. */
-.c6.is-night { --c6-paper: #0c0a08; --c6-card: #17130f; --c6-ink: #f4efe4; --c6-mute: #a89f8d; --c6-body: #d6cdba; --c6-acc-deep: #f7941d; --c6-dark: #14100c; --c6-black: #0d0d0d; }
-.is-night .c6-tag:not(.c6-tag--dark), .is-night .c6-card-n, .is-night .c6-card-blank, .is-night .c6-story-n, .is-night .c6-status.is-on, .is-night .c6-partners li:nth-child(3n + 1), .is-night .c6-faq details[open] summary::after, .is-night .c6-add button, .is-night .c6-bar-date, .is-night .c6-note, .is-night .c6-back, .is-night .c6-bars, .is-night .c6-close { color: var(--c6-black); }
-.is-night .c6-card--plain .c6-card-n { color: var(--c6-black); }
-.is-night .c6-bar-cta { color: var(--c6-black) !important; }
-.is-night .c6-back-list span { border-color: var(--c6-black); }
-.is-night .c6-pass { color: #f4efe4; }
-.is-night .c6-count span { color: #5d574c; }
-.is-night .c6-who-ind { background: rgba(247, 148, 29, .24); }
-.is-night .c6-ways a:hover { background: #2a2016; }
-.is-night .c6-bar { background: #1c1712; color: #f4efe4; }
-.is-night .c6-bar-x:hover { color: #f4efe4; }
-.is-night ::selection { color: var(--c6-black); }
-/* hard shadows that were ink on paper become a quiet warm line on black */
-.is-night .c6-btn--ghost, .is-night .c6-card-in, .is-night .c6-progs article { box-shadow: 6px 6px 0 #4a3f33; }
-.is-night .c6-btn--ghost { box-shadow: 4px 4px 0 #4a3f33; }
-
 /* preview switch (review aid only) */
 .c6-preview { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px max(20px, env(safe-area-inset-right, 0px)) 10px max(20px, env(safe-area-inset-left, 0px)); background: var(--c6-dark); color: #d9d0bd; font: 500 13px/1.3 Poppins, sans-serif; }
 .c6-preview span { margin-right: 6px; }
-.c6-preview-gap { margin-left: 18px; }
 .c6-preview button { font: 600 13px/1 Poppins, sans-serif; background: transparent; color: #f4efe4; border: 1.5px solid #5a5045; border-radius: 999px; padding: 9px 14px; cursor: pointer; min-height: 36px; }
 .c6-preview button[aria-pressed="true"] { background: var(--c6-acc); color: var(--c6-ink); border-color: var(--c6-acc); }
 
