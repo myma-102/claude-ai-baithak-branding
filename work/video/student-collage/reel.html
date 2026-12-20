@@ -1,0 +1,159 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>AI Baithak reel: if you’re a student in Karachi (collage cut)</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="../s8-colabs-recap/logo.js"></script>
+<script src="media/cut.js"></script>
+<style>
+/* 1080 x 1920, 30 fps. window.seek(t) draws the frame for second t; render.js screenshots every frame.
+   The headline lives above a framed stage, so type never sits on footage. The stage is split into panels;
+   a new clip pushes the old one out of its panel on the beat. */
+:root{--ink:#0D0D0D;--orange:#F7941D;--paper:#F4EFE4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden;font-family:Poppins,sans-serif;color:var(--paper)}
+.abs{position:absolute}
+#glow{left:-200px;top:-260px;width:1480px;height:1100px;background:radial-gradient(closest-side,rgba(247,148,29,.2),rgba(247,148,29,0))}
+#hdr{left:40px;top:150px;width:1000px;height:420px;text-align:center}
+#hdr>div{position:absolute;left:0;width:1000px;display:none}
+/* hook */
+#k1{top:26px;font:400 104px/1 Anton;letter-spacing:.015em}
+#k2{top:140px;font:400 176px/1 Anton;letter-spacing:.012em;color:var(--orange)}
+#k3{top:328px}
+#k3 span{display:inline-block;font:800 46px/1 Poppins;color:var(--ink);background:var(--paper);padding:17px 30px 15px;border-radius:14px}
+/* one word at a time */
+#kick{top:52px;font:600 34px/1 Poppins;letter-spacing:.34em;text-indent:.34em;color:#B9AF9C}
+#word{top:118px;font:400 236px/1 Anton;letter-spacing:.01em;white-space:nowrap}
+#word i{font-style:normal;color:var(--orange)}
+/* lines that build */
+#s1{top:70px;font:400 134px/1 Anton;letter-spacing:.015em;white-space:nowrap}
+#s2{top:226px;font:400 134px/1 Anton;letter-spacing:.015em;color:var(--orange);white-space:nowrap}
+#s1 b,#s2 b{font-weight:400;display:inline-block}
+#stage{left:40px;top:590px;width:1000px;height:1050px}
+.pn{position:absolute;overflow:hidden;border-radius:26px;background:#1A1714;filter:contrast(1.04) saturate(1.08)}
+.pn img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.pn.empty{background:transparent;box-shadow:inset 0 0 0 3px #3A342C}
+.pn .tick{position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--orange);transform-origin:left center}
+#bar{left:40px;top:1668px;width:1000px;height:6px;display:flex;gap:10px}
+#bar i{flex:1;background:#2E2924;position:relative;overflow:hidden;border-radius:3px}
+#bar i b{position:absolute;inset:0;background:var(--orange);transform-origin:left center}
+#wm{left:0;top:1700px;width:1080px;text-align:center;font:600 28px Poppins;letter-spacing:.08em;color:#CFC8BA}
+#flash{left:0;top:0;width:1080px;height:1920px;background:#fff;opacity:0;pointer-events:none}
+#end{left:0;top:0;width:1080px;height:1920px;background:var(--ink);display:none;text-align:center}
+#end svg{position:absolute;left:190px;top:560px;width:700px;height:219px;color:#fff}
+#e1{position:absolute;left:0;width:1080px;top:880px;font:400 96px/1.05 Anton;letter-spacing:.02em}
+#e1 i{font-style:normal;color:var(--orange)}
+#e2{position:absolute;left:0;width:1080px;top:1128px;font:600 32px Poppins;letter-spacing:.16em;color:#CFC8BA}
+#e3{position:absolute;left:190px;width:700px;top:1230px;font:700 40px/1 Poppins;color:var(--ink);background:var(--orange);padding:26px 0 24px;border-radius:18px}
+#e4{position:absolute;left:0;width:1080px;top:1370px;font:600 32px Poppins;color:#fff;opacity:.85}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" id="defs"></svg>
+<div class="abs" id="glow"></div>
+<div class="abs" id="hdr">
+  <div id="k1"></div><div id="k2"></div><div id="k3"><span></span></div>
+  <div id="kick">AT A BAITHAK YOU</div><div id="word"></div>
+  <div id="s1"></div><div id="s2"></div>
+</div>
+<div class="abs" id="stage"></div>
+<div class="abs" id="bar"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+<div class="abs" id="wm">@ai_baithak · free · in person · Karachi</div>
+<div class="abs" id="end">
+  <svg viewBox="0 0 2807 880"><use href="#lg"/></svg>
+  <div id="e1">YOUR SEAT<br>IS <i>FREE.</i></div>
+  <div id="e2">NEXT BAITHAK · SAT 26 DEC · KARACHI</div>
+  <div id="e3">ai-baithak.com/register</div>
+  <div id="e4">@ai_baithak</div>
+</div>
+<div class="abs" id="flash"></div>
+<script>
+const C = window.CUT, $ = id => document.getElementById(id);
+$('defs').innerHTML = window.LOGO_SYMBOL;
+window.DURATION = C.dur; window.CLIPS = C.clips;
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => 1 - Math.pow(1 - cl(x), 3);
+const back = x => { x = cl(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+function load(img, src) {
+  if (img.dataset.src === src) return Promise.resolve();
+  img.dataset.src = src; img.src = src;
+  return img.decode().catch(() => new Promise(r => { img.onload = img.onerror = r; }));
+}
+const frame = (c, t) => 'media/' + String(c.id).padStart(2, '0') + '/f' + String(cl(Math.floor((t - c.t0) * 30 + 1e-6) + 1, 1, c.n)).padStart(4, '0') + '.jpg';
+// the panels for each layout are built once; each holds the incoming and the outgoing picture
+const stage = $('stage'), panels = C.secs.map((s, si) => s.boxes.map(([x, y, w, h]) => {
+  const d = document.createElement('div'); d.className = 'pn'; d.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;display:none`;
+  d.innerHTML = '<img class="old"><img class="new">' + (s.layout === 'trio' ? '<span class="tick"></span>' : '');
+  stage.appendChild(d); return d;
+}));
+const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]];      // a new clip pushes in from below, right, above, left in turn
+const SLIDE = 0.13;
+window.seek = async function (t) {
+  const endOn = t >= C.endAt;
+  $('end').style.display = endOn ? 'block' : 'none';
+  const si = Math.max(0, C.secs.findIndex(s => t < s.t1)), sec = C.secs[si === -1 ? C.secs.length - 1 : si], sidx = C.secs.indexOf(sec);
+  const sAge = t - sec.t0, jobs = [];
+  panels.forEach((ps, i) => ps.forEach(p => { p.style.display = i === sidx ? 'block' : 'none'; }));
+  panels[sidx].forEach((p, pi) => {
+    const mine = C.clips.filter(c => c.sec === sidx && c.panel === pi && c.t0 <= t + 1e-6);
+    const cur = mine[mine.length - 1], prev = mine[mine.length - 2];
+    const [x, y, w, h] = sec.boxes[pi], nw = p.querySelector('.new'), old = p.querySelector('.old');
+    // the layout arrives as a set: each panel pops in, a touch after the one before it
+    const pop = back((sAge - pi * 0.035) / 0.24);
+    p.style.transform = sidx === 0 ? 'none' : `scale(${0.9 + 0.1 * pop})`;
+    p.style.opacity = sidx === 0 ? 1 : cl((sAge - pi * 0.035) / 0.06);
+    if (!cur) { p.classList.add('empty'); nw.style.display = old.style.display = 'none'; const tk = p.querySelector('.tick'); if (tk) tk.style.display = 'none'; return; }
+    p.classList.remove('empty'); nw.style.display = 'block';
+    const age = t - cur.t0, k = ease(age / SLIDE), [dx, dy] = DIRS[cur.id % 4];
+    jobs.push(load(nw, frame(cur, t)));
+    const moving = prev && age < SLIDE;
+    nw.style.transform = moving ? `translate(${dx * w * (1 - k)}px,${dy * h * (1 - k)}px)` : 'none';
+    old.style.display = moving ? 'block' : 'none';
+    if (moving) { jobs.push(load(old, frame(prev, t))); old.style.transform = `translate(${-dx * w * k}px,${-dy * h * k}px)`; }
+    const tk = p.querySelector('.tick');           // strips: a line shows how long each one has been up
+    if (tk) { tk.style.display = 'block'; tk.style.transform = `scaleX(${cl((t - cur.t0) / (sec.t1 - cur.t0)).toFixed(4)})`; }
+  });
+  await Promise.all(jobs);
+  // the whole stage gives a small kick on every clip change
+  const last = C.clips.filter(c => c.t0 <= t + 1e-6).pop();
+  stage.style.transform = `scale(${(1 + 0.012 * Math.exp(-(t - last.t0) / 0.07)).toFixed(4)})`;
+  // headline
+  const cues = C.text.filter(c => c[0] <= t + 1e-6), on = kind => cues.filter(c => c[1] === kind);
+  const show = (id, v) => { $(id).style.display = v ? 'block' : 'none'; };
+  const hook = sidx === 0, run = sidx === 1, stackSec = sidx >= 2;
+  show('k1', hook && on('hook1').length); show('k2', hook && on('hook2').length); show('k3', hook && on('hook3').length);
+  if (hook) {
+    const out = ease((t - (sec.t1 - 0.2)) / 0.2), a = back((t - 0.1) / 0.3);
+    $('hdr').style.opacity = 1 - out; $('hdr').style.transform = `translateY(${-50 * out}px)`;
+    $('k1').textContent = C.text[0][2]; $('k1').style.transform = `translateY(${40 * (1 - a)}px)`; $('k1').style.opacity = cl((t - 0.1) / 0.1);
+    const c2 = on('hook2')[0]; if (c2) { $('k2').textContent = c2[2]; $('k2').style.transform = `scale(${1.5 - 0.5 * back((t - c2[0]) / 0.26)})`; }
+    const c3 = on('hook3')[0]; if (c3) { $('k3').firstChild.textContent = c3[2]; $('k3').style.transform = `scale(${0.6 + 0.4 * back((t - c3[0]) / 0.26)})`; }
+  } else { $('hdr').style.opacity = 1; $('hdr').style.transform = 'none'; }
+  show('kick', run); show('word', run);
+  if (run) {
+    const w = on('word').pop(), age = t - w[0];
+    $('word').innerHTML = w[2] + '<i>.</i>';
+    const size = w[2].length > 7 ? 168 : 236;
+    $('word').style.fontSize = size + 'px'; $('word').style.top = (118 + (236 - size) * 0.42) + 'px';
+    $('word').style.transform = `translateY(${70 * (1 - back(age / 0.2))}px) scale(${1.12 - 0.12 * ease(age / 0.2)})`;
+    $('word').style.opacity = cl(age / 0.05);
+    $('kick').style.opacity = cl(sAge / 0.2);
+  }
+  show('s1', stackSec); show('s2', stackSec);
+  if (stackSec) {
+    const mine = cues.filter(c => c[0] >= sec.t0 - 1e-6 && (c[1] === 'stack' || c[1] === 'stack2'));
+    const part = c => `<b style="transform:translateY(${(60 * (1 - back((t - c[0]) / 0.22))).toFixed(1)}px);opacity:${cl((t - c[0]) / 0.05).toFixed(2)}">${c[2]}</b>`;
+    $('s1').innerHTML = mine.filter(c => c[1] === 'stack').map(part).join(' ');
+    $('s2').innerHTML = mine.filter(c => c[1] === 'stack2').map(part).join(' ');
+  }
+  // progress: one segment per part of the reel
+  [...document.querySelectorAll('#bar b')].forEach((b, i) => { const s = C.secs[i]; b.style.transform = `scaleX(${cl((t - s.t0) / (s.t1 - s.t0)).toFixed(4)})`; });
+  // a flash when the layout changes and when the end card lands
+  let fl = sidx > 0 ? 0.7 * Math.exp(-sAge / 0.05) : 0;
+  if (endOn) fl = Math.max(fl, 0.9 * Math.exp(-(t - C.endAt) / 0.07));
+  $('flash').style.opacity = fl.toFixed(3);
+  if (endOn) {
+    const e = t - C.endAt, p = back(e / 0.35);
+    $('end').querySelector('svg').style.transform = `scale(${1.5 - 0.5 * p})`;
+    [['e1', 0.2], ['e2', 0.4], ['e3', 0.55], ['e4', 0.7]].forEach(([id, d]) => { const q = ease((e - d) / 0.35); $(id).style.opacity = q; $(id).style.transform = `translateY(${30 * (1 - q)}px)`; });
+    $('e3').style.scale = (1 + 0.08 * (t >= C.lastHit ? Math.exp(-(t - C.lastHit) / 0.09) : 0)).toFixed(4);
+  }
+};
+window.READY = document.fonts.ready.then(() => window.seek(0));
+</script></body></html>
