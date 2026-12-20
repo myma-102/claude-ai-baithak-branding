@@ -4,9 +4,9 @@
 // Self-contained: its own classes (c6-) so the earlier concepts stay untouched.
 // Next.js: add 'use client'. In production `hasUpcoming` comes from the sessions data; the preview
 // switch at the top exists only so both states can be reviewed.
-import React, { useRef, useState } from 'react';
-import { NEXT, SESSIONS, SESSION_PHOTOS, AUDIENCE, WAYS, PROGRAMS, PARTNERS, TEAM, FAQ, WALL_QUOTE, REGISTER_URL } from '../data';
-import { useTilt } from '../hooks';
+import React, { useEffect, useRef, useState } from 'react';
+import { NEXT, SESSIONS, SESSION_PHOTOS, STEPS, AUDIENCE, WAYS, PROGRAMS, PARTNERS, TEAM, FAQ, WALL_QUOTE, REGISTER_URL } from '../data';
+import { useTilt, useCountdown, pad } from '../hooks';
 import { Logo, RegisterLink, Countdown, Arrow } from '../ui';
 import { gsap, useGSAP, motion, unmask, settle, listIn, scrubTicker, OUT, prefersReduced, ScrollTrigger } from '../motion';
 
@@ -241,6 +241,184 @@ function Member({ m }) {
   );
 }
 
+/* ---------- Scroll pieces ---------- */
+
+// Height of anything stuck to the top of the viewport. On the real site that is 0 (the nav scrolls away);
+// in this review page it is the concept switcher.
+const stickyTop = () => { const sw = document.querySelector('.sw'); return sw ? sw.offsetHeight : 0; };
+
+// Space kept clear at the bottom of the screen for the session bar.
+const BAR_ROOM = 96;
+
+// Past sessions as one strip. With room and motion allowed, scrolling down moves the strip sideways (pinned);
+// otherwise it is an ordinary swipeable row.
+function Journey() {
+  const sec = useRef(null);
+  const [idx, setIdx] = useState(0);
+  const [pinned, setPinned] = useState(false);
+  const n = SESSIONS.length;
+  const show = (p) => {
+    const fill = sec.current && sec.current.querySelector('.c6-rail i');
+    if (fill) fill.style.transform = `scaleX(${(1 / n + (1 - 1 / n) * p).toFixed(4)})`;
+    setIdx(Math.round(p * (n - 1)));
+  };
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 961px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)', () => {
+      const view = sec.current.querySelector('.c6-cards-view'), track = sec.current.querySelector('.c6-cards');
+      const inner = sec.current.querySelector('.c6-journey-in');
+      // the strip holds in the middle of the screen while it moves
+      const dist = () => Math.max(0, track.scrollWidth - view.clientWidth + 28);
+      view.scrollLeft = 0;
+      setPinned(true);
+      gsap.to(track, {
+        x: () => -dist(), ease: 'none',
+        scrollTrigger: { trigger: inner, start: () => `top ${Math.round(stickyTop() + Math.max(16, (window.innerHeight - stickyTop() - BAR_ROOM - inner.offsetHeight) / 2))}px`, end: () => '+=' + dist(), pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true, onUpdate: (s) => show(s.progress) },
+      });
+      return () => { setPinned(false); show(0); };
+    });
+  }, { scope: sec });
+  const onScroll = (e) => {
+    const v = e.currentTarget, max = v.scrollWidth - v.clientWidth;
+    if (!pinned && max > 0) show(v.scrollLeft / max);
+  };
+  return (
+    <section className="c6-sec c6-journey" ref={sec}>
+      <div className="c6-journey-in">
+        <div className="c6-head">
+          <h2>What we have built so far</h2>
+          <p>Ten afternoons since May 2026, in rooms all over Karachi.</p>
+        </div>
+        <div className={'c6-cards-view' + (pinned ? ' is-pinned' : '')} tabIndex={pinned ? undefined : 0} role="region" aria-label="Past sessions, newest first" onScroll={onScroll}>
+          <div className="c6-cards">
+            {SESSIONS.map((s) => <SessionCard key={s.kind + s.title} s={s} />)}
+          </div>
+        </div>
+        <div className="c6-rail" aria-hidden="true">
+          <span><i /></span>
+          <b>{pad(idx + 1)} / {pad(n)}</b>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// "Who is in the room": the photo drifts inside its frame as it passes, and a marker follows the pointer down the list.
+function Who() {
+  const ind = useRef(null);
+  const on = useRef(false);
+  const to = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const li = e.currentTarget, v = { y: li.offsetTop, height: li.offsetHeight };
+    if (prefersReduced() || !on.current) { gsap.set(ind.current, v); gsap.to(ind.current, { opacity: 1, duration: 0.15, overwrite: true }); }
+    else gsap.to(ind.current, { ...v, opacity: 1, duration: 0.32, ease: OUT, overwrite: true });
+    on.current = true;
+  };
+  const off = () => { on.current = false; gsap.to(ind.current, { opacity: 0, duration: 0.15, overwrite: true }); };
+  return (
+    <section className="c6-sec c6-who">
+      <figure>
+        <div className="c6-who-frame">
+          <img src="img/who.jpg" alt="Everyone who came to Session 6, gathered at the front of a lecture hall at the University of Karachi" loading="lazy" />
+        </div>
+        <figcaption>Session 6, University of Karachi</figcaption>
+      </figure>
+      <div>
+        <h2>Who is in the room</h2>
+        <div className="c6-who-list" onPointerLeave={off}>
+          <span className="c6-who-ind" ref={ind} aria-hidden="true" />
+          <ul>
+            {AUDIENCE.map((a) => <li key={a.name} onPointerEnter={to}><b>{a.name}</b><span>{a.d}</span></li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// "How an afternoon goes": the photo stays put while the three parts scroll past it and swap it.
+const PARTS = [
+  { img: 'img/room.jpg', alt: 'Someone at the front screen, walking the room through what they built' },
+  { img: 'img/help.jpg', alt: 'People sitting on the floor with laptops open, working through it together' },
+  { img: 'img/hands.jpg', alt: 'A group at the front of the room with their hands in the air' },
+];
+function Afternoon() {
+  const sec = useRef(null);
+  const [live, setLive] = useState(false);
+  const [act, setAct] = useState([0, 0]); // [current, previous]
+  const go = (i) => setAct(([cur, prev]) => (cur === i ? [cur, prev] : [i, cur]));
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 961px)', () => {
+      setLive(true);
+      gsap.utils.toArray('.c6-step').forEach((el, i) => ScrollTrigger.create({ trigger: el, start: 'top 58%', end: 'bottom 58%', onToggle: (s) => s.isActive && go(i) }));
+      return () => setLive(false);
+    });
+    mm.add('(min-width: 961px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo('.c6-steps-fill', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.c6-steps', start: 'top 58%', end: 'bottom 58%', scrub: 0.4 } });
+    });
+  }, { scope: sec });
+  return (
+    <section className="c6-sec" ref={sec}>
+      <div className="c6-head">
+        <h2>How an afternoon goes</h2>
+        <p>Every session has the same three parts.</p>
+      </div>
+      <div className={'c6-story' + (live ? ' is-live' : '')}>
+        <div className="c6-story-pin">
+          <div className="c6-story-frame">
+            {PARTS.map((p, i) => <img key={p.img} src={p.img} alt={i === act[0] ? p.alt : ''} className={i === act[0] ? 'is-on' : i === act[1] ? 'is-prev' : ''} />)}
+          </div>
+          <span className="c6-story-n" aria-hidden="true">{act[0] + 1}</span>
+          <p className="c6-story-cap" aria-hidden="true">Part {act[0] + 1} of {STEPS.length} · {STEPS[act[0]].k}</p>
+        </div>
+        <div className="c6-steps">
+          <span className="c6-steps-fill" aria-hidden="true" />
+          <ol>
+          {STEPS.map((s, i) => (
+            <li key={s.k} className={'c6-step' + (i === act[0] ? ' is-on' : '')}>
+              <img className="c6-step-img" src={PARTS[i].img} alt={PARTS[i].alt} loading="lazy" />
+              <p className="c6-step-n">Part {i + 1}</p>
+              <h3><span className="c6-step-k">{s.k}</span><span className="c6-step-t">{s.t}</span></h3>
+              <p className="c6-step-d">{s.d}</p>
+            </li>
+          ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// A slim bar that keeps the next session (and the way to register) in reach while the page is being read.
+function SessionBar({ on, hasUpcoming }) {
+  const c = useCountdown(NEXT.iso);
+  const [closed, setClosed] = useState(false);
+  const [d, m] = NEXT.short.split(' ');
+  const s = (v, w) => `${v} ${w}${v === 1 ? '' : 's'}`;
+  return (
+    <aside className={'c6-bar' + (on && !closed ? ' is-on' : '')} aria-label={hasUpcoming ? 'Next session' : 'Next session date'}>
+      <span className="c6-bar-fill" aria-hidden="true" />
+      {hasUpcoming ? (
+        <>
+          <span className="c6-bar-date">{d} <em>{m}</em></span>
+          <p><b>{NEXT.title}<i> · {NEXT.day}, {NEXT.time}</i></b><span><i>{NEXT.venue} · starts in {s(c.days, 'day')}, {s(c.hours, 'hour')}</i><u>{NEXT.day.slice(0, 3)}, {NEXT.time}</u></span></p>
+          <RegisterLink className="c6-bar-cta">Register <Arrow /></RegisterLink>
+        </>
+      ) : (
+        <>
+          <span className="c6-bar-date">Soon</span>
+          <p><b>No date yet</b><span><i>New sessions are announced here first</i><u>Announced here first</u></span></p>
+          <a className="c6-bar-cta" href="https://ai-baithak.com/get-involved" target="_blank" rel="noreferrer">Tell me when <Arrow /></a>
+        </>
+      )}
+      <button type="button" className="c6-bar-x" onClick={() => setClosed(true)} aria-label="Hide this bar">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </aside>
+  );
+}
+
 export default function Final() {
   // Real rule: a session counts as upcoming until it has started.
   const scheduled = !!NEXT && new Date(NEXT.iso).getTime() > Date.now();
@@ -249,9 +427,26 @@ export default function Final() {
   const topics = SESSIONS.map((s) => s.title);
   const root = useRef(null);
   const switched = useRef(false);
+  const [barOn, setBarOn] = useState(false);
+  // sticky pieces sit below whatever is stuck to the top of the viewport
+  useEffect(() => {
+    const set = () => root.current && root.current.style.setProperty('--c6-top', stickyTop() + 'px');
+    set();
+    window.addEventListener('resize', set);
+    return () => window.removeEventListener('resize', set);
+  }, []);
   useGSAP(() => {
+    // the session bar is on from the first scroll past the wall until the closing band takes over
+    ScrollTrigger.create({ trigger: '.c6-ticker', start: 'top 70%', endTrigger: '.c6-close', end: 'top 82%', onToggle: (s) => setBarOn(s.isActive) });
+    // its top edge doubles as a reading-progress line (tied to the scroll position, so it stays on with reduced motion)
+    gsap.fromTo('.c6-bar-fill', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.3 } });
     motion(() => {
       scrubTicker('.c6-ticker div', '.c6-ticker');
+      // each section announces itself the same way: its heading unmasks once
+      gsap.utils.toArray('.c6-head h2, .c6-who h2, .c6-partners h2, .c6-close h2').forEach((h) => unmask(h, { duration: 0.75, scrollTrigger: { trigger: h, start: 'top 90%', once: true } }));
+      // the group photo drifts inside its frame while it crosses the screen
+      gsap.fromTo('.c6-who-frame img', { yPercent: -6, scale: 1.14 }, { yPercent: 6, scale: 1.14, ease: 'none', scrollTrigger: { trigger: '.c6-who-frame', start: 'top bottom', end: 'bottom top', scrub: true } });
+      listIn('.c6-step', '.c6-steps', { y: 0, x: 30, clearProps: 'transform,opacity' });
       listIn('.c6-card', '.c6-cards', { y: 60, rotation: (i) => (i % 2 ? 2.5 : -2.5) });
       gsap.from('.c6-who figure', { rotation: -8, y: 50, opacity: 0, duration: 0.8, ease: OUT, clearProps: 'transform,opacity', scrollTrigger: { trigger: '.c6-who', start: 'top 82%', once: true } });
       listIn('.c6-who li', '.c6-who', { y: 0, x: 40 });
@@ -261,6 +456,7 @@ export default function Final() {
       listIn('.c6-partners li', '.c6-partners ul', { y: 0, scale: 0.86, duration: 0.45 });
       listIn('.c6-ways a', '.c6-ways');
     });
+    ScrollTrigger.sort();
   }, { scope: root });
   // Switching between "session scheduled" and "none" swaps the hero; a short settle makes the swap legible.
   useGSAP(() => {
@@ -301,28 +497,11 @@ export default function Final() {
         <div>{[...topics, ...topics].map((t, i) => <span key={i}>{t}</span>)}</div>
       </div>
 
-      <section className="c6-sec">
-        <div className="c6-head">
-          <h2>What we have built so far</h2>
-          <p>Ten afternoons since May 2026, in rooms all over Karachi.</p>
-        </div>
-        <div className="c6-cards">
-          {SESSIONS.map((s) => <SessionCard key={s.kind + s.title} s={s} />)}
-        </div>
-      </section>
+      <Journey />
 
-      <section className="c6-sec c6-who">
-        <figure>
-          <img src="img/who.jpg" alt="Everyone who came to Session 6, gathered at the front of a lecture hall at the University of Karachi" loading="lazy" />
-          <figcaption>Session 6, University of Karachi</figcaption>
-        </figure>
-        <div>
-          <h2>Who is in the room</h2>
-          <ul>
-            {AUDIENCE.map((a) => <li key={a.name}><b>{a.name}</b><span>{a.d}</span></li>)}
-          </ul>
-        </div>
-      </section>
+      <Who />
+
+      <Afternoon />
 
       <section className="c6-sec">
         <div className="c6-head">
@@ -419,6 +598,8 @@ export default function Final() {
         </nav>
         <p>A free, in-person AI community in Karachi.</p>
       </footer>
+
+      <SessionBar on={barOn} hasUpcoming={hasUpcoming} />
     </div>
   );
 }

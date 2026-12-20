@@ -15,9 +15,10 @@ const CONCEPTS = [
   { id: 'terminal', name: 'Type it, build it', C: Terminal, note: 'The terminal boots line by line. Tap a chip or type a request and the preview wipes in with the answer.' },
   { id: 'together', name: 'Come. Build. Together.', C: Together, note: 'Particle headline as before. Scroll down: the tiles come together and the closing line lights up word by word.' },
   { id: 'pass', name: 'Your pass', C: Pass, note: 'The pass prints itself on load. Pick a cushion and the spot stamps onto the pass; tilt it and turn it over.' },
-  { id: 'final', name: 'Ideas wall + session', C: Final, note: 'The combined design, with motion. Use the dark preview bar to switch states, open the questions, and scroll to the team.' },
+  { id: 'final', name: 'Ideas wall + session', C: Final, note: 'Scroll: the sessions strip moves sideways, the afternoon photo swaps as you read, and a slim session bar follows you. Drag the wall notes and hover the “who is in the room” list.' },
 ];
-const fromHash = () => Math.max(0, CONCEPTS.findIndex((c) => '#' + c.id === window.location.hash));
+// Concept 6 is the one being worked on, so it opens first; the others stay one tab away.
+const fromHash = () => { const i = CONCEPTS.findIndex((c) => '#' + c.id === window.location.hash); return i < 0 ? CONCEPTS.length - 1 : i; };
 
 function App() {
   const [i, setI] = useState(fromHash);
