@@ -5,6 +5,7 @@
 // Next.js: add 'use client'. In production `hasUpcoming` comes from the sessions data; the preview
 // switch at the top exists only so both states can be reviewed.
 import React, { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
 import { NEXT, SESSIONS, SESSION_PHOTOS, STEPS, AUDIENCE, WAYS, PROGRAMS, PARTNERS, TEAM, FAQ, WALL_QUOTE, REGISTER_URL } from '../data';
 import { useTilt, useCountdown, pad } from '../hooks';
 import { Logo, RegisterLink, Countdown, Arrow } from '../ui';
@@ -15,11 +16,11 @@ const drop = (i, el) => -Math.min(44, Math.max(0, el.offsetTop - 24));
 
 /* ---------- Background: particles drifting in space ---------- */
 
-// A fixed canvas behind the whole page. Small dots drift at different depths, slide a little as the page
-// scrolls, and move out of the pointer's way before easing back. With reduced motion they are drawn once and stay still.
-function Space() {
+// Fallback for browsers without WebGL: a flat field of drifting dots that move out of the pointer's way.
+function Dots({ night }) {
   const ref = useRef(null);
   useEffect(() => {
+    const base = night ? '244,239,228' : '13,13,13';
     const cv = ref.current, ctx = cv.getContext('2d');
     const still = prefersReduced();
     const R = 150; // reach of the pointer, px
@@ -41,7 +42,7 @@ function Space() {
         const tw = still ? 1 : 0.82 + 0.18 * Math.sin(time * 0.9 + p.ph);
         const warm = p.hot || near > 0.25;
         const a = (warm ? 0.45 + p.z * 0.35 : 0.1 + p.z * 0.2) * tw + near * 0.3;
-        ctx.fillStyle = warm ? `rgba(247,148,29,${Math.min(1, a).toFixed(3)})` : `rgba(13,13,13,${a.toFixed(3)})`;
+        ctx.fillStyle = warm ? `rgba(247,148,29,${Math.min(1, a).toFixed(3)})` : `rgba(${base},${a.toFixed(3)})`;
         const r = p.r * (1 + near * 0.7);
         if (p.sq) { ctx.save(); ctx.translate(x, y); ctx.rotate(0.785); ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore(); }
         else { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
@@ -92,7 +93,163 @@ function Space() {
       window.removeEventListener('pointerup', lift);
       document.documentElement.removeEventListener('pointerleave', out);
     };
-  }, []);
+  }, [night]);
+  return <canvas className="c6-space" ref={ref} aria-hidden="true" />;
+}
+
+// The background: a sphere of several thousand glowing points (three.js) hanging behind the page, with loose
+// dust around it. It turns slowly and leans toward the pointer, the points near the pointer are pushed aside
+// and light up, and as the page scrolls the sphere opens out into a field of particles behind the content.
+// With reduced motion one still frame is drawn. On the real site: a client component, three imported from npm.
+const SPACE_VERT = `
+uniform float uTime, uPx, uSpread, uReach, uPush, uOn, uAspect;
+uniform vec2 uMouse;
+attribute float aSize, aSeed, aDust, aTint;
+varying float vA, vHot, vTint;
+void main() {
+  vec3 p = position * mix(uSpread, 1.0 + (uSpread - 1.0) * 0.4, aDust);
+  p += normalize(position) * sin(uTime * 0.6 + aSeed * 6.2832) * 0.035;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  vec4 clip = projectionMatrix * mv;
+  vec2 ndc = clip.xy / clip.w;
+  vec2 d = ndc - uMouse; d.x *= uAspect;
+  float dist = length(d);
+  float f = (1.0 - smoothstep(0.0, uReach, dist)) * uOn;
+  vec2 dir = dist > 0.0001 ? d / dist : vec2(0.0);
+  dir.x /= uAspect;
+  ndc += dir * f * uPush;
+  gl_Position = vec4(ndc * clip.w, clip.z, clip.w);
+  float tw = 0.72 + 0.28 * sin(uTime * (0.7 + aSeed) + aSeed * 40.0);
+  gl_PointSize = clamp(aSize * uPx * (6.0 / -mv.z) * (1.0 + f * 0.9), 1.0, 15.0 * uPx);
+  float far = clamp((-mv.z - 3.2) / 6.0, 0.0, 1.0);
+  vA = mix(1.0, 0.4, far) * tw;
+  vHot = f; vTint = aTint;
+}`;
+const SPACE_FRAG = `
+precision mediump float;
+uniform vec3 uColA, uColB, uColHot;
+uniform float uAlpha;
+varying float vA, vHot, vTint;
+void main() {
+  float d = length(gl_PointCoord - 0.5);
+  float a = smoothstep(0.5, 0.1, d);
+  vec3 col = mix(mix(uColA, uColB, vTint), uColHot, vHot);
+  gl_FragColor = vec4(col, a * vA * uAlpha * (1.0 + vHot * 0.6));
+}`;
+const SPACE_LOOK = {
+  night: { a: 0xd9a441, b: 0xf7941d, hot: 0xfff1c9, alpha: 0.95, blend: 'AdditiveBlending' },
+  paper: { a: 0x0d0d0d, b: 0xf7941d, hot: 0xf7941d, alpha: 0.5, blend: 'NormalBlending' },
+};
+function Space({ night }) {
+  const ref = useRef(null);
+  const look = useRef(null);
+  const [flat, setFlat] = useState(false);
+  useEffect(() => {
+    if (flat) return undefined;
+    const cv = ref.current;
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: false }); } catch (e) { setFlat(true); return undefined; }
+    const still = prefersReduced();
+    const small = window.innerWidth < 760;
+    const N = small ? 3200 : 6800, DUST = small ? 500 : 1100, total = N + DUST;
+    const pos = new Float32Array(total * 3), size = new Float32Array(total), seed = new Float32Array(total), dust = new Float32Array(total), tint = new Float32Array(total);
+    for (let i = 0; i < total; i++) {
+      // a random direction; most points sit on the shell, some fill the inside, the rest is loose dust outside
+      const u = Math.random() * 2 - 1, th = Math.random() * 6.2832, s = Math.sqrt(1 - u * u);
+      const isDust = i >= N;
+      const r = isDust ? 1.12 + Math.random() * 1.9 : Math.random() < 0.78 ? 0.97 + Math.random() * 0.06 : Math.cbrt(Math.random());
+      pos[i * 3] = s * Math.cos(th) * r; pos[i * 3 + 1] = u * r; pos[i * 3 + 2] = s * Math.sin(th) * r;
+      const big = Math.random();
+      size[i] = big > 0.93 ? 5 + Math.random() * 5 : big > 0.6 ? 2.4 + Math.random() * 2 : 1.2 + Math.random() * 1.3;
+      seed[i] = Math.random(); dust[i] = isDust ? 1 : 0; tint[i] = Math.random() < 0.22 ? 1 : 0;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+    geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+    geo.setAttribute('aDust', new THREE.BufferAttribute(dust, 1));
+    geo.setAttribute('aTint', new THREE.BufferAttribute(tint, 1));
+    const uni = {
+      uTime: { value: 0 }, uPx: { value: 1 }, uSpread: { value: 1 }, uReach: { value: 0.34 }, uPush: { value: 0.16 }, uOn: { value: 0 }, uAspect: { value: 1 },
+      uMouse: { value: new THREE.Vector2(0, 0) }, uAlpha: { value: 1 },
+      uColA: { value: new THREE.Color() }, uColB: { value: new THREE.Color() }, uColHot: { value: new THREE.Color() },
+    };
+    const mat = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: SPACE_VERT, fragmentShader: SPACE_FRAG, transparent: true, depthTest: false, depthWrite: false });
+    const cloud = new THREE.Points(geo, mat);
+    cloud.frustumCulled = false;
+    const scene = new THREE.Scene();
+    scene.add(cloud);
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+    camera.position.z = 6;
+    renderer.setClearColor(0x000000, 0);
+    let w = 0, h = 0, worldW = 1, radius = 1, baseAlpha = 1;
+    const ptr = { x: 0, y: 0, tx: 0, ty: 0, on: 0, ton: 0 };
+    let open = 0; // 0 = a sphere behind the hero, 1 = opened out into a field
+    const paint = (name) => {
+      const k = SPACE_LOOK[name];
+      uni.uColA.value.setHex(k.a); uni.uColB.value.setHex(k.b); uni.uColHot.value.setHex(k.hot);
+      mat.blending = THREE[k.blend]; mat.needsUpdate = true; baseAlpha = k.alpha;
+    };
+    const frame = (time) => {
+      const k = open * open * (3 - 2 * open);
+      uni.uTime.value = time;
+      uni.uSpread.value = 1 + k * 0.75;
+      uni.uAlpha.value = baseAlpha * (1 - k * 0.3);
+      uni.uMouse.value.set(ptr.x, ptr.y);
+      uni.uOn.value = ptr.on;
+      // behind the pass or the wall while the hero is on screen, centred once it opens out
+      cloud.position.x = (w >= 961 ? worldW * 0.21 : 0) * (1 - k);
+      cloud.scale.setScalar(radius);
+      cloud.rotation.y = time * 0.045 + ptr.x * 0.5 + k * 0.9;
+      cloud.rotation.x = -ptr.y * 0.32 + k * 0.5;
+      renderer.render(scene, camera);
+    };
+    const size2 = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = window.innerWidth; h = window.innerHeight;
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      const worldH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
+      worldW = worldH * camera.aspect;
+      radius = Math.min(worldH * 0.4, worldW * 0.42);
+      uni.uAspect.value = camera.aspect;
+      uni.uPx.value = dpr * Math.max(0.75, Math.min(1.25, h / 860));
+      if (still) frame(0);
+    };
+    look.current = (name) => { paint(name); if (still) frame(0); };
+    paint(night ? 'night' : 'paper');
+    size2();
+    window.addEventListener('resize', size2);
+    if (still) return () => { window.removeEventListener('resize', size2); geo.dispose(); mat.dispose(); renderer.dispose(); };
+    const tick = (time, delta) => {
+      const e = 1 - Math.exp(-Math.min(50, delta) / 180);
+      ptr.x += (ptr.tx - ptr.x) * e; ptr.y += (ptr.ty - ptr.y) * e; ptr.on += (ptr.ton - ptr.on) * e;
+      const target = Math.min(1, window.scrollY / (h * 1.1));
+      open += (target - open) * (1 - Math.exp(-Math.min(50, delta) / 260));
+      frame(time);
+    };
+    const move = (ev) => { ptr.tx = (ev.clientX / w) * 2 - 1; ptr.ty = 1 - (ev.clientY / h) * 2; ptr.ton = 1; };
+    const out = () => { ptr.ton = 0; };
+    const lift = (ev) => { if (ev.pointerType !== 'mouse') out(); };
+    gsap.ticker.add(tick);
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerdown', move, { passive: true });
+    window.addEventListener('pointerup', lift, { passive: true });
+    document.documentElement.addEventListener('pointerleave', out);
+    return () => {
+      gsap.ticker.remove(tick);
+      window.removeEventListener('resize', size2);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerdown', move);
+      window.removeEventListener('pointerup', lift);
+      document.documentElement.removeEventListener('pointerleave', out);
+      geo.dispose(); mat.dispose(); renderer.dispose();
+    };
+  }, [flat]);
+  // the theme can change without rebuilding the scene
+  useEffect(() => { if (look.current) look.current(night ? 'night' : 'paper'); }, [night]);
+  if (flat) return <Dots night={night} />;
   return <canvas className="c6-space" ref={ref} aria-hidden="true" />;
 }
 
@@ -571,6 +728,7 @@ export default function Final() {
   const root = useRef(null);
   const switched = useRef(false);
   const [barOn, setBarOn] = useState(false);
+  const [night, setNight] = useState(true);
   // sticky pieces sit below whatever is stuck to the top of the viewport
   useEffect(() => {
     const set = () => root.current && root.current.style.setProperty('--c6-top', stickyTop() + 'px');
@@ -615,12 +773,15 @@ export default function Final() {
     gsap.from(d.querySelector('p'), { height: 0, opacity: 0, duration: 0.34, ease: 'power2.out', clearProps: 'height,opacity' });
   };
   return (
-    <div className="c6" ref={root}>
-      <Space />
+    <div className={'c6' + (night ? ' is-night' : '')} ref={root}>
+      <Space night={night} />
       <div className="c6-preview" role="group" aria-label="Design preview: is a session scheduled?">
         <span>Preview only, not part of the page:</span>
         <button type="button" aria-pressed={hasUpcoming} onClick={() => setPreview('on')}>Session scheduled</button>
         <button type="button" aria-pressed={!hasUpcoming} onClick={() => setPreview('off')}>No session scheduled</button>
+        <span className="c6-preview-gap">Look:</span>
+        <button type="button" aria-pressed={night} onClick={() => setNight(true)}>Night</button>
+        <button type="button" aria-pressed={!night} onClick={() => setNight(false)}>Paper</button>
       </div>
 
       <header className="c6-nav">

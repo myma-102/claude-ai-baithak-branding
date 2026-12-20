@@ -15,7 +15,7 @@ const CONCEPTS = [
   { id: 'terminal', name: 'Type it, build it', C: Terminal, note: 'The terminal boots line by line. Tap a chip or type a request and the preview wipes in with the answer.' },
   { id: 'together', name: 'Come. Build. Together.', C: Together, note: 'Particle headline as before. Scroll down: the tiles come together and the closing line lights up word by word.' },
   { id: 'pass', name: 'Your pass', C: Pass, note: 'The pass prints itself on load. Pick a cushion and the spot stamps onto the pass; tilt it and turn it over.' },
-  { id: 'final', name: 'Ideas wall + session', C: Final, note: 'Move the pointer: the background particles drift out of its way and the hero shadows follow it. Drag the pass to spin it. Then scroll: the sessions strip moves sideways and the afternoon photo swaps as you read.' },
+  { id: 'final', name: 'Ideas wall + session', C: Final, note: 'Move the pointer across the particle sphere: the points part around it and light up, and the sphere leans toward you. Scroll and it opens out behind the page. “Look” in the dark bar switches between Night and Paper.' },
 ];
 // Concept 6 is the one being worked on, so it opens first; the others stay one tab away.
 const fromHash = () => { const i = CONCEPTS.findIndex((c) => '#' + c.id === window.location.hash); return i < 0 ? CONCEPTS.length - 1 : i; };
