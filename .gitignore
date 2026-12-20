@@ -47,3 +47,7 @@ work/web/home-concepts-gsap/dist/
 # Team poster: portraits of real people and rendered outputs stay out of the public repo
 work/posters/*/media/
 work/posters/*/out/
+
+# Every reel: footage frames and rendered outputs stay out of the public repo
+work/video/*/media/
+work/video/*/out/
