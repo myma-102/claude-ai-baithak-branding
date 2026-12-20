@@ -13,6 +13,112 @@ import { gsap, useGSAP, motion, unmask, settle, listIn, scrubTicker, OUT, prefer
 // a note never starts above the board: its fall is capped by the room above it (tape, scale and tilt included)
 const drop = (i, el) => -Math.min(44, Math.max(0, el.offsetTop - 24));
 
+/* ---------- Background: particles drifting in space ---------- */
+
+// A fixed canvas behind the whole page. Small dots drift at different depths, slide a little as the page
+// scrolls, and move out of the pointer's way before easing back. With reduced motion they are drawn once and stay still.
+function Space() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const cv = ref.current, ctx = cv.getContext('2d');
+    const still = prefersReduced();
+    const R = 150; // reach of the pointer, px
+    let w = 0, h = 0, parts = [], lastY = window.scrollY;
+    const ptr = { x: 0, y: 0, on: false };
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const make = () => {
+      const n = Math.round(Math.min(120, Math.max(34, (w * h) / 15000)));
+      parts = Array.from({ length: n }, () => {
+        const z = rnd(0.25, 1); // depth: far ones are smaller, fainter and slower
+        return { x: rnd(0, w), y: rnd(0, h), z, vx: rnd(-9, 9) * z, vy: rnd(-7, 7) * z, r: 0.7 + z * 1.7, hot: Math.random() < 0.16, sq: Math.random() < 0.12, ph: rnd(0, 6.28), ox: 0, oy: 0, px: 0, py: 0 };
+      });
+    };
+    const draw = (time) => {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of parts) {
+        const x = p.x + p.ox, y = p.y + p.oy;
+        const near = ptr.on ? Math.max(0, 1 - Math.hypot(x - ptr.x, y - ptr.y) / R) : 0;
+        const tw = still ? 1 : 0.82 + 0.18 * Math.sin(time * 0.9 + p.ph);
+        const warm = p.hot || near > 0.25;
+        const a = (warm ? 0.45 + p.z * 0.35 : 0.1 + p.z * 0.2) * tw + near * 0.3;
+        ctx.fillStyle = warm ? `rgba(247,148,29,${Math.min(1, a).toFixed(3)})` : `rgba(13,13,13,${a.toFixed(3)})`;
+        const r = p.r * (1 + near * 0.7);
+        if (p.sq) { ctx.save(); ctx.translate(x, y); ctx.rotate(0.785); ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore(); }
+        else { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
+      }
+    };
+    const size = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = window.innerWidth; h = window.innerHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      make();
+      draw(0);
+    };
+    size();
+    window.addEventListener('resize', size);
+    if (still) return () => window.removeEventListener('resize', size);
+    const tick = (time, delta) => {
+      const dt = Math.min(0.05, delta / 1000);
+      const sy = window.scrollY, ds = sy - lastY; lastY = sy;
+      for (const p of parts) {
+        p.x += p.vx * dt; p.y += p.vy * dt - ds * p.z * 0.14;
+        if (p.x < -20) p.x += w + 40; else if (p.x > w + 20) p.x -= w + 40;
+        if (p.y < -20) p.y += h + 40; else if (p.y > h + 20) p.y -= h + 40;
+        if (ptr.on) {
+          const dx = p.x + p.ox - ptr.x, dy = p.y + p.oy - ptr.y, d = Math.hypot(dx, dy) || 1;
+          if (d < R) { const f = (1 - d / R) ** 2 * 1500 * p.z; p.px += (dx / d) * f * dt; p.py += (dy / d) * f * dt; }
+        }
+        // a soft spring brings each dot back to its own path
+        p.px += -p.ox * 7 * dt; p.py += -p.oy * 7 * dt;
+        const damp = Math.exp(-3.6 * dt); p.px *= damp; p.py *= damp;
+        p.ox += p.px * dt; p.oy += p.py * dt;
+      }
+      draw(time);
+    };
+    const move = (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; };
+    const out = () => { ptr.on = false; };
+    gsap.ticker.add(tick);
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerdown', move, { passive: true });
+    const lift = (e) => { if (e.pointerType !== 'mouse') out(); }; // a finger that lifts is gone; a mouse is still there
+    window.addEventListener('pointerup', lift, { passive: true });
+    document.documentElement.addEventListener('pointerleave', out);
+    return () => {
+      gsap.ticker.remove(tick);
+      window.removeEventListener('resize', size);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerdown', move);
+      window.removeEventListener('pointerup', lift);
+      document.documentElement.removeEventListener('pointerleave', out);
+    };
+  }, []);
+  return <canvas className="c6-space" ref={ref} aria-hidden="true" />;
+}
+
+// The pointer acts as the lamp: the hard poster shadows of the chosen elements fall away from it,
+// and return to the usual bottom-right when the pointer leaves. Mouse only, and not with reduced motion.
+function useLamp(scope, selector) {
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+      const root = scope.current;
+      // looked up on each move: the headline element is replaced when the hero changes state
+      const els = () => gsap.utils.toArray(selector, root);
+      const move = (e) => els().forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const dx = r.left + r.width / 2 - e.clientX, dy = r.top + r.height / 2 - e.clientY, d = Math.hypot(dx, dy) || 1;
+        const k = (Math.min(1, d / 180) * 1.414) / d; // same length as the resting shadow, shorter right under the pointer
+        gsap.to(el, { '--lx': dx * k, '--ly': dy * k, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
+      });
+      const leave = () => gsap.to(els(), { '--lx': 1, '--ly': 1, duration: 0.6, ease: 'power3.out', overwrite: 'auto' });
+      root.addEventListener('pointermove', move);
+      root.addEventListener('pointerleave', leave);
+      return () => { root.removeEventListener('pointermove', move); root.removeEventListener('pointerleave', leave); };
+    });
+  }, { scope });
+}
+
 const START_NOTES = [
   { id: 1, x: 4, y: 4, r: -4, c: 'y', t: WALL_QUOTE, by: 'left on the wall after a session' },
   { id: 2, x: 60, y: 4, r: 3, c: 'o', t: 'An app that reads my lecture slides and quizzes me before exams.', by: 'example idea' },
@@ -23,11 +129,37 @@ const START_NOTES = [
 
 /* ---------- 1. Session hero (only when a session is scheduled) ---------- */
 
-function SessionPass({ name, flipped, onFlip }) {
+function SessionPass({ name, turn, onTurn }) {
   const tilt = useTilt(12);
+  const drag = useRef(null);
+  const skip = useRef(false);
+  const flipped = Math.abs(turn) % 2 === 1;
+  // Drag sideways to spin the pass by hand; let go past a quarter turn and it settles on the other side.
+  const down = (e) => { drag.current = { x: e.clientX, moved: false }; };
+  const move = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x, el = e.currentTarget;
+    if (!d.moved && Math.abs(dx) > 6) { d.moved = true; el.setPointerCapture(e.pointerId); el.classList.add('is-dragging'); }
+    if (d.moved) el.style.setProperty('--spin', (dx * 0.6).toFixed(1) + 'deg');
+  };
+  const up = (e) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d || !d.moved) return;
+    const el = e.currentTarget, deg = (e.clientX - d.x) * 0.6;
+    el.classList.remove('is-dragging');
+    el.style.setProperty('--spin', '0deg');
+    skip.current = true; // the click that follows a drag is not a "turn over"
+    setTimeout(() => { skip.current = false; }, 0);
+    if (Math.abs(deg) > 70) onTurn(deg > 0 ? 1 : -1);
+  };
+  const click = () => { if (!skip.current) onTurn(1); };
   return (
+    <div className="c6-passcol">
+    <div className="c6-drift">
     <div className="c6-stage" {...tilt}>
-      <button type="button" className={'c6-pass' + (flipped ? ' is-flipped' : '')} onClick={onFlip} aria-label={flipped ? 'Pass, back side. Activate to turn it over.' : 'Pass, front side. Activate to turn it over.'}>
+      <button type="button" className="c6-pass" style={{ '--turn': turn }} onClick={click} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label={flipped ? 'Pass, back side. Activate to turn it over.' : 'Pass, front side. Activate to turn it over.'}>
         <span className="c6-face c6-front">
           <span className="c6-pass-top">
             <Logo className="c6-pass-logo" label="" />
@@ -57,12 +189,15 @@ function SessionPass({ name, flipped, onFlip }) {
         </span>
       </button>
     </div>
+    </div>
+    <p className="c6-pass-hint" aria-hidden="true">Drag to spin<span> · the shadows follow your pointer</span></p>
+    </div>
   );
 }
 
 function SessionHero() {
   const [name, setName] = useState('');
-  const [flipped, setFlipped] = useState(false);
+  const [turn, setTurn] = useState(0);
   const [d, m] = NEXT.short.split(' ');
   const hero = useRef(null);
   // Authored moment: the pass is "printed" onto the page, then taped down; the date unmasks beside it.
@@ -71,9 +206,15 @@ function SessionHero() {
       // the clip leaves room for the hard shadow, so the shadow prints with the pass and clearing the clip changes nothing
       gsap.fromTo('.c6-stage', { clipPath: 'inset(-24px -24px 100% -24px)', yPercent: -8 }, { clipPath: 'inset(-24px -24px -24px -24px)', yPercent: 0, duration: 0.9, ease: OUT, delay: 0.05, clearProps: 'clipPath,transform' });
       unmask('.c6-date, .c6-session-name');
-      settle('.c6-session-topic, .c6-facts, .c6-count, .c6-nameform, .c6-row', { delay: 0.1 });
+      settle('.c6-session-topic, .c6-facts, .c6-count, .c6-nameform, .c6-row, .c6-pass-hint', { delay: 0.1 });
+    });
+    // leaving the hero, the pass drifts down and leans as if the page were sliding out from under it (side-by-side layout only)
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 961px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo('.c6-drift', { y: 0, rotation: 0 }, { y: 36, rotation: 4, ease: 'none', immediateRender: false, scrollTrigger: { trigger: hero.current, start: 0, end: () => hero.current.offsetTop + hero.current.offsetHeight, scrub: 0.4, invalidateOnRefresh: true } });
     });
   }, { scope: hero });
+  useLamp(hero, '.c6-date em, .c6-pass');
   return (
     <section className="c6-session" ref={hero}>
       <div className="c6-session-copy">
@@ -92,10 +233,10 @@ function SessionHero() {
         </form>
         <div className="c6-row">
           <RegisterLink className="c6-btn c6-btn--big">Register for a seat <Arrow /></RegisterLink>
-          <button type="button" className="c6-btn c6-btn--ghost" onClick={() => setFlipped((f) => !f)}>Turn the pass over</button>
+          <button type="button" className="c6-btn c6-btn--ghost" onClick={() => setTurn((n) => n + 1)}>Turn the pass over</button>
         </div>
       </div>
-      <SessionPass name={name} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
+      <SessionPass name={name} turn={turn} onTurn={(d) => setTurn((n) => n + d)} />
     </section>
   );
 }
@@ -187,8 +328,10 @@ function IdeasWall() {
 
 function WallHero({ lead }) {
   const H = lead ? 'h1' : 'h2';
+  const sec = useRef(null);
+  useLamp(sec, '.c6-shout em, .c6-wall');
   return (
-    <section className={'c6-wallhero' + (lead ? ' is-lead' : '')}>
+    <section className={'c6-wallhero' + (lead ? ' is-lead' : '')} ref={sec}>
       <div className="c6-wallhero-copy">
         <p className="c6-tag">Karachi · every few weeks · free</p>
         <H className="c6-shout">Don’t learn<br />AI <em>alone.</em></H>
@@ -473,6 +616,7 @@ export default function Final() {
   };
   return (
     <div className="c6" ref={root}>
+      <Space />
       <div className="c6-preview" role="group" aria-label="Design preview: is a session scheduled?">
         <span>Preview only, not part of the page:</span>
         <button type="button" aria-pressed={hasUpcoming} onClick={() => setPreview('on')}>Session scheduled</button>
