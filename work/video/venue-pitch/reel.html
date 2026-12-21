@@ -68,8 +68,11 @@ window.seek = async function (t) {
   if (s.fin !== 'push' || !underOn) under.style.transform = 'none';
   $('black').style.opacity = black.toFixed(3);
   let fl = s.flash ? s.flash * Math.exp(-age / 0.06) : 0;
-  // the end card answers the last hit of the track with a small pulse
-  if (t >= C.endAt) main.style.transform = age < IN ? tr : `scale(${(1 + 0.035 * (t >= C.lastHit ? Math.exp(-(t - C.lastHit) / 0.12) : 0)).toFixed(4)})`;
+  // the end card answers the track's accents with a small pulse
+  if (t >= C.endAt && age >= IN) {
+    const hit = C.pulses.filter(x => x <= t).pop();
+    main.style.transform = `scale(${(1 + (hit === undefined ? 0 : 0.035 * Math.exp(-(t - hit) / 0.12))).toFixed(4)})`;
+  }
   $('flash').style.opacity = fl.toFixed(3);
 };
 window.READY = window.seek(0);
