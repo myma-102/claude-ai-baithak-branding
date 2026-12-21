@@ -1,5 +1,5 @@
 // node render.js stills        -> out/stills/NNN.jpg (quarter size, a few per shot)
-// node render.js video [q=97]  -> out/frames/f00000.jpg ... (1080x1920, 30 fps)
+// node render.js video [q=97]  -> out/frames/f00000.jpg ... (1080x1920, 30 fps);  `video png` writes lossless PNG frames
 // node render.js at 12.5 0.9   -> out/at-12.50.jpg (one frame at the given second, optional scale)
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 (async () => {
@@ -20,7 +20,8 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   } else {
     const dir = path.join(out, 'frames'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     const total = Math.round(info.dur * 30);
-    for (let i = 0; i < total; i++) { await p.evaluate(t => window.seek(t), i / 30); await p.screenshot({ path: path.join(dir, 'f' + String(i).padStart(5, '0') + '.jpg'), type: 'jpeg', quality: +a }); }
+    const png = a === 'png';       // lossless frames for the master; a number gives JPEG at that quality
+    for (let i = 0; i < total; i++) { await p.evaluate(t => window.seek(t), i / 30); await p.screenshot(png ? { path: path.join(dir, 'f' + String(i).padStart(5, '0') + '.png'), type: 'png' } : { path: path.join(dir, 'f' + String(i).padStart(5, '0') + '.jpg'), type: 'jpeg', quality: +a }); }
     console.log('frames', total, errs.slice(0, 5));
   }
   await b.close();
