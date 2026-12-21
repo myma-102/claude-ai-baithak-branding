@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>AI Baithak reel: host our next session (re-cut)</title>
+<script src="media/cut.js"></script>
+<style>
+/* 1080 x 1920, 30 fps. window.seek(t) draws the frame for second t; render.js screenshots every frame.
+   Frames come from the original reel and are shown 1:1; only the few frames either side of a cut are moved. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage img{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block;will-change:transform,filter}
+#flash,#black{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0;pointer-events:none}
+#flash{background:#fff}#black{background:#000}
+</style></head><body>
+<div id="stage"><img id="under"><img id="main"></div>
+<div id="black"></div><div id="flash"></div>
+<script>
+const C = window.CUT, $ = id => document.getElementById(id);
+window.DURATION = C.dur; window.SHOTS = C.shots;
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => 1 - Math.pow(1 - cl(x), 3), easeIn = x => Math.pow(cl(x), 2.2);
+function load(img, src) {
+  if (img.dataset.src === src) return Promise.resolve();
+  img.dataset.src = src; img.src = src;
+  return img.decode().catch(() => new Promise(r => { img.onload = img.onerror = r; }));
+}
+const file = n => 'media/fr/f' + String(n + 1).padStart(5, '0') + '.jpg';
+const frameOf = (s, t) => Math.min(s.fmax, s.f0 + Math.floor((t - s.t0) * 30 + 1e-6));
+const OUT = 0.1, IN = 0.2;          // seconds a shot spends leaving and arriving
+// how a shot leaves: p runs 0 -> 1 over its last frames
+const LEAVE = {
+  zoom: p => [`scale(${1 + 0.55 * p})`, 16 * p],
+  whipL: p => [`translateX(${-150 * p}px) scale(${1 + 0.3 * p})`, 14 * p],
+  whipR: p => [`translateX(${150 * p}px) scale(${1 + 0.3 * p})`, 14 * p],
+  whipU: p => [`translateY(${-260 * p}px) scale(${1 + 0.3 * p})`, 14 * p],
+  spin: p => [`rotate(${9 * p}deg) scale(${1 + 0.45 * p})`, 12 * p],
+  dip: p => [`scale(${1 + 0.08 * p})`, 4 * p],
+};
+// how a shot arrives: k runs 1 -> 0 (fast at first)
+const ARRIVE = {
+  zoom: k => [`scale(${1 + 0.6 * k})`, 18 * k],
+  whipL: k => [`translateX(${150 * k}px) scale(${1 + 0.3 * k})`, 14 * k],
+  whipR: k => [`translateX(${-150 * k}px) scale(${1 + 0.3 * k})`, 14 * k],
+  whipU: k => [`translateY(${260 * k}px) scale(${1 + 0.3 * k})`, 14 * k],
+  spin: k => [`rotate(${-9 * k}deg) scale(${1 + 0.45 * k})`, 12 * k],
+  punch: k => [`scale(${1 + 0.13 * k})`, 0],
+  tilt: k => [`rotate(${3.2 * k}deg) scale(${1 + 0.17 * k})`, 0],
+};
+window.seek = async function (t) {
+  const main = $('main'), under = $('under');
+  const i = Math.max(0, C.shots.findIndex(s => t >= s.t0 && t < s.t1)), s = C.shots[i === -1 ? C.shots.length - 1 : i], prev = C.shots[s.i - 1];
+  const age = t - s.t0, left = s.t1 - t, jobs = [load(main, file(frameOf(s, t)))];
+  let tr = 'none', blur = 0, op = 1, black = 0, underOn = false;
+  if (s.out && left <= OUT && LEAVE[s.out]) {                      // leaving
+    const p = easeIn(1 - left / OUT); [tr, blur] = LEAVE[s.out](p);
+    if (s.out === 'dip') black = p;
+  } else if (age < IN) {                                           // arriving
+    const k = Math.exp(-age / 0.055);
+    if (ARRIVE[s.fin]) [tr, blur] = ARRIVE[s.fin](k);
+    else if (s.fin === 'mix' && prev) { underOn = true; op = cl(age / 0.2); jobs.push(load(under, file(prev.fmax))); }
+    else if (s.fin === 'push' && prev) {                           // the new shot pushes the old one up and out
+      const q = ease(age / 0.16); underOn = q < 1; tr = `translateY(${1920 * (1 - q)}px)`;
+      if (underOn) { jobs.push(load(under, file(prev.fmax))); under.style.transform = `translateY(${-1920 * q}px)`; }
+    } else if (s.fin === 'dip') black = Math.exp(-age / 0.09);
+  }
+  await Promise.all(jobs);
+  main.style.transform = tr; main.style.filter = blur > 0.4 ? `blur(${blur.toFixed(1)}px)` : 'none'; main.style.opacity = op;
+  under.style.display = underOn ? 'block' : 'none';
+  if (s.fin !== 'push' || !underOn) under.style.transform = 'none';
+  $('black').style.opacity = black.toFixed(3);
+  let fl = s.flash ? s.flash * Math.exp(-age / 0.06) : 0;
+  // the end card answers the last hit of the track with a small pulse
+  if (t >= C.endAt) main.style.transform = age < IN ? tr : `scale(${(1 + 0.035 * (t >= C.lastHit ? Math.exp(-(t - C.lastHit) / 0.12) : 0)).toFixed(4)})`;
+  $('flash').style.opacity = fl.toFixed(3);
+};
+window.READY = window.seek(0);
+</script></body></html>
