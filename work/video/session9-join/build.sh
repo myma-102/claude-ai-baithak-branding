@@ -1,6 +1,6 @@
 #!/bin/bash
-# Builds the reel end to end:  ./build.sh <original skit .mp4> <group clip .mov> <voiceover .mp3>
-#   prep.py (caption times, end card clip) -> render.js (transparent overlay frames + end card) -> audio.py
+# Builds the reel end to end:  ./build.sh <original skit .mp4> <session poster image> <voiceover .mp3>
+#   prep.py (caption times, poster) -> render.js (transparent overlay frames + end card) -> audio.py
 #   -> the overlay is laid over the untouched skit, the end card is encoded the same way, and the two are joined: out/ai-baithak-creativity-ya-cheating-session9-1080x1920.mp4
 set -e
 cd "$(dirname "$0")"

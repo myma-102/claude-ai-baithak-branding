@@ -1,7 +1,7 @@
 """Builds the soundtrack:  python3 audio.py <original skit .mp4> <voiceover .mp3>
 
 The skit's own sound runs untouched to the cut. Then: a short whoosh into the end card, a soft low hit on the cut,
-and the voiceover ("Join AI Baithak Session 9, happening on 26th December"), levelled to sit with the skit's voices.
+and the calm voiceover ("Join AI Baithak Session 9, happening on 26th December"), levelled to sit with the skit's voices.
 Writes out/audio.wav (48 kHz stereo)."""
 import os, sys, json, subprocess, numpy as np, scipy.io.wavfile as wf
 from scipy.signal import butter, sosfilt

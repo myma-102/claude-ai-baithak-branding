@@ -12,7 +12,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   fs.mkdirSync(out, { recursive: true });
   if (!video) {
     const dir = path.join(out, 'stills'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-    const ts = a ? a.split(',').map(Number) : [0.6, 1.7, 2.1, 2.7, 3.3, 7.3, 8.0, 8.7, 9.6, 10.4, 11.1, 12.4, 13.2, 13.8, info.t0 - 0.05, info.t0 + 0.05, info.t0 + 0.4, info.t0 + 0.9, info.t0 + 1.6, info.t0 + 2.4, info.t0 + 3.4, info.t0 + 4.2, info.t0 + 5.0, info.dur - 0.05];
+    const ts = a ? a.split(',').map(Number) : [0.6, 1.7, 2.1, 2.7, 3.3, 7.3, 8.0, 8.7, 9.6, 10.4, 11.1, 12.4, 13.2, 13.8, info.t0 - 0.05, info.t0 + 0.05, info.t0 + 0.2, info.t0 + 0.5, info.t0 + 1.0, info.t0 + 1.7, info.t0 + 2.3, info.t0 + 3.0, info.t0 + 3.8, info.t0 + 4.6, info.dur - 0.05];
     for (let i = 0; i < ts.length; i++) { await p.evaluate(t => window.seek(t), ts[i]); await p.screenshot({ path: path.join(dir, String(i).padStart(3, '0') + '.jpg'), type: 'jpeg', quality: 82 }); }
     console.log('stills', ts.length, errs.slice(0, 5));
   } else {
