@@ -35,7 +35,7 @@ def run(*a): subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *a], check=Tr
 for d in ("end", "pv"):
     shutil.rmtree(os.path.join(M, d), ignore_errors=True); os.makedirs(os.path.join(M, d))
 # group shot: portrait 1080 x 1920 after rotation; keep the band with the people and the sign above them
-run("-ss", str(GROUP_AT), "-i", GROUP, "-frames:v", str(END_FRAMES), "-vf", "fps=30,scale=1080:1920,crop=1080:800:0:640,unsharp=5:5:0.4", "-q:v", "2", os.path.join(M, "end", "f%04d.jpg"))
+run("-ss", str(GROUP_AT), "-i", GROUP, "-frames:v", str(END_FRAMES), "-vf", "fps=30,scale=1080:1920,crop=1080:800:0:520,unsharp=5:5:0.4", "-q:v", "2", os.path.join(M, "end", "f%04d.jpg"))
 run("-i", SRC, "-vf", "scale=270:480", "-q:v", "5", os.path.join(M, "pv", "f%04d.jpg"))
 
 cut = dict(fps=FPS, t0=T0, dur=DUR, voAt=VO_AT, vo=VO_WORDS, caps=CAPS, tag=TAG, endFrames=END_FRAMES, skitFrames=SKIT_FRAMES)

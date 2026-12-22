@@ -18,7 +18,7 @@ n = int(round(DUR * SR)); out = np.zeros((n, 2), np.float32); t = np.arange(n) /
 skit = read(SRC); k = min(len(skit), int(round(T0 * SR)))
 out[:k] = skit[:k]; out[:k] *= np.clip((T0 - t[:k]) / 0.02, 0, 1)[:, None]          # 20 ms ramp at the cut
 # voiceover: trim the little silence at each end, gentle high-pass, level it, a touch of room so it is not bone dry
-vo = read(VO, "highpass=f=70,loudnorm=I=-15:TP=-1.5:LRA=11")
+vo = read(VO, "highpass=f=70,loudnorm=I=-13:TP=-1.5:LRA=11")
 room = np.zeros_like(vo); 
 for d, g in ((0.023, 0.10), (0.041, 0.07), (0.067, 0.045)):
     s = int(d * SR); room[s:] += vo[:-s] * g
