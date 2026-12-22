@@ -1,0 +1,131 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>AI Baithak reel: creativity ya cheating? (Session 9 invite)</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="../s8-colabs-recap/logo.js"></script>
+<script src="media/cut.js"></script>
+<style>
+/* 1080 x 1920, 30 fps. window.seek(t) draws second t; render.js screenshots every frame with a transparent page.
+   Up to CUT.t0 the page is only an overlay (captions + Session 9 tag) that build.sh lays over the untouched skit.
+   From CUT.t0 it is the end card, which covers the whole frame. Open with ?pv to see the skit underneath. */
+:root{--ink:#0D0D0D;--orange:#F7941D;--paper:#F4EFE4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;background:transparent;overflow:hidden;font-family:Poppins,sans-serif;color:var(--paper)}
+.abs{position:absolute}
+#pv{left:0;top:0;width:1080px;height:1920px;display:none}
+/* Session 9 tag */
+#tag{left:0;top:236px;width:1080px;text-align:center}
+#tag div{display:inline-flex;align-items:center;gap:16px;height:66px;padding:0 26px 0 22px;border-radius:33px;background:rgba(13,13,13,.82);font:700 27px/1 Poppins;letter-spacing:.08em}
+#tag svg{height:30px;width:96px;color:var(--paper)}
+#tag i{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+#tag b{color:var(--orange);font-weight:700}
+/* captions: under every face in the skit (faces end by y = 1273), above the Instagram caption area */
+#cap{left:60px;top:1326px;width:960px;height:210px;display:flex;align-items:center;justify-content:center;text-align:center}
+#cap p{font:800 62px/1.34 Poppins;letter-spacing:-.005em;color:#fff;
+  text-shadow:0 0 6px #0D0D0D,0 0 6px #0D0D0D,3px 3px 0 #0D0D0D,-3px 3px 0 #0D0D0D,3px -3px 0 #0D0D0D,-3px -3px 0 #0D0D0D,0 4px 0 #0D0D0D,0 8px 22px rgba(0,0,0,.55)}
+#cap span{display:inline-block;margin:0 .13em;will-change:transform,opacity}
+#cap span.k{color:var(--ink);background:var(--orange);text-shadow:none;padding:0 18px;border-radius:12px;line-height:1.2}
+/* wipe into the end card */
+#wipe{left:0;top:0;width:1080px;height:1920px;background:var(--orange);display:none}
+/* end card */
+#end{left:0;top:0;width:1080px;height:1920px;background:var(--ink);display:none;overflow:hidden}
+#clip{left:0;top:0;width:1080px;height:800px;overflow:hidden}
+#clip img{width:1080px;height:800px;display:block;transform-origin:50% 40%}
+#shade{left:0;top:0;width:1080px;height:802px;background:linear-gradient(rgba(13,13,13,.45) 0,rgba(13,13,13,.05) 24%,rgba(13,13,13,.05) 66%,rgba(13,13,13,.7) 88%,#0D0D0D 100%)}
+#end .c{left:0;width:1080px;text-align:center}
+#join{top:818px;font:600 34px/1 Poppins;letter-spacing:.42em;text-indent:.42em;color:var(--orange)}
+#logo{top:878px}
+#logo svg{width:470px;height:147px;color:var(--paper)}
+#sess{top:1040px;font:400 212px/1 Anton;letter-spacing:.012em;white-space:nowrap}
+#sess b{font-weight:400;color:var(--orange);display:inline-block}
+#date{top:1276px}
+#date span{display:inline-block;font:800 54px/1 Poppins;color:var(--ink);background:var(--orange);padding:19px 34px 17px;border-radius:16px;letter-spacing:.01em}
+#venue{top:1390px;font:600 33px/1.3 Poppins;color:#E4DCCB}
+#reg{top:1456px}
+#reg span{display:inline-block;font:700 33px/1 Poppins;color:var(--paper);border:2.5px solid rgba(244,239,228,.55);padding:17px 28px 15px;border-radius:14px}
+#reg b{color:var(--orange);font-weight:700}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
+<img id="pv" class="abs">
+<div id="tag" class="abs"><div><svg viewBox="0 0 2807 880"><use href="#lg"/></svg><i></i><span>SESSION 9</span><i></i><b>26 DEC</b></div></div>
+<div id="cap" class="abs"><p id="capp"></p></div>
+<div id="end" class="abs">
+  <div id="clip" class="abs"><img id="clipimg"></div><div id="shade" class="abs"></div>
+  <div id="join" class="abs c">JOIN</div>
+  <div id="logo" class="abs c"><svg viewBox="0 0 2807 880"><use href="#lg"/></svg></div>
+  <div id="sess" class="abs c">SESSION <b id="nine">9</b></div>
+  <div id="date" class="abs c"><span>SAT 26 DEC · 2:00 PM</span></div>
+  <div id="venue" class="abs c">WorkMore – The Pavilion, Shahra-e-Faisal, Karachi</div>
+  <div id="reg" class="abs c"><span>Free entry · <b>ai-baithak.com/register</b></span></div>
+</div>
+<div id="wipe" class="abs"></div>
+<script>
+const C = window.CUT, $ = id => document.getElementById(id), PV = location.search.includes('pv');
+$('defs').innerHTML = window.LOGO_SYMBOL;
+window.DURATION = C.dur; window.T0 = C.t0;
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const out3 = x => 1 - Math.pow(1 - cl(x), 3), in2 = x => Math.pow(cl(x), 2.2);
+const back = x => { x = cl(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+function load(img, src) {
+  if (img.dataset.src === src) return Promise.resolve();
+  img.dataset.src = src; img.src = src;
+  return img.decode().catch(() => new Promise(r => { img.onload = img.onerror = r; }));
+}
+const pad = n => String(n).padStart(4, '0');
+let capIdx = -2;
+function captions(t) {
+  const i = C.caps.findIndex(c => t >= c.t0 - 1e-6 && t < c.t1 - 1e-6);
+  if (i !== capIdx) {
+    capIdx = i;
+    $('capp').innerHTML = i < 0 ? '' : C.caps[i].words.map(w => `<span class="${w[2] ? 'k' : ''}">${w[0]}</span>`).join(' ');
+  }
+  if (i < 0) return;
+  const c = C.caps[i], out = cl((c.t1 - t) / 0.1);
+  [...$('capp').children].forEach((el, k) => {
+    const p = (t - c.words[k][1]) / 0.14;
+    el.style.opacity = p < 0 ? 0 : cl(p * 2.2) * (i === C.caps.length - 1 ? 1 : out);
+    el.style.transform = `translateY(${(1 - out3(p)) * 16}px) scale(${0.82 + 0.18 * back(p)})`;
+  });
+}
+function show(el, t, at, dy = 34, d = 0.32) {
+  const p = (t - at) / d;
+  el.style.opacity = cl(p * 1.8); el.style.transform = `translateY(${(1 - out3(p)) * dy}px)`;
+}
+window.seek = async t => {
+  const jobs = [];
+  if (PV) { $('pv').style.display = t < C.t0 ? 'block' : 'none'; if (t < C.t0) jobs.push(load($('pv'), 'media/pv/f' + pad(Math.min(C.skitFrames, Math.floor(t * 30 + 1e-6) + 1)) + '.jpg')); }
+  // tag
+  const tg = C.tag.find(s => t >= s[0] && t < s[1]);
+  $('tag').style.display = tg ? 'block' : 'none';
+  if (tg) { const a = out3((t - tg[0]) / 0.3) * cl((tg[1] - t) / 0.15); $('tag').style.opacity = a; $('tag').style.transform = `translateY(${(1 - out3((t - tg[0]) / 0.3)) * -18}px)`; }
+  // captions
+  $('cap').style.display = t < C.t0 ? 'flex' : 'none';
+  captions(t);
+  // wipe: an orange sheet comes up over the last frames of the skit and carries on off the top of the end card
+  const W0 = C.t0 - 4 / 30, W1 = C.t0 + 7 / 30;
+  if (t >= W0 - 1e-6 && t < W1) {
+    const y = t < C.t0 ? 1920 * (1 - in2((t - W0) / (C.t0 - W0))) : -1920 * out3((t - C.t0) / (W1 - C.t0));
+    $('wipe').style.display = 'block'; $('wipe').style.transform = `translateY(${y}px)`;
+  } else $('wipe').style.display = 'none';
+  // end card
+  const on = t >= C.t0 - 1e-6;
+  $('end').style.display = on ? 'block' : 'none';
+  if (on) {
+    const e = t - C.t0, v = t - C.voAt, V = C.vo;
+    jobs.push(load($('clipimg'), 'media/end/f' + pad(Math.min(C.endFrames, Math.floor(e * 30 + 1e-6) + 1)) + '.jpg'));
+    $('clipimg').style.transform = `scale(${1.09 - 0.07 * cl(e / (C.dur - C.t0))})`;
+    show($('join'), v, V.join - 0.08, 20, 0.24);
+    show($('logo'), v, V.ai - 0.06, 30);
+    const s = (v - (V.session - 0.05)) / 0.3;
+    $('sess').style.opacity = cl(s * 2.4); $('sess').style.transform = `scale(${1.22 - 0.22 * out3(s)})`;
+    const n = (v - (V.nine - 0.04)) / 0.3;
+    $('nine').style.opacity = cl(n * 3); $('nine').style.transform = `scale(${0.5 + 0.5 * back(n)})`;
+    show($('date'), v, V.date - 0.06, 30);
+    const dp = (v - V.december) / 0.3; if (dp > 0) $('date').style.transform += ` scale(${1 + 0.045 * Math.sin(Math.PI * cl(dp))})`;
+    show($('venue'), v, V.end - 0.55, 24);
+    show($('reg'), v, V.end - 0.3, 24);
+  }
+  await Promise.all(jobs);
+};
+window.READY = document.fonts.ready.then(() => window.seek(0));
+</script></body></html>
