@@ -3,8 +3,8 @@
   python3 cut.py <footage dir> <yunet.onnx>
 
 <footage dir> holds the clips named in SHOTS (downloaded from the Drive folders) and col_*.jpg, one picture from each
-session, for the collage behind the opening lines. Venue names and dates are the ones on ai-baithak.com; sessions are
-numbered from Kitab Ghar (Session 1), as the organiser asked. Shots are the ones that show something happening:
+session, for the collage behind the opening lines. Venue names, session numbers and dates are the ones on
+ai-baithak.com; the reel starts at Session 2 (Kitab Ghar) and Session 1 is left out, as the organiser asked. Shots are the ones that show something happening:
 people working on laptops, a speaker with the room, someone presenting.
 
 The reel follows the voiceover (VO below: one sentence per part, with where it sits in the recorded take). Each part
@@ -19,13 +19,13 @@ HERE = os.path.dirname(os.path.abspath(__file__)); M = os.path.join(HERE, "media
 ZONE = 560            # labels live above this line (px from the top of the 1920 frame)
 
 VENUES = [
-    dict(n=1, name=["KITAB GHAR"], chip="SESSION 1 · 14 JUN", sub="Build your first app with AI"),
-    dict(n=2, name=["SKILL TRAINING", "CENTER"], chip="SESSION 2 · 5 JUL", sub="Nazimabad · communicating with AI"),
-    dict(n=3, name=["ISLAMIC", "LEARNING CENTER"], chip="SESSION 3 · 26 JUL", sub="Beyond prompting: loop engineering"),
-    dict(n=4, name=["COLABS"], chip="SESSIONS 4, 6 & 7", sub="DHA Phase 5 · hosted us three times"),
-    dict(n=5, name=["UNIVERSITY", "OF KARACHI"], chip="SESSION 5 · 3 SEP", sub="Beyond ChatGPT · with ACS UoK"),
-    dict(n=6, name=["EXPO CENTER", "KARACHI"], chip="KARACHI YOUTH SUMMIT · 29 SEP", sub="Our stall at the summit"),
-    dict(n=7, name=["SZABIST"], chip="WORKSHOP · 29 OCT", sub="LinkedIn optimization"),
+    dict(n=1, name=["KITAB GHAR"], pill="SESSION 2", meta="14 JUN", sub="Build your first app with AI"),
+    dict(n=2, name=["SKILL TRAINING", "CENTER"], pill="SESSION 3", meta="5 JUL", sub="Nazimabad · communicating with AI"),
+    dict(n=3, name=["ISLAMIC", "LEARNING CENTER"], pill="SESSION 4", meta="26 JUL", sub="Beyond prompting: loop engineering"),
+    dict(n=4, name=["COLABS"], pill="SESSIONS 5, 7 & 8", meta="AUG · OCT · DEC", sub="DHA Phase 5 · hosted us three times"),
+    dict(n=5, name=["UNIVERSITY", "OF KARACHI"], pill="SESSION 6", meta="3 SEP", sub="Beyond ChatGPT · with ACS UoK"),
+    dict(n=6, name=["EXPO CENTER", "KARACHI"], pill="YOUTH SUMMIT", meta="29 SEP", sub="Our stall at the Karachi Youth Summit"),
+    dict(n=7, name=["SZABIST"], pill="WORKSHOP", meta="29 OCT", sub="LinkedIn optimization"),
 ]
 # venue, clip, start second, length in beats, quarter turns to stand it upright (0 = already upright)
 SHOTS = [
@@ -39,25 +39,29 @@ SHOTS = [
 ]
 INTRO = 12            # beats of hook before the first venue (the door opens on beat 12, at 6.0 s)
 TAIL = dict(wall=6, next=5, ask=11, end=6)        # beats: the list of venues, the coming venue, the ask, the end card
-# The voiceover take (ElevenLabs, voice "Aakif"), sentence by sentence: key, first and last sound of the sentence in
-# the take (seconds), text. These are measured from the recording itself (the silences between sentences), not taken
-# from the word timings ElevenLabs returns, which run 0.1-0.2 s late and cut into the words.
+# The voiceover (ElevenLabs, voice "Aakif"), sentence by sentence: key, which recording it is in (0 = the full take,
+# 1 = the later take of the three numbered-session lines, made when the session numbers changed), the first and last
+# sound of the sentence in that recording (seconds), and the text. The times are measured from the recordings
+# themselves (the silences between sentences), not taken from the word timings ElevenLabs returns, which run
+# 0.1-0.2 s late and cut into the words.
 VO = [
-    ("h1", 0.035, 1.555, "We've never paid for a venue."),
-    ("h2", 2.040, 5.255, "Every AI Baithak happened because someone opened a door."),
-    ("v1", 5.795, 9.925, "Session one, Kitab Ghar: everyone built their first app with AI."),
-    ("v2", 10.405, 15.615, "Session two, the Skill Training Center in Nazimabad: we learned how to communicate with AI."),
-    ("v3", 16.085, 21.015, "Session three, the Islamic Learning Center: beyond prompting, into loop engineering."),
-    ("v4", 21.495, 27.495, "Colabs hosted us three times: building with Claude, our first AI agents, and beyond vibe coding."),
-    ("v5", 27.885, 31.905, "At the University of Karachi, we filled a lecture hall for Beyond ChatGPT."),
-    ("v6", 32.280, 36.845, "At the Karachi Youth Summit in Expo Center, our stall invited students to build with us."),
-    ("v7", 37.105, 40.010, "And at SZABIST, a workshop on LinkedIn optimization."),
-    ("wall", 40.350, 42.860, "Seven venues, and not one rupee of rent."),
-    ("next", 43.340, 45.350, "Next is WorkMore, at The Pavilion."),
-    ("ask", 45.685, 47.255, "After that, it could be yours."),
-    ("ask2", 47.565, 50.545, "A room for forty people and a projector is all we ask."),
-    ("end", 50.935, 52.230, "Become a venue partner."),
+    ("h1", 0, 0.035, 1.555, "We've never paid for a venue."),
+    ("h2", 0, 2.040, 5.255, "Every AI Baithak happened because someone opened a door."),
+    ("v1", 1, 3.810, 8.005, "Session two, Kitab Ghar: everyone built their first app with AI."),
+    ("v2", 1, 8.525, 13.925, "Session three, the Skill Training Center in Nazimabad: we learned how to communicate with AI."),
+    ("v3", 1, 14.445, 19.410, "Session four, the Islamic Learning Center: beyond prompting, into loop engineering."),
+    ("v4", 0, 21.495, 27.495, "Colabs hosted us three times: building with Claude, our first AI agents, and beyond vibe coding."),
+    ("v5", 0, 27.885, 31.905, "At the University of Karachi, we filled a lecture hall for Beyond ChatGPT."),
+    ("v6", 0, 32.280, 36.845, "At the Karachi Youth Summit in Expo Center, our stall invited students to build with us."),
+    ("v7", 0, 37.105, 40.010, "And at SZABIST, a workshop on LinkedIn optimization."),
+    ("wall", 0, 40.350, 42.860, "Seven venues, and not one rupee of rent."),
+    ("next", 0, 43.340, 45.350, "Next is WorkMore, at The Pavilion."),
+    ("ask", 0, 45.685, 47.255, "After that, it could be yours."),
+    ("ask2", 0, 47.565, 50.545, "A room for forty people and a projector is all we ask."),
+    ("end", 0, 50.935, 52.230, "Become a venue partner."),
 ]
+# what surrounds each sentence in its recording (seconds of silence before and after), so the cut stays inside it
+QUIET = {"v1": (0.54, 0.52), "v2": (0.52, 0.52), "v3": (0.52, 0.51)}
 
 def run(*a): subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *a], check=True)
 def probe(f):
@@ -116,10 +120,12 @@ LEAD = 0.15
 at = dict(h1=0.3, h2=2.3, wall=wall[0] / FPS + LEAD, next=nxt[0] / FPS + LEAD, ask=ask[0] / FPS + LEAD, ask2=ask[0] / FPS + 1.94, end=end[0] / FPS + LEAD)
 for V in venues: at["v%d" % V["n"]] = V["f0"] / FPS + LEAD
 vo, prev = [], 0
-for key, a0, a1, text in VO:
+for k, (key, src, a0, a1, text) in enumerate(VO):
     t = at[key]
     assert t >= prev + 0.15, "voiceover line %s would start before the previous one has finished" % key
-    vo.append(dict(key=key, a0=a0, a1=a1, t=round(t, 3), text=text)); prev = t + (a1 - a0)
+    same = lambda j: 0 <= j < len(VO) and VO[j][1] == src
+    before, after = QUIET.get(key) or (a0 - (VO[k - 1][3] if same(k - 1) else 0.0), (VO[k + 1][2] - a1) if same(k + 1) else 0.25)
+    vo.append(dict(key=key, src=src, a0=a0, a1=a1, before=round(before, 3), after=round(after, 3), t=round(t, 3), text=text)); prev = t + (a1 - a0)
     part_end = {"h2": INTRO * BEAT, "wall": wall[1] / FPS, "next": nxt[1] / FPS, "ask2": ask[1] / FPS}.get(key) or (venues[int(key[1]) - 1]["f1"] / FPS if key[0] == "v" else None)
     if part_end:
         assert prev <= part_end - 0.1, "voiceover line %s runs past the end of its part" % key

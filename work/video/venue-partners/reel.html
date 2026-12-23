@@ -9,7 +9,8 @@
    The reel follows a voiceover (see cut.py); the type on screen arrives with the words.
    Hook (two lines over a drifting collage of one picture per session) -> an arch-shaped door opens onto venue 1 ->
    seven venues, each with its label in the top of the frame (cut.py keeps faces out from under it) -> the list of
-   all seven -> the coming venue -> "your space?" -> end card. Venues change with a whip; shots inside a venue change with a punch-in. */
+   all seven -> Session 9's venue -> "10: your space?" -> end card. Sessions keep their real numbers (the reel
+   starts at Session 2). Venues change with a whip; shots inside a venue change with a punch-in. */
 :root{--ink:#0D0D0D;--orange:#F7941D;--paper:#F4EFE4}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden;font-family:Poppins,sans-serif;color:var(--paper)}
@@ -28,8 +29,7 @@ html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden;font-
 /* venue label */
 #label{left:64px;top:196px;width:952px}
 #row{display:flex;align-items:center;gap:18px;height:58px}
-#num{font:400 40px/1 Anton;color:var(--ink);background:var(--orange);padding:9px 16px 9px;border-radius:10px;letter-spacing:.03em}
-#num small{font-size:26px;opacity:.7;margin-left:3px}
+#num{font:400 40px/1 Anton;color:var(--ink);background:var(--orange);padding:9px 16px 9px;border-radius:10px;letter-spacing:.04em;white-space:nowrap}
 #chip{font:700 27px/1 Poppins;letter-spacing:.1em;color:var(--paper)}
 #name{margin-top:20px}
 #name div{overflow:hidden;height:112px}
@@ -51,7 +51,7 @@ html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden;font-
 #wall{left:84px;top:380px;width:920px;text-align:left}
 #wall .t{font:700 30px/1 Poppins;letter-spacing:.24em;color:var(--orange);margin-bottom:34px}
 #wall .r{display:flex;align-items:baseline;gap:26px;height:104px;will-change:transform,opacity}
-#wall .r i{font:400 44px/1 Anton;font-style:normal;color:var(--orange);width:62px}
+#wall .r i{display:block;align-self:center;width:18px;height:18px;border-radius:50%;background:var(--orange);flex:none}
 #wall .r span{font:400 82px/1 Anton;letter-spacing:.012em;white-space:nowrap}
 #stat{margin-top:40px;font:800 40px/1.3 Poppins;color:var(--ink);background:var(--paper);display:inline-block;padding:16px 26px;border-radius:14px;will-change:transform,opacity}
 #stat b{color:#B45F00}
@@ -86,8 +86,8 @@ html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden;font-
 <div id="arch" class="abs"></div><div id="h3" class="abs">THESE ARE THE DOORS</div>
 <div id="wallbg" class="abs full" style="background:var(--ink);display:none"></div>
 <div id="wall" class="abs type"></div>
-<div id="nine" class="abs type"><div class="k">NEXT DOOR TO OPEN</div><div class="numbig">08</div><div class="n">WORKMORE<br>THE PAVILION</div><div class="s">Saturday 26 December</div></div>
-<div id="ten" class="abs type"><div class="numbig">09</div><div class="n">YOUR <b>SPACE?</b></div><div class="s">A room for <b>forty people</b> and <b>a projector</b>.<br>That is the whole ask.</div></div>
+<div id="nine" class="abs type"><div class="k">NEXT DOOR TO OPEN</div><div class="numbig">09</div><div class="n">WORKMORE<br>THE PAVILION</div><div class="s">Session 9 · Saturday 26 December</div></div>
+<div id="ten" class="abs type"><div class="numbig">10</div><div class="n">YOUR <b>SPACE?</b></div><div class="s">A room for <b>forty people</b> and <b>a projector</b>.<br>That is the whole ask.</div></div>
 <div id="end" class="abs type"><svg viewBox="0 0 2807 880"><use href="#lg"/></svg><br><div class="p">BECOME A VENUE PARTNER</div><div class="s">DM <b>@ai_baithak</b></div><div class="u">ai-baithak.com · free, in person, in Karachi</div></div>
 <div id="flash" class="abs full"></div>
 <script>
@@ -116,7 +116,7 @@ const COLS = [...document.querySelectorAll('#collage .c')];
 $('dots').innerHTML = C.venues.map(() => '<i></i>').join('');
 const words = (el, txt) => { el.innerHTML = txt.split(' ').map(w => `<span>${w}</span>`).join(' '); return [...el.querySelectorAll('span')]; };
 const H1 = words($('h1'), "WE'VE <b>NEVER</b> <b>PAID</b> FOR A VENUE."), H2 = words($('h2'), 'EVERY BAITHAK HAPPENED BECAUSE SOMEONE <b>OPENED</b> <b>A</b> <b>DOOR.</b>');
-$('wall').innerHTML = '<div class="t">SO FAR</div>' + C.venues.map(v => `<div class="r"><i>${pad(v.n, 2)}</i><span>${v.name.join(' ')}</span></div>`).join('') +
+$('wall').innerHTML = '<div class="t">SO FAR</div>' + C.venues.map(v => `<div class="r"><i></i><span>${v.name.join(' ')}</span></div>`).join('') +
   '<div id="stat">7 venues · 9 sessions · <b>Rs 0 paid in rent</b></div>';
 const WR = [...document.querySelectorAll('#wall .r')];
 const DIR = [[1, 0], [-1, 0], [0, 1], [1, 0], [0, -1], [-1, 0], [1, 0]];     // which way each venue whips in from
@@ -124,7 +124,7 @@ let labelV = -1;
 function label(v, n) {
   if (v.n !== labelV) {
     labelV = v.n;
-    $('num').innerHTML = pad(v.n, 2) + '<small>/' + pad(C.venues.length, 2) + '</small>'; $('chip').textContent = v.chip; $('sub').textContent = v.sub;
+    $('num').textContent = v.pill; $('chip').textContent = v.meta; $('sub').textContent = v.sub;
     $('name').innerHTML = v.name.map(l => `<div><span>${l}</span></div>`).join('');
     [...$('dots').children].forEach((d, k) => d.className = k < v.n ? 'on' : '');
   }
