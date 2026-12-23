@@ -1,0 +1,215 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>AI Baithak reel: the venues that opened their doors</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="../s8-colabs-recap/logo.js"></script>
+<script src="media/cut.js"></script>
+<style>
+/* 1080 x 1920, 30 fps, a beat every 15 frames. window.seek(t) draws second t; render.js screenshots every frame.
+   Hook (type on ink) -> an arch-shaped door opens onto venue 1 -> eight venues, each with its label in the top of the
+   frame (cut.py keeps faces out from under it) -> the list of all eight -> venue 09 (the coming session) ->
+   "10: your space?" -> end card. Venues change with a whip; shots inside a venue change with a punch-in. */
+:root{--ink:#0D0D0D;--orange:#F7941D;--paper:#F4EFE4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden;font-family:Poppins,sans-serif;color:var(--paper)}
+.abs{position:absolute}.full{left:0;top:0;width:1080px;height:1920px}
+#world{overflow:hidden;will-change:clip-path}
+.shot{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;will-change:transform,filter;display:none}
+.shot img.v{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block;will-change:transform}
+/* the Session 1 photo: a print on a blurred copy of itself */
+.photo .bg{position:absolute;left:-90px;top:-90px;width:1260px;height:2100px;object-fit:cover;filter:blur(38px) brightness(.42) saturate(1.1)}
+.photo .card{position:absolute;left:62px;top:640px;width:956px;padding:16px 16px 20px;background:var(--paper);border-radius:10px;box-shadow:0 40px 110px rgba(0,0,0,.65);transform-origin:50% 50%}
+.photo .card img{display:block;width:924px;border-radius:4px}
+.photo .card span{display:block;margin-top:14px;font:600 30px/1 Poppins;color:#3a3630;letter-spacing:.02em;text-align:center}
+#scrim{background:linear-gradient(rgba(13,13,13,.88) 0,rgba(13,13,13,.74) 300px,rgba(13,13,13,0) 690px,rgba(13,13,13,0) 1500px,rgba(13,13,13,.5) 1920px)}
+#flash{background:#fff;opacity:0}
+/* venue label */
+#label{left:64px;top:196px;width:952px}
+#row{display:flex;align-items:center;gap:18px;height:58px}
+#num{font:400 40px/1 Anton;color:var(--ink);background:var(--orange);padding:9px 16px 9px;border-radius:10px;letter-spacing:.03em}
+#num small{font-size:26px;opacity:.7;margin-left:3px}
+#chip{font:700 27px/1 Poppins;letter-spacing:.1em;color:var(--paper)}
+#name{margin-top:20px}
+#name div{overflow:hidden;height:112px}
+#name span{display:block;font:400 108px/112px Anton;letter-spacing:.012em;white-space:nowrap;text-shadow:0 6px 30px rgba(0,0,0,.45);will-change:transform}
+#sub{margin-top:12px;font:600 33px/1.25 Poppins;color:#EDE6D6;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#dots{left:64px;top:150px;display:flex;gap:9px}
+#dots i{display:block;width:22px;height:6px;border-radius:3px;background:rgba(244,239,228,.3)}
+#dots i.on{background:var(--orange);width:46px}
+/* type scenes */
+.type{display:none;text-align:center}
+.big{font:400 150px/1.02 Anton;letter-spacing:.012em;text-transform:uppercase}
+.big span{display:inline-block;margin:0 .07em;will-change:transform,opacity}
+.big b{font-weight:400;color:var(--orange)}
+#h1{left:60px;top:560px;width:960px}
+#h2{left:50px;top:470px;width:980px}
+#arch{left:330px;top:560px;width:420px;height:760px;border:6px solid var(--orange);border-bottom-width:6px;border-radius:210px 210px 0 0;display:none;will-change:transform,opacity}
+#h3{left:0;top:1380px;width:1080px;font:700 40px/1 Poppins;letter-spacing:.26em;text-indent:.26em;color:var(--paper);display:none;text-align:center}
+#wall{left:84px;top:380px;width:920px;text-align:left}
+#wall .t{font:700 30px/1 Poppins;letter-spacing:.24em;color:var(--orange);margin-bottom:34px}
+#wall .r{display:flex;align-items:baseline;gap:26px;height:104px;will-change:transform,opacity}
+#wall .r i{font:400 44px/1 Anton;font-style:normal;color:var(--orange);width:62px}
+#wall .r span{font:400 82px/1 Anton;letter-spacing:.012em;white-space:nowrap}
+#stat{margin-top:40px;font:800 40px/1.3 Poppins;color:var(--ink);background:var(--paper);display:inline-block;padding:16px 26px;border-radius:14px;will-change:transform,opacity}
+#stat b{color:#B45F00}
+.numbig{font:400 420px/0.9 Anton;color:transparent;-webkit-text-stroke:5px var(--orange);letter-spacing:.01em;will-change:transform,opacity}
+#nine{left:0;top:450px;width:1080px}
+#nine .k{font:700 32px/1 Poppins;letter-spacing:.26em;text-indent:.26em;color:var(--orange);margin-bottom:26px}
+#nine .n{font:400 124px/1.04 Anton;margin-top:30px}
+#nine .s{margin-top:26px;font:600 40px/1.3 Poppins;color:#EDE6D6}
+#ten{left:0;top:440px;width:1080px}
+#ten .numbig{color:var(--orange);-webkit-text-stroke:0}
+#ten .n{font:400 176px/1 Anton;margin-top:24px}
+#ten .n b{font-weight:400;color:var(--orange)}
+#ten .s{margin:40px auto 0;width:860px;font:600 44px/1.34 Poppins;color:#EDE6D6}
+#ten .s b{color:var(--paper);font-weight:800}
+#end{left:0;top:580px;width:1080px}
+#end svg{width:640px;height:200px;color:var(--paper)}
+#end .p{display:inline-block;margin-top:70px;font:400 92px/1 Anton;letter-spacing:.015em;color:var(--ink);background:var(--orange);padding:26px 44px 28px;border-radius:20px;will-change:transform,opacity}
+#end .s{margin-top:54px;font:700 48px/1.3 Poppins}
+#end .s b{color:var(--orange)}
+#end .u{margin-top:16px;font:600 36px/1.3 Poppins;color:#CFC7B6}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
+<div id="world" class="abs full">
+  <div id="shots" class="abs full"></div>
+  <div id="scrim" class="abs full"></div>
+  <div id="dots" class="abs"></div>
+  <div id="label" class="abs"><div id="row"><div id="num"></div><div id="chip"></div></div><div id="name"></div><div id="sub"></div></div>
+</div>
+<div id="h1" class="abs type big"></div>
+<div id="h2" class="abs type big"></div>
+<div id="arch" class="abs"></div><div id="h3" class="abs">THESE ARE THE DOORS</div>
+<div id="wallbg" class="abs full" style="background:var(--ink);display:none"></div>
+<div id="wall" class="abs type"></div>
+<div id="nine" class="abs type"><div class="k">NEXT DOOR TO OPEN</div><div class="numbig">09</div><div class="n">WORKMORE<br>THE PAVILION</div><div class="s">Session 9 · Saturday 26 December</div></div>
+<div id="ten" class="abs type"><div class="numbig">10</div><div class="n">YOUR <b>SPACE?</b></div><div class="s">A room for <b>forty people</b> and <b>a projector</b>.<br>That is the whole ask.</div></div>
+<div id="end" class="abs type"><svg viewBox="0 0 2807 880"><use href="#lg"/></svg><br><div class="p">BECOME A VENUE PARTNER</div><div class="s">DM <b>@ai_baithak</b></div><div class="u">ai-baithak.com · free, in person, in Karachi</div></div>
+<div id="flash" class="abs full"></div>
+<script>
+const C = window.CUT, $ = id => document.getElementById(id), F = C.fps;
+$('defs').innerHTML = window.LOGO_SYMBOL;
+window.DURATION = C.dur; window.CUTS = C.shots.map(s => s.f0);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const out3 = x => 1 - Math.pow(1 - cl(x), 3), in2 = x => Math.pow(cl(x), 2.2);
+const back = (x, c = 1.9) => { x = cl(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+function load(img, src) {
+  if (img.dataset.src === src) return Promise.resolve();
+  img.dataset.src = src; img.src = src;
+  return img.decode().catch(() => new Promise(r => { img.onload = img.onerror = r; }));
+}
+const pad = (n, k = 4) => String(n).padStart(k, '0');
+// build the shot layers
+const S = C.shots.map(s => {
+  const el = document.createElement('div'); el.className = 'shot' + (s.photo ? ' photo' : '');
+  el.innerHTML = s.photo ? '<img class="bg" src="media/s1.jpg"><div class="card"><img src="media/s1.jpg"><span>24 May 2026 · the first baithak</span></div>' : '<img class="v">';
+  $('shots').appendChild(el); return Object.assign({ el, img: el.querySelector('img.v') }, s);
+});
+$('dots').innerHTML = C.venues.map(() => '<i></i>').join('');
+const words = (el, txt) => { el.innerHTML = txt.split(' ').map(w => `<span>${w}</span>`).join(' '); return [...el.querySelectorAll('span')]; };
+const H1 = words($('h1'), "WE'VE <b>NEVER</b> <b>PAID</b> FOR A VENUE."), H2 = words($('h2'), 'EVERY BAITHAK HAPPENED BECAUSE SOMEONE <b>OPENED</b> <b>A</b> <b>DOOR.</b>');
+$('wall').innerHTML = '<div class="t">SO FAR</div>' + C.venues.map(v => `<div class="r"><i>${pad(v.n, 2)}</i><span>${v.name.join(' ')}</span></div>`).join('') +
+  '<div id="stat">8 venues · 10 sessions · <b>Rs 0 paid in rent</b></div>';
+const WR = [...document.querySelectorAll('#wall .r')];
+const DIR = [[1, 0], [-1, 0], [0, 1], [1, 0], [-1, 0], [0, -1], [1, 0], [-1, 0]];     // which way each venue whips in from
+let labelV = -1;
+function label(v, n) {
+  if (v.n !== labelV) {
+    labelV = v.n;
+    $('num').innerHTML = pad(v.n, 2) + '<small>/08</small>'; $('chip').textContent = v.chip; $('sub').textContent = v.sub;
+    $('name').innerHTML = v.name.map(l => `<div><span>${l}</span></div>`).join('');
+    [...$('dots').children].forEach((d, k) => d.className = k < v.n ? 'on' : '');
+  }
+  const a = (n - v.f0) / F, leave = cl((v.f1 - n) / 3);
+  $('row').style.opacity = cl((a - 0.06) / 0.14) * leave; $('row').style.transform = `translateX(${(1 - out3((a - 0.06) / 0.3)) * -60}px)`;
+  [...$('name').children].forEach((d, k) => { d.firstChild.style.transform = `translateY(${(1 - out3((a - 0.1 - 0.07 * k) / 0.32)) * 116}px)`; d.style.opacity = leave; });
+  $('sub').style.opacity = cl((a - 0.34) / 0.2) * leave;
+  $('dots').style.opacity = cl(a / 0.15 + (v.n > 1 ? 1 : 0)) * (v.n === C.venues.length ? leave : 1);
+}
+function typeWords(list, t, t0, step, tOut) {
+  list.forEach((el, k) => {
+    const p = (t - (t0 + k * step)) / 0.13, o = tOut === undefined ? 1 : cl((tOut - t) / 0.12);
+    el.style.opacity = p < 0 ? 0 : cl(p * 2.6) * o;
+    el.style.transform = `translateY(${(1 - out3(p)) * 26}px) scale(${1.16 - 0.16 * out3(p)})`;
+  });
+}
+window.seek = async t => {
+  const n = Math.floor(t * F + 1e-6), jobs = [], END = C.wall[0], B = 15;
+  // ---------- venues
+  const inWorld = n >= C.intro - 18 && n < END + 6;
+  $('world').style.display = inWorld ? 'block' : 'none';
+  let flash = 0;
+  if (inWorld) {
+    const i = Math.max(0, S.findIndex(s => n >= s.f0 && n < s.f0 + s.n)), cur = n < C.intro ? S[0] : S[n >= END ? S.length - 1 : i];
+    const next = S[cur.i + 1], prev = S[cur.i - 1], k = Math.min(cur.n - 1, Math.max(0, n - cur.f0));
+    const newVenue = !prev || prev.v !== cur.v, lastOfVenue = !next || next.v !== cur.v;
+    S.forEach(s => { s.el.style.display = s === cur ? 'block' : 'none'; });
+    if (!cur.photo) jobs.push(load(cur.img, `media/s${pad(cur.i, 2)}/f${pad(Math.min(cur.got, k + 1))}.jpg`));
+    const a = (n - cur.f0) / F, life = cl((n - cur.f0) / cur.n);
+    let sc = 1 + 0.05 * life, tx = 0, ty = 0, bl = 0;
+    if (cur.i > 0 && n >= cur.f0) {
+      if (newVenue) { const d = DIR[cur.v - 1], q = 1 - out3(a / 0.2); tx = d[0] * 520 * q; ty = d[1] * 700 * q; bl = 18 * q; sc += 0.1 * q; }   // whip in
+      else { const q = 1 - out3(a / 0.17); sc += 0.15 * q; if (n - cur.f0 < 3) flash = [0.16, 0.08, 0.03][n - cur.f0]; }                        // punch in
+    }
+    const left = cur.f0 + cur.n - n;
+    if (lastOfVenue && left <= 3 && n >= C.intro) {                                               // whip out, the way the next one comes in
+      const d = next ? DIR[next.v - 1] : [0, -1], q = in2((4 - left) / 3); tx = -d[0] * 420 * q; ty = -d[1] * 560 * q; bl = 16 * q; sc += 0.06 * q;
+    }
+    if (cur.photo) { cur.el.querySelector('.card').style.transform = `rotate(${-2.2 + 0.6 * life}deg) scale(${0.97 + 0.05 * life})`; }
+    cur.el.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`; cur.el.style.filter = bl > 0.1 ? `blur(${bl}px)` : 'none';
+    // the door: before beat 8 the first venue is only seen through the arch, then the arch opens to the whole frame
+    const o = (n - C.intro) / 9, r = out3(o);
+    const L = 333 * (1 - r), T = 563 * (1 - r), Bm = (1920 - 1317) * (1 - r), R = 204 * (1 - r);
+    $('world').style.clipPath = n < C.intro + 9 ? `inset(${T}px ${L}px ${Bm}px ${L}px round ${R}px ${R}px 0 0)` : 'none';
+    $('world').style.opacity = n < C.intro ? cl((n - (C.intro - 16)) / 8) : 1;
+    $('world').style.filter = n < C.intro ? 'brightness(.62)' : 'none';
+    if (n >= C.intro && n < C.intro + 3) flash = [0.3, 0.16, 0.06][n - C.intro];
+    const v = C.venues[cur.v - 1], show = n >= C.intro + 3 && n < END;
+    $('label').style.display = show ? 'block' : 'none'; $('dots').style.display = show ? 'flex' : 'none'; $('scrim').style.opacity = cl((n - C.intro) / 6);
+    if (show) label(v, n);
+  }
+  // ---------- hook
+  const hook = n < C.intro + 9;
+  $('h1').style.display = n < 24 ? 'block' : 'none'; $('h2').style.display = n >= 22 && n < C.intro - 12 ? 'block' : 'none';
+  if (n < 24) typeWords(H1, t, 0.04, 0.1, 22 / F);
+  if (n >= 22 && n < C.intro - 12) typeWords(H2, t, 23 / F, 0.105, (C.intro - 14) / F);
+  $('arch').style.display = n >= C.intro - 18 && n < C.intro + 9 ? 'block' : 'none'; $('h3').style.display = n >= C.intro - 12 && n < C.intro ? 'block' : 'none';
+  if (hook) {
+    const g = (n - (C.intro - 18)) / 8, o = (n - C.intro) / 9;
+    $('arch').style.opacity = cl(g * 2) * (1 - cl(o * 2.5)); $('arch').style.transform = `scale(${n < C.intro ? 0.86 + 0.14 * back(g) : 1 + 2.2 * out3(o)})`;
+    $('h3').style.opacity = cl((n - (C.intro - 12)) / 4);
+  }
+  // ---------- the list, 09, 10, end card
+  const sc = (id, a, b) => { const on = n >= a && n < b; $(id).style.display = on ? 'block' : 'none'; return on; };
+  $('wallbg').style.display = n >= END ? 'block' : 'none';
+  if (n >= END && n < END + 6) { $('wallbg').style.transform = `translateY(${1920 * (1 - out3((n - END + 1) / 6))}px)`; } else $('wallbg').style.transform = 'none';
+  if (sc('wall', C.wall[0] + 2, C.wall[1])) {
+    const out = cl((C.wall[1] - n) / 3);
+    $('wall').style.opacity = out; $('wall').style.transform = `translateX(${(1 - out) * -90}px)`;
+    WR.forEach((el, k) => { const p = (n - (END + 3 + k * 6.6)) / 5; el.style.opacity = p < 0 ? 0 : cl(p * 2.5); el.style.transform = `translateX(${(1 - out3(p)) * 70}px)`; });
+    const q = (n - (END + 60)) / 5; $('stat').style.opacity = cl(q * 2.5); $('stat').style.transform = `scale(${1.2 - 0.2 * out3(q)})`;
+  }
+  const card = (id, a, b, parts) => {
+    if (!sc(id, a, b)) return;
+    const out = cl((b - n) / 3); $(id).style.opacity = out; $(id).style.transform = `translateX(${(1 - out) * -90}px)`;
+    parts.forEach(([sel, at, kind]) => {
+      const el = $(id).querySelector(sel), p = (n - (a + at)) / 6;
+      el.style.opacity = cl(p * 2.4);
+      el.style.transform = kind === 'stamp' ? `scale(${1.6 - 0.6 * back(p * 0.9, 1.4)})` : `translateY(${(1 - out3(p)) * 44}px)`;
+    });
+  };
+  card('nine', C.nine[0], C.nine[1], [['.k', 0, 'up'], ['.numbig', 0, 'stamp'], ['.n', 6, 'up'], ['.s', 13, 'up']]);
+  card('ten', C.ten[0], C.ten[1], [['.numbig', 0, 'stamp'], ['.n', 7, 'stamp'], ['.s', 30, 'up']]);
+  if (sc('end', C.end[0], C.frames + 1)) {
+    const a = n - C.end[0], h = n - C.hit;
+    $('end').querySelector('svg').style.opacity = cl(a / 6); $('end').querySelector('svg').style.transform = `translateY(${(1 - out3(a / 9)) * 40}px)`;
+    const p = $('end').querySelector('.p'); p.style.opacity = h < 0 ? 0 : 1; p.style.transform = `rotate(-2deg) scale(${1.7 - 0.7 * back(h / 7, 1.5)})`;
+    ['.s', '.u'].forEach((s, k) => { const el = $('end').querySelector(s), q = (h - 6 - k * 5) / 7; el.style.opacity = cl(q * 2); el.style.transform = `translateY(${(1 - out3(q)) * 30}px)`; });
+    if (h >= 0 && h < 3) flash = [0.22, 0.1, 0.04][h];
+  }
+  if ([C.nine[0], C.ten[0]].includes(n)) flash = 0.12;
+  $('flash').style.opacity = flash;
+  await Promise.all(jobs);
+};
+window.READY = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))]).then(() => window.seek(0));
+</script></body></html>
