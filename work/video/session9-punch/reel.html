@@ -1,0 +1,147 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>AI Baithak reel: creativity ya cheating? (punch edit)</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="../s8-colabs-recap/logo.js"></script>
+<script src="media/cut.js"></script>
+<style>
+/* 1080 x 1920, 30 fps. window.seek(t) draws second t; render.js screenshots every frame.
+   cut.py decides, frame by frame, which skit frame is shown and how it is moved (CUT.frames). This page adds the
+   hook, the captions (always below the faces: they end by y = 1292 even when the picture is pushed in), the flashes
+   and the end card: the skit's last frame flies past the camera and the session poster lands, with the voiceover
+   written underneath it. */
+:root{--ink:#0D0D0D;--orange:#F7941D;--paper:#F4EFE4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;background:#000;overflow:hidden;font-family:Poppins,sans-serif;color:var(--paper)}
+.abs{position:absolute}
+#stage{left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#main{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block;will-change:transform,filter}
+#vig{left:0;top:0;width:1080px;height:1920px;background:radial-gradient(ellipse 75% 62% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)}
+#flash{left:0;top:0;width:1080px;height:1920px;opacity:0}
+.stroke{text-shadow:0 0 5px #0D0D0D,4px 4px 0 #0D0D0D,-4px 4px 0 #0D0D0D,4px -4px 0 #0D0D0D,-4px -4px 0 #0D0D0D,0 5px 0 #0D0D0D,5px 0 0 #0D0D0D,-5px 0 0 #0D0D0D,0 -5px 0 #0D0D0D,0 10px 26px rgba(0,0,0,.6)}
+/* hook */
+#hook{left:0;top:240px;width:1080px;text-align:center;font:400 160px/0.98 Anton;letter-spacing:.01em;text-transform:uppercase}
+#hook span{display:inline-block;margin:0 .07em;will-change:transform,opacity}
+#hook span:last-child{color:var(--orange)}
+/* Session 9 tag */
+#tag{left:0;top:236px;width:1080px;text-align:center}
+#tag div{display:inline-flex;align-items:center;gap:16px;height:66px;padding:0 26px 0 22px;border-radius:33px;background:rgba(13,13,13,.82);font:700 27px/1 Poppins;letter-spacing:.08em}
+#tag svg{height:30px;width:96px;color:var(--paper)}
+#tag i{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+#tag b{color:var(--orange);font-weight:700}
+/* captions */
+#cap{left:0;top:1340px;width:1080px;height:150px;display:flex;align-items:center;justify-content:center}
+#capw{font:400 104px/1 Anton;letter-spacing:.012em;white-space:nowrap;color:#fff;will-change:transform,opacity}
+#capw b{font-weight:400;color:var(--orange)}
+#key{left:0;top:1286px;width:1080px;text-align:center}
+#keyw{display:inline-block;font:400 150px/1 Anton;letter-spacing:.012em;padding:14px 38px 20px;border-radius:18px;white-space:nowrap;will-change:transform,opacity}
+#keyw.ink{background:var(--ink);color:#fff;box-shadow:0 0 0 5px var(--paper),0 18px 50px rgba(0,0,0,.5)}
+#keyw.orange{background:var(--orange);color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#keys{margin-top:16px;font:400 66px/1 Anton;letter-spacing:.03em;color:#fff;will-change:transform,opacity}
+/* end card */
+#end{left:0;top:0;width:1080px;height:1920px;display:none;overflow:hidden;perspective:1700px}
+#glow{left:-200px;top:900px;width:1480px;height:1100px;background:radial-gradient(closest-side,rgba(247,148,29,.17),rgba(247,148,29,0));will-change:opacity}
+#poster{left:60px;top:176px;width:960px;border-radius:30px;overflow:hidden;transform-origin:50% 48%;will-change:transform,opacity,filter;
+  box-shadow:0 0 0 2px rgba(247,148,29,.55),0 0 90px rgba(247,148,29,.16),0 40px 120px rgba(0,0,0,.8)}
+#poster img{display:block;width:960px}
+#shine{left:0;top:0;width:340px;height:100%;background:linear-gradient(100deg,rgba(255,255,255,0) 0,rgba(255,255,255,.2) 50%,rgba(255,255,255,0) 100%);mix-blend-mode:screen;will-change:transform}
+#vcap{left:50px;top:1404px;width:980px;text-align:center;font:800 50px/1.32 Poppins;color:#fff}
+#vcap p{white-space:nowrap}
+#vcap span{display:inline-block;margin:0 .13em;will-change:transform,opacity}
+#vcap span.k{color:var(--orange)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
+<div id="stage" class="abs"><img id="main"></div>
+<div id="vig" class="abs"></div>
+<div id="end" class="abs">
+  <div id="glow" class="abs"></div>
+  <div id="poster" class="abs"><img id="posterimg" src="media/poster.png"><div id="shine" class="abs"></div></div>
+  <div id="vcap" class="abs"></div>
+</div>
+<div id="hook" class="abs stroke"></div>
+<div id="tag" class="abs"><div><svg viewBox="0 0 2807 880"><use href="#lg"/></svg><i></i><span>SESSION 9</span><i></i><b>26 DEC</b></div></div>
+<div id="cap" class="abs"><div id="capw" class="stroke"></div></div>
+<div id="key" class="abs"><div id="keyw"></div><div id="keys" class="stroke"></div></div>
+<div id="flash" class="abs"></div>
+<script>
+const C = window.CUT, $ = id => document.getElementById(id);
+$('defs').innerHTML = window.LOGO_SYMBOL;
+window.DURATION = C.dur; window.T0 = C.t0; window.CAPS = C.caps;
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const out3 = x => 1 - Math.pow(1 - cl(x), 3), in2 = x => Math.pow(cl(x), 2.2);
+const back = (x, c = 2.2) => { x = cl(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+function load(img, src) {
+  if (img.dataset.src === src) return Promise.resolve();
+  img.dataset.src = src; img.src = src;
+  return img.decode().catch(() => new Promise(r => { img.onload = img.onerror = r; }));
+}
+const file = s => 'media/fr/f' + String(s + 1).padStart(4, '0') + '.jpg';
+const GRADE = ' contrast(1.07) saturate(1.14)';
+$('hook').innerHTML = C.hook.map(w => `<span>${w[0]}</span>`).join(' ');
+$('vcap').innerHTML = C.voLines.map(l => '<p>' + l.map(w => `<span class="${w[2] ? 'k' : ''}">${w[0]}</span>`).join(' ') + '</p>').join('');
+const VW = C.voLines.flat(), VS = [...document.querySelectorAll('#vcap span')], HS = [...$('hook').children];
+let capIdx = -2;
+function captions(t) {
+  const i = C.caps.findIndex(c => t >= c.t - 1e-6 && t < c.e - 1e-6), c = C.caps[i];
+  if (i !== capIdx) {
+    capIdx = i;
+    $('capw').innerHTML = c && !c.box ? c.w : ''; $('keyw').textContent = c && c.box ? c.w : ''; $('keys').textContent = c && c.box ? c.sub : '';
+    if (c && c.box) $('keyw').className = c.box;
+  }
+  $('cap').style.display = c && !c.box ? 'flex' : 'none'; $('key').style.display = c && c.box ? 'block' : 'none';
+  if (!c) return;
+  const p = (t - c.t) / 0.13, tilt = (i % 2 ? 1 : -1) * 1.6;
+  if (!c.box) {
+    $('capw').style.opacity = cl(p * 2.5);
+    $('capw').style.transform = `rotate(${tilt}deg) scale(${1.28 - 0.28 * out3(p)})`;
+  } else {
+    const gone = t > C.t0 ? cl(1 - (t - C.t0) / 0.1) : 1;
+    $('keyw').style.opacity = cl(p * 3) * gone;
+    $('keyw').style.transform = `rotate(${c.box === 'ink' ? -3 : 2.5}deg) scale(${1.5 - 0.5 * back(p * 0.8, 1.6)})`;
+    const q = (t - c.st) / 0.13;
+    $('keys').style.opacity = cl(q * 2.5) * gone; $('keys').style.transform = `translateY(${(1 - out3(q)) * 18}px)`;
+  }
+}
+window.seek = async t => {
+  const n = Math.floor(t * 30 + 1e-6), inSkit = n < C.n, f = C.frames[Math.min(n, C.n - 1)], e = t - C.t0, jobs = [];
+  // picture
+  let sc = f.sc, bl = f.bl, op = 1;
+  if (!inSkit) { const p = cl(e / 0.33); sc = f.sc + 2.6 * in2(p); bl = 30 * p; op = 1 - cl((e - 0.1) / 0.2); }   // last frame flies past
+  jobs.push(load($('main'), file(f.s)));
+  const m = $('main').style;
+  m.transformOrigin = `${f.ox}px ${f.oy}px`; m.transform = `translate(${inSkit ? f.tx : 0}px,${inSkit ? f.ty : 0}px) scale(${sc})`;
+  m.filter = (f.br !== 1 ? `brightness(${f.br})` : '') + (f.g ? GRADE : '') + (bl > 0.05 ? ` blur(${bl}px)` : '') || 'none';
+  m.opacity = op; $('stage').style.display = op > 0 ? 'block' : 'none';
+  $('vig').style.opacity = f.g ? op : 0;
+  $('flash').style.background = f.flc; $('flash').style.opacity = inSkit ? f.fl : 0.5 * cl(1 - Math.abs(e - 0.17) / 0.14) * 0.6;
+  // hook (leaves with the whip)
+  const hookOn = t < 33 / 30; $('hook').style.display = hookOn ? 'block' : 'none';
+  if (hookOn) HS.forEach((el, k) => {
+    const p = (t - C.hook[k][1]) / 0.14, leave = in2((t - 30 / 30) / 0.09);
+    el.style.opacity = p < 0 ? 0 : cl(p * 3) * (1 - leave);
+    el.style.transform = `rotate(${[-4, 3, -2][k]}deg) scale(${(1.9 - 0.9 * out3(p)) * (1 + 0.5 * leave)})`;
+  });
+  // tag
+  const tg = C.tag.find(s => t >= s[0] && t < s[1]);
+  $('tag').style.display = tg ? 'block' : 'none';
+  if (tg) { const a = out3((t - tg[0]) / 0.3); $('tag').style.opacity = a * cl((tg[1] - t) / 0.12); $('tag').style.transform = `translateY(${(1 - a) * -18}px)`; }
+  captions(t);
+  // end card
+  $('end').style.display = inSkit ? 'none' : 'block';
+  if (!inSkit) {
+    const v = t - C.voAt, p = (e - 0.1) / 0.46, L = C.dur - C.t0;
+    $('poster').style.opacity = cl(p * 2.6);
+    $('poster').style.transform = `rotateX(${16 * (1 - out3(p))}deg) scale(${0.5 + 0.5 * back(p, 1.25) + 0.016 * cl(e / L)})`;
+    $('poster').style.filter = p < 0.7 ? `blur(${10 * (1 - cl(p / 0.7))}px)` : 'none';
+    $('glow').style.opacity = cl((e - 0.3) / 0.6) * (0.8 + 0.2 * Math.sin(e * 2.2));
+    const s = (e - 0.75) / 0.85; $('shine').style.transform = `translateX(${-420 + 1700 * cl(s)}px)`; $('shine').style.opacity = s > 0 && s < 1 ? 1 : 0;
+    VS.forEach((el, k) => {
+      const q = (v - VW[k][1]) / 0.14;
+      el.style.opacity = q < 0 ? 0 : cl(q * 2.2);
+      el.style.transform = `translateY(${(1 - out3(q)) * 14}px) scale(${0.84 + 0.16 * back(q, 1.9)})`;
+    });
+  }
+  await Promise.all(jobs);
+};
+window.READY = Promise.all([document.fonts.ready, $('posterimg').decode().catch(() => {})]).then(() => window.seek(0));
+</script></body></html>
