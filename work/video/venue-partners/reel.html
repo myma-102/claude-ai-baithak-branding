@@ -143,7 +143,10 @@ window.seek = async t => {
     const i = Math.max(0, S.findIndex(s => n >= s.f0 && n < s.f0 + s.n)), cur = n < C.intro ? S[0] : S[n >= END ? S.length - 1 : i];
     const next = S[cur.i + 1], prev = S[cur.i - 1], k = Math.min(cur.n - 1, Math.max(0, n - cur.f0));
     const newVenue = !prev || prev.v !== cur.v, lastOfVenue = !next || next.v !== cur.v;
-    S.forEach(s => { s.el.style.display = s === cur ? 'block' : 'none'; });
+    const under = newVenue && prev && n >= cur.f0 && n - cur.f0 < 7 ? prev : null;       // the venue just left stays underneath while the new one whips in
+    S.forEach(s => { s.el.style.display = s === cur || s === under ? 'block' : 'none'; });
+    if (under && !under.photo) jobs.push(load(under.img, `media/s${pad(under.i, 2)}/f${pad(Math.min(under.got, under.n))}.jpg`));
+    if (under) { const d = DIR[cur.v - 1], p = out3((n - cur.f0) / 6); under.el.style.transform = `translate(${-d[0] * (90 + 760 * p)}px,${-d[1] * (150 + 1000 * p)}px) scale(1.25)`; under.el.style.filter = 'blur(18px) brightness(.8)'; }
     if (!cur.photo) jobs.push(load(cur.img, `media/s${pad(cur.i, 2)}/f${pad(Math.min(cur.got, k + 1))}.jpg`));
     const a = (n - cur.f0) / F, life = cl((n - cur.f0) / cur.n);
     let sc = 1 + 0.05 * life, tx = 0, ty = 0, bl = 0;
@@ -153,7 +156,7 @@ window.seek = async t => {
     }
     const left = cur.f0 + cur.n - n;
     if (lastOfVenue && left <= 3 && n >= C.intro) {                                               // whip out, the way the next one comes in
-      const d = next ? DIR[next.v - 1] : [0, -1], q = in2((4 - left) / 3); tx = -d[0] * 420 * q; ty = -d[1] * 560 * q; bl = 16 * q; sc += 0.06 * q;
+      const d = next ? DIR[next.v - 1] : [0, -1], q = in2((4 - left) / 3); tx = -d[0] * 90 * q; ty = -d[1] * 150 * q; bl = 18 * q; sc += 0.2 * q;      // pushed in as it goes, so no edge shows
     }
     if (cur.photo) { cur.el.querySelector('.card').style.transform = `rotate(${-2.2 + 0.6 * life}deg) scale(${0.97 + 0.05 * life})`; }
     cur.el.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`; cur.el.style.filter = bl > 0.1 ? `blur(${bl}px)` : 'none';
@@ -170,9 +173,10 @@ window.seek = async t => {
   }
   // ---------- hook
   const hook = n < C.intro + 9;
-  $('h1').style.display = n < 24 ? 'block' : 'none'; $('h2').style.display = n >= 22 && n < C.intro - 12 ? 'block' : 'none';
-  if (n < 24) typeWords(H1, t, 0.04, 0.1, 22 / F);
-  if (n >= 22 && n < C.intro - 12) typeWords(H2, t, 23 / F, 0.105, (C.intro - 14) / F);
+  const H2A = 46, H2B = C.intro - 12;                      // line 1 holds for a second and a half, line 2 for two
+  $('h1').style.display = n < H2A ? 'block' : 'none'; $('h2').style.display = n >= H2A && n < H2B ? 'block' : 'none';
+  if (n < H2A) typeWords(H1, t, 0.04, 0.1, (H2A - 1) / F);
+  if (n >= H2A && n < H2B) typeWords(H2, t, (H2A + 1) / F, 0.1, (H2B - 1) / F);
   $('arch').style.display = n >= C.intro - 18 && n < C.intro + 9 ? 'block' : 'none'; $('h3').style.display = n >= C.intro - 12 && n < C.intro ? 'block' : 'none';
   if (hook) {
     const g = (n - (C.intro - 18)) / 8, o = (n - C.intro) / 9;
