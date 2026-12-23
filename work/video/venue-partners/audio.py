@@ -1,7 +1,8 @@
 """Builds the soundtrack:  python3 audio.py <music file> <voiceover file>
 
-<voiceover file> is one take of the whole script (ElevenLabs, voice "Aakif"). cut.py lists where each sentence sits
-in the take and where it is spoken in the reel; each is lifted out and placed there.
+<voiceover file> is one take of the whole script (ElevenLabs, voice "Aakif"). cut.py lists the first and last sound
+of each sentence in the take and when it is heard in the reel. Each sentence is lifted out whole: the cut is made in
+the silence either side of it (checked below), never at a word, and it is placed so its first sound lands on time.
 
 <music file> is a 42 s instrumental made for this reel with ElevenLabs Music: funk-pop at exactly 120 BPM, a light
 16 s opening, then the full groove, a two-bar pattern, to 40 s. It is used from 10.02 s, which puts its beats on the
@@ -38,11 +39,20 @@ t0 = len(music) - len(last); e = min(m, t0 + len(tail)); bed[t0:e] += tail[:e - 
 
 # ---- voice
 v = load(VOICE, "highpass=f=70,loudnorm=I=-15:TP=-1.5:LRA=11")
-voice = np.zeros((m, 2), np.float32); talking = np.zeros(m, np.float32); F = int(0.012 * SR)
-for s in cut["vo"]:
-    a, b = int((s["a0"] - 0.04) * SR), int((s["a1"] + 0.1) * SR); seg = v[a:b].copy()
-    seg[:F] *= np.linspace(0, 1, F)[:, None]; seg[-F:] *= np.linspace(1, 0, F)[:, None]
-    i = int((s["t"] - 0.04) * SR); e = min(m, i + len(seg)); voice[i:e] += seg[:e - i]; talking[max(0, i - int(0.1 * SR)):min(m, e + int(0.12 * SR))] = 1
+voice = np.zeros((m, 2), np.float32); talking = np.zeros(m, np.float32)
+VO = cut["vo"]; mono = np.abs(v).max(axis=1)
+level = lambda a, b: 20 * np.log10(np.sqrt((v[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-9)
+for k, s in enumerate(VO):
+    before = s["a0"] - (VO[k - 1]["a1"] if k else 0.0); after = (VO[k + 1]["a0"] if k + 1 < len(VO) else len(v) / SR) - s["a1"]
+    lead = min(0.06, before / 2); trail = min(0.16, after - min(0.06, after / 2))       # stay inside the silence, clear of the neighbours
+    a, b = int((s["a0"] - lead) * SR), int((s["a1"] + trail) * SR); seg = v[a:b].copy()
+    fi, fo = int(min(lead, 0.03) * SR), int(min(trail, 0.08) * SR)
+    seg[:fi] *= np.linspace(0, 1, fi)[:, None]; seg[-fo:] *= np.linspace(1, 0, fo)[:, None]
+    head, tail = level(s["a0"] - lead, s["a0"] - lead + 0.02), level(s["a1"] + trail - 0.02, s["a1"] + trail)
+    assert head < -40 and tail < -40, "the cut for %s is not in silence (%.0f dB, %.0f dB)" % (s["key"], head, tail)
+    i = int((s["t"] - lead) * SR); e = min(m, i + len(seg)); voice[i:e] += seg[:e - i]
+    talking[max(0, int((s["t"] - 0.12) * SR)):min(m, int((s["t"] + s["a1"] - s["a0"] + 0.15) * SR))] = 1
+    print("  %-5s cut %.3f-%.3f of the take, in silence (%.0f dB before, %.0f dB after); heard %.2f-%.2f" % (s["key"], s["a0"] - lead, s["a1"] + trail, head, tail, s["t"], s["t"] + s["a1"] - s["a0"]))
 # the music ducks under the voice: smoothed so it never jumps (about 0.15 s down, 0.35 s back up)
 k = int(0.3 * SR); smooth = np.convolve(talking, np.hanning(k) / np.hanning(k).sum(), mode="same")
 gain = 10 ** ((-3.0 - 9.5 * smooth) / 20)                      # -3 dB in the gaps, -12.5 dB under speech

@@ -39,22 +39,24 @@ SHOTS = [
 ]
 INTRO = 12            # beats of hook before the first venue (the door opens on beat 12, at 6.0 s)
 TAIL = dict(wall=6, next=5, ask=11, end=6)        # beats: the list of venues, the coming venue, the ask, the end card
-# The voiceover take (ElevenLabs, voice "Aakif"), sentence by sentence: key, start and end in the take (seconds), text.
+# The voiceover take (ElevenLabs, voice "Aakif"), sentence by sentence: key, first and last sound of the sentence in
+# the take (seconds), text. These are measured from the recording itself (the silences between sentences), not taken
+# from the word timings ElevenLabs returns, which run 0.1-0.2 s late and cut into the words.
 VO = [
-    ("h1", 0.084, 1.844, "We've never paid for a venue."),
-    ("h2", 2.084, 5.564, "Every AI Baithak happened because someone opened a door."),
-    ("v1", 5.844, 10.404, "Session one, Kitab Ghar: everyone built their first app with AI."),
-    ("v2", 10.564, 16.084, "Session two, the Skill Training Center in Nazimabad: we learned how to communicate with AI."),
-    ("v3", 16.244, 21.444, "Session three, the Islamic Learning Center: beyond prompting, into loop engineering."),
-    ("v4", 21.564, 27.844, "Colabs hosted us three times: building with Claude, our first AI agents, and beyond vibe coding."),
-    ("v5", 27.924, 32.244, "At the University of Karachi, we filled a lecture hall for Beyond ChatGPT."),
-    ("v6", 32.324, 37.124, "At the Karachi Youth Summit in Expo Center, our stall invited students to build with us."),
-    ("v7", 37.164, 40.404, "And at SZABIST, a workshop on LinkedIn optimization."),
-    ("wall", 40.484, 43.364, "Seven venues, and not one rupee of rent."),
-    ("next", 43.524, 45.684, "Next is WorkMore, at The Pavilion."),
-    ("ask", 45.804, 47.444, "After that, it could be yours."),
-    ("ask2", 47.604, 50.964, "A room for forty people and a projector is all we ask."),
-    ("end", 51.124, 52.564, "Become a venue partner."),
+    ("h1", 0.035, 1.555, "We've never paid for a venue."),
+    ("h2", 2.040, 5.255, "Every AI Baithak happened because someone opened a door."),
+    ("v1", 5.795, 9.925, "Session one, Kitab Ghar: everyone built their first app with AI."),
+    ("v2", 10.405, 15.615, "Session two, the Skill Training Center in Nazimabad: we learned how to communicate with AI."),
+    ("v3", 16.085, 21.015, "Session three, the Islamic Learning Center: beyond prompting, into loop engineering."),
+    ("v4", 21.495, 27.495, "Colabs hosted us three times: building with Claude, our first AI agents, and beyond vibe coding."),
+    ("v5", 27.885, 31.905, "At the University of Karachi, we filled a lecture hall for Beyond ChatGPT."),
+    ("v6", 32.280, 36.845, "At the Karachi Youth Summit in Expo Center, our stall invited students to build with us."),
+    ("v7", 37.105, 40.010, "And at SZABIST, a workshop on LinkedIn optimization."),
+    ("wall", 40.350, 42.860, "Seven venues, and not one rupee of rent."),
+    ("next", 43.340, 45.350, "Next is WorkMore, at The Pavilion."),
+    ("ask", 45.685, 47.255, "After that, it could be yours."),
+    ("ask2", 47.565, 50.545, "A room for forty people and a projector is all we ask."),
+    ("end", 50.935, 52.230, "Become a venue partner."),
 ]
 
 def run(*a): subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *a], check=True)
@@ -109,16 +111,19 @@ for k, f in enumerate(cols):
 END = venues[-1]["f1"]                                # typography takes over here
 fb = lambda beats: int(round(beats * BEAT * FPS))
 wall = [END, END + fb(TAIL["wall"])]; nxt = [wall[1], wall[1] + fb(TAIL["next"])]; ask = [nxt[1], nxt[1] + fb(TAIL["ask"])]; end = [ask[1], ask[1] + fb(TAIL["end"])]
-# where each sentence is spoken in the reel: a tenth of a second after its part begins
-at = dict(h1=0.3, h2=2.3, wall=wall[0] / FPS + 0.1, next=nxt[0] / FPS + 0.1, ask=ask[0] / FPS + 0.1, end=end[0] / FPS + 0.1)
-for V in venues: at["v%d" % V["n"]] = V["f0"] / FPS + 0.1
+# when each sentence is heard in the reel: its first sound comes 0.15 s after its part begins
+LEAD = 0.15
+at = dict(h1=0.3, h2=2.3, wall=wall[0] / FPS + LEAD, next=nxt[0] / FPS + LEAD, ask=ask[0] / FPS + LEAD, ask2=ask[0] / FPS + 1.94, end=end[0] / FPS + LEAD)
+for V in venues: at["v%d" % V["n"]] = V["f0"] / FPS + LEAD
 vo, prev = [], 0
 for key, a0, a1, text in VO:
-    t = at.get(key, prev + 0.2)                       # "ask2" simply follows "ask"
-    assert t >= prev - 1e-6, "voiceover line %s would start before the previous one ends" % key
+    t = at[key]
+    assert t >= prev + 0.15, "voiceover line %s would start before the previous one has finished" % key
     vo.append(dict(key=key, a0=a0, a1=a1, t=round(t, 3), text=text)); prev = t + (a1 - a0)
     part_end = {"h2": INTRO * BEAT, "wall": wall[1] / FPS, "next": nxt[1] / FPS, "ask2": ask[1] / FPS}.get(key) or (venues[int(key[1]) - 1]["f1"] / FPS if key[0] == "v" else None)
-    if part_end: print("  %-5s spoken %.2f-%.2f, its part ends %.2f (%.2f s spare)" % (key, t, prev, part_end, part_end - prev))
+    if part_end:
+        assert prev <= part_end - 0.1, "voiceover line %s runs past the end of its part" % key
+        print("  %-5s heard %.2f-%.2f, its part ends %.2f (%.2f s of quiet before the cut)" % (key, t, prev, part_end, part_end - prev))
 cut = dict(fps=FPS, shots=shots, venues=venues, intro=INTRO * 15, h2=66, collage=len(cols), wall=wall, next=nxt, ask=ask, end=end,
            ask2=int(round(vo[-2]["t"] * FPS)), hit=end[0] + fb(1), frames=end[1], dur=end[1] / FPS, vo=vo)
 json.dump(cut, open(os.path.join(M, "cut.json"), "w"))
