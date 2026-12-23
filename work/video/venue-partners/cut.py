@@ -1,12 +1,16 @@
-"""Venue partners reel: every place that has hosted an AI Baithak, once each, ending on an ask for the next venue.
+"""Venue partners reel: every place that has hosted an AI Baithak, once each, with a voiceover, ending on an ask.
 
   python3 cut.py <footage dir> <yunet.onnx>
 
-<footage dir> holds the clips named in SHOTS (downloaded from the Drive folders) and s1.jpg (the Session 1 photo
-from the website, the only picture of that day). Venue names, sessions and dates are the ones on ai-baithak.com.
-The cut is on the beat of the 120 BPM track (a beat every 0.5 s; see audio.py), so every time here is in beats.
+<footage dir> holds the clips named in SHOTS (downloaded from the Drive folders) and col_*.jpg, one picture from each
+session, for the collage behind the opening lines. Venue names and dates are the ones on ai-baithak.com; sessions are
+numbered from Kitab Ghar (Session 1), as the organiser asked. Shots are the ones that show something happening:
+people working on laptops, a speaker with the room, someone presenting.
 
-Writes media/sNN/fNNNN.jpg (each shot as 1080x1920 frames), media/s1.jpg, media/cut.js and media/cut.json.
+The reel follows the voiceover (VO below: one sentence per part, with where it sits in the recorded take). Each part
+starts on a beat of the 120 BPM music (a beat every 0.5 s) and its sentence starts a tenth of a second later.
+
+Writes media/sNN/fNNNN.jpg (each shot as 1080x1920 frames), media/col/N.jpg, media/cut.js and media/cut.json.
 Venue labels sit in the top of the frame; every shot is cropped (and pushed in if needed) so no face is under them.
 """
 import os, sys, json, subprocess, shutil, cv2, numpy as np
@@ -15,27 +19,43 @@ HERE = os.path.dirname(os.path.abspath(__file__)); M = os.path.join(HERE, "media
 ZONE = 560            # labels live above this line (px from the top of the 1920 frame)
 
 VENUES = [
-    dict(n=1, name=["QUEETA", "HOTEL"], chip="SESSION 1 · 24 MAY", sub="Where it started: five people, one table"),
-    dict(n=2, name=["KITAB GHAR"], chip="SESSION 2 · 14 JUN", sub="Build your first app with AI"),
-    dict(n=3, name=["SKILL TRAINING", "CENTER"], chip="SESSION 3 · 5 JUL", sub="Nazimabad"),
-    dict(n=4, name=["ISLAMIC", "LEARNING CENTER"], chip="SESSION 4 · 26 JUL", sub="Beyond prompting"),
-    dict(n=5, name=["COLABS"], chip="SESSIONS 5, 7 & 8", sub="DHA Phase 5 · hosted us three times"),
-    dict(n=6, name=["UNIVERSITY", "OF KARACHI"], chip="SESSION 6 · 3 SEP", sub="Beyond ChatGPT · with ACS UoK"),
-    dict(n=7, name=["EXPO CENTER", "KARACHI"], chip="KARACHI YOUTH SUMMIT · 29 SEP", sub="Our stall at the summit"),
-    dict(n=8, name=["SZABIST"], chip="WORKSHOP · 29 OCT", sub="LinkedIn optimization"),
+    dict(n=1, name=["KITAB GHAR"], chip="SESSION 1 · 14 JUN", sub="Build your first app with AI"),
+    dict(n=2, name=["SKILL TRAINING", "CENTER"], chip="SESSION 2 · 5 JUL", sub="Nazimabad · communicating with AI"),
+    dict(n=3, name=["ISLAMIC", "LEARNING CENTER"], chip="SESSION 3 · 26 JUL", sub="Beyond prompting: loop engineering"),
+    dict(n=4, name=["COLABS"], chip="SESSIONS 4, 6 & 7", sub="DHA Phase 5 · hosted us three times"),
+    dict(n=5, name=["UNIVERSITY", "OF KARACHI"], chip="SESSION 5 · 3 SEP", sub="Beyond ChatGPT · with ACS UoK"),
+    dict(n=6, name=["EXPO CENTER", "KARACHI"], chip="KARACHI YOUTH SUMMIT · 29 SEP", sub="Our stall at the summit"),
+    dict(n=7, name=["SZABIST"], chip="WORKSHOP · 29 OCT", sub="LinkedIn optimization"),
 ]
 # venue, clip, start second, length in beats, quarter turns to stand it upright (0 = already upright)
 SHOTS = [
-    (1, "s1.jpg", 0, 5, 0),
-    (2, "s2_0093.mp4", 4.5, 3, 0), (2, "s2_0079.mov", 3.0, 3, 2),
-    (3, "s3_0707.mp4", 4.0, 3, 0), (3, "s3_0678.mp4", 0.5, 3, 0),
-    (4, "s4_0906.mp4", 0.12, 3, 0), (4, "s4_0939.mp4", 10.6, 3, 0),
-    (5, "co_8962.mov", 19.5, 4, 0), (5, "co_030.mov", 1.0, 4, 0), (5, "co_034.mov", 29.4, 4, 0),
-    (6, "s6_2557.mov", 11.5, 3, 0), (6, "s6_2560.mov", 1.0, 2, 0),
-    (7, "ky_603.mov", 1.0, 2, 0), (7, "ky_606.mov", 0.4, 2, 0),
-    (8, "sz_182.mov", 4.5, 4, 0), (8, "sz_185.mov", 8.8, 3, 0),
+    (1, "s2_0093.mp4", 4.5, 4, 0), (1, "s2_0018.mov", 1.0, 3, 2), (1, "s2_0057.mov", 12.0, 3, 2),
+    (2, "s3_0681.mp4", 0.5, 4, 0), (2, "s3_0675.mp4", 1.0, 4, 0), (2, "s3_0681.mp4", 5.2, 4, 0),
+    (3, "s4_0939.mp4", 10.6, 4, 0), (3, "s4_0942.mp4", 8.0, 4, 0), (3, "s4_0910.mp4", 0.5, 3, 0),
+    (4, "co_8962.mov", 19.5, 5, 0), (4, "co_030.mov", 1.0, 4, 0), (4, "co_034.mov", 29.4, 4, 0),
+    (5, "s6_2557.mov", 11.5, 3, 0), (5, "s6_2560.mov", 1.0, 3, 0), (5, "s6_2589.mov", 2.9, 3, 0),
+    (6, "ky_603.mov", 1.0, 4, 0), (6, "ky_611.mov", 4.0, 3, 0), (6, "ky_606.mov", 0.4, 3, 0),
+    (7, "sz_182.mov", 4.5, 4, 0), (7, "sz_185.mov", 8.8, 3, 0),
 ]
-INTRO = 8             # beats of hook before the first venue (the door opens on beat 8)
+INTRO = 12            # beats of hook before the first venue (the door opens on beat 12, at 6.0 s)
+TAIL = dict(wall=6, next=5, ask=11, end=6)        # beats: the list of venues, the coming venue, the ask, the end card
+# The voiceover take (ElevenLabs, voice "Aakif"), sentence by sentence: key, start and end in the take (seconds), text.
+VO = [
+    ("h1", 0.084, 1.844, "We've never paid for a venue."),
+    ("h2", 2.084, 5.564, "Every AI Baithak happened because someone opened a door."),
+    ("v1", 5.844, 10.404, "Session one, Kitab Ghar: everyone built their first app with AI."),
+    ("v2", 10.564, 16.084, "Session two, the Skill Training Center in Nazimabad: we learned how to communicate with AI."),
+    ("v3", 16.244, 21.444, "Session three, the Islamic Learning Center: beyond prompting, into loop engineering."),
+    ("v4", 21.564, 27.844, "Colabs hosted us three times: building with Claude, our first AI agents, and beyond vibe coding."),
+    ("v5", 27.924, 32.244, "At the University of Karachi, we filled a lecture hall for Beyond ChatGPT."),
+    ("v6", 32.324, 37.124, "At the Karachi Youth Summit in Expo Center, our stall invited students to build with us."),
+    ("v7", 37.164, 40.404, "And at SZABIST, a workshop on LinkedIn optimization."),
+    ("wall", 40.484, 43.364, "Seven venues, and not one rupee of rent."),
+    ("next", 43.524, 45.684, "Next is WorkMore, at The Pavilion."),
+    ("ask", 45.804, 47.444, "After that, it could be yours."),
+    ("ask2", 47.604, 50.964, "A room for forty people and a projector is all we ask."),
+    ("end", 51.124, 52.564, "Become a venue partner."),
+]
 
 def run(*a): subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *a], check=True)
 def probe(f):
@@ -50,9 +70,7 @@ shutil.rmtree(M, ignore_errors=True); os.makedirs(M)
 shots, beat = [], INTRO
 for i, (v, clip, ss, beats, turn) in enumerate(SHOTS):
     n = int(round(beats * BEAT * FPS)); d = os.path.join(M, "s%02d" % i); src = os.path.join(SRC, clip)
-    rec = dict(i=i, v=v, clip=clip, f0=int(round(beat * BEAT * FPS)), n=n, photo=clip.endswith(".jpg")); beat += beats
-    if rec["photo"]:
-        shutil.copy(src, os.path.join(M, "s1.jpg")); shots.append(rec); continue
+    rec = dict(i=i, v=v, clip=clip, f0=int(round(beat * BEAT * FPS)), n=n); beat += beats
     os.makedirs(d)
     w, h = probe(src)
     if turn: w, h = h, w
@@ -65,9 +83,9 @@ for i, (v, clip, ss, beats, turn) in enumerate(SHOTS):
         im = cv2.imread(tmp); det.setInputSize((540, H // 2)); _, f = det.detect(cv2.resize(im, (540, H // 2)))
         tops += [a[1] * 2 for a in (f if f is not None else []) if a[3] * 2 >= 34]
     os.remove(tmp)
-    ymin = min(tops) if tops else 9999
+    ymin = float(min(tops)) if tops else 9999
     c0 = max(0, min((H - 1920) // 2, int(ymin - ZONE)))                  # crop window: as centred as the faces allow
-    z = 1.0 if ymin - c0 >= ZONE else min(1.3, ZONE / max(1.0, ymin - c0))   # still under the label: push in from the top edge
+    z = 1.0 if ymin - c0 >= ZONE else float(min(1.3, ZONE / max(1.0, ymin - c0)))   # still under the label: push in from the top edge
     W2 = int(round(1080 * z / 2)) * 2; H2 = int(round(1920 * z / 2)) * 2
     sharp = ",unsharp=5:5:0.6:5:5:0.0" if w < 1000 else ",unsharp=5:5:0.3:5:5:0.0"
     vf = pre + ",crop=1080:1920:0:%d,scale=%d:%d:flags=lanczos,crop=1080:1920:%d:0%s,scale=out_color_matrix=bt601:out_range=pc,format=yuvj444p" % (c0, W2, H2, (W2 - 1080) // 2, sharp)
@@ -80,10 +98,29 @@ venues = []
 for V in VENUES:
     mine = [s for s in shots if s["v"] == V["n"]]
     venues.append(dict(V, f0=mine[0]["f0"], f1=mine[-1]["f0"] + mine[-1]["n"]))
+
+# collage behind the opening lines: one picture per session, in three loose columns
+os.makedirs(os.path.join(M, "col"))
+cols = sorted(f for f in os.listdir(SRC) if f.startswith("col_"))
+for k, f in enumerate(cols):
+    im = cv2.imread(os.path.join(SRC, f)); h, w = im.shape[:2]; sc = 900 / min(w, h)
+    cv2.imwrite(os.path.join(M, "col", "%d.jpg" % k), cv2.resize(im, (int(w * sc), int(h * sc)), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 90])
+
 END = venues[-1]["f1"]                                # typography takes over here
-b = lambda x: END + int(round(x * BEAT * FPS))        # beats after the last venue -> frame
-cut = dict(fps=FPS, shots=shots, venues=venues, intro=INTRO * 15, wall=[END, b(5)], nine=[b(5), b(8)], ten=[b(8), b(14)], end=[b(14), b(20)],
-           hit=b(14) + 21, frames=b(20), dur=b(20) / FPS)
+fb = lambda beats: int(round(beats * BEAT * FPS))
+wall = [END, END + fb(TAIL["wall"])]; nxt = [wall[1], wall[1] + fb(TAIL["next"])]; ask = [nxt[1], nxt[1] + fb(TAIL["ask"])]; end = [ask[1], ask[1] + fb(TAIL["end"])]
+# where each sentence is spoken in the reel: a tenth of a second after its part begins
+at = dict(h1=0.3, h2=2.3, wall=wall[0] / FPS + 0.1, next=nxt[0] / FPS + 0.1, ask=ask[0] / FPS + 0.1, end=end[0] / FPS + 0.1)
+for V in venues: at["v%d" % V["n"]] = V["f0"] / FPS + 0.1
+vo, prev = [], 0
+for key, a0, a1, text in VO:
+    t = at.get(key, prev + 0.2)                       # "ask2" simply follows "ask"
+    assert t >= prev - 1e-6, "voiceover line %s would start before the previous one ends" % key
+    vo.append(dict(key=key, a0=a0, a1=a1, t=round(t, 3), text=text)); prev = t + (a1 - a0)
+    part_end = {"h2": INTRO * BEAT, "wall": wall[1] / FPS, "next": nxt[1] / FPS, "ask2": ask[1] / FPS}.get(key) or (venues[int(key[1]) - 1]["f1"] / FPS if key[0] == "v" else None)
+    if part_end: print("  %-5s spoken %.2f-%.2f, its part ends %.2f (%.2f s spare)" % (key, t, prev, part_end, part_end - prev))
+cut = dict(fps=FPS, shots=shots, venues=venues, intro=INTRO * 15, h2=66, collage=len(cols), wall=wall, next=nxt, ask=ask, end=end,
+           ask2=int(round(vo[-2]["t"] * FPS)), hit=end[0] + fb(1), frames=end[1], dur=end[1] / FPS, vo=vo)
 json.dump(cut, open(os.path.join(M, "cut.json"), "w"))
 open(os.path.join(M, "cut.js"), "w").write("window.CUT=" + json.dumps(cut) + ";")
 print("venues end %.2fs, total %.2fs" % (END / FPS, cut["dur"]))
