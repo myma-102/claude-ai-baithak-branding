@@ -27,14 +27,15 @@ out[:k] = skit[:k]; out[:k] *= np.clip((T0 - t[:k]) / 0.02, 0, 1)[:, None]
 # 2. music bed: track time 25.94 s (second drop) lands on T0
 DROP2 = 25.94; bed = read(BED, ss=round(DROP2 - T0, 3))[:n]
 #    level over time (dB), eased between points: busy part under the dialogue, quiet part under the answer, drop under the voiceover
-pts = [(0, -13.5), (7.6, -13.5), (8.2, -7), (T0 - 0.25, -7), (T0, -8.5), (T0 + 4.3, -8.5), (T0 + 4.8, -4), (DUR, -4)]
+VE = VO_AT + cut["voLen"]                         # where the voiceover ends
+pts = [(0, -13.5), (7.6, -13.5), (8.2, -7), (T0 - 0.25, -7), (T0, -8.5), (VE - 0.3, -8.5), (VE + 0.2, -4), (DUR, -4)]
 g = np.interp(t, [p[0] for p in pts], [p[1] for p in pts])
 bed = bed * db(g[:len(bed)])[:, None]
 bed *= np.clip(t[:len(bed)] / 0.12, 0, 1)[:, None]
 out[:len(bed)] += bed
 
 # 3. voiceover: gentle high-pass, levelled, a touch of room so it is not bone dry
-vo = read(VO, "highpass=f=70,loudnorm=I=-13:TP=-1.5:LRA=11")
+vo = read(VO, "atempo=%s,highpass=f=70,loudnorm=I=-13:TP=-1.5:LRA=11" % cut["voSpeed"])     # a little faster, same pitch
 room = np.zeros_like(vo)
 for d, gg in ((0.023, 0.10), (0.041, 0.07), (0.067, 0.045)):
     s = int(d * SR); room[s:] += vo[:-s] * gg

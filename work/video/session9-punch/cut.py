@@ -13,7 +13,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); M = os.path.join(HERE, "media
 N = 418                      # frames of the skit that are used (its last frame, 418, is black)
 T0 = N / FPS                 # the end card starts here
 VO_AT = T0 + 0.45            # voiceover starts once the poster has landed
-DUR = round((VO_AT + 4.6 + 1.15) * FPS) / FPS
+VO_SPEED = 1.12              # the voiceover is played a little faster (pitch kept); the take itself is 4.6 s
+VO_LEN = 4.6 / VO_SPEED
+DUR = round((VO_AT + VO_LEN + 1.15) * FPS) / FPS
 
 shutil.rmtree(os.path.join(M, "fr"), ignore_errors=True); os.makedirs(os.path.join(M, "fr"))
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", SRC, "-frames:v", str(N + 1),
@@ -101,7 +103,8 @@ big = cv2.resize(im, (PW, PH), interpolation=cv2.INTER_LANCZOS4)
 big = cv2.addWeighted(big, 1.45, cv2.GaussianBlur(big, (0, 0), 1.3), -0.45, 0)
 cv2.imwrite(os.path.join(M, "poster.png"), big)
 
-cut = dict(fps=FPS, n=N, t0=T0, dur=DUR, voAt=VO_AT, frames=frames, caps=CAPS, hook=HOOK, tag=TAG, voLines=VO_LINES, poster=[PW, PH],
+VO_LINES = [[[w[0], round(w[1] / VO_SPEED, 3)] + w[2:] for w in l] for l in VO_LINES]
+cut = dict(fps=FPS, n=N, t0=T0, dur=DUR, voAt=VO_AT, voSpeed=VO_SPEED, voLen=VO_LEN, frames=frames, caps=CAPS, hook=HOOK, tag=TAG, voLines=VO_LINES, poster=[PW, PH],
            punch=[[P["a"] / FPS, P["b"] / FPS] for P in PUNCH])
 json.dump(cut, open(os.path.join(M, "cut.json"), "w"))
 open(os.path.join(M, "cut.js"), "w").write("window.CUT=" + json.dumps(cut) + ";")
