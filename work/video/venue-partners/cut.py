@@ -40,13 +40,13 @@ SHOTS = [
 INTRO = 12            # beats of hook before the first venue (the door opens on beat 12, at 6.0 s)
 TAIL = dict(wall=6, next=5, ask=11, end=6)        # beats: the list of venues, the coming venue, the ask, the end card
 # The voiceover (ElevenLabs, voice "Aakif"), sentence by sentence: key, which recording it is in (0 = the full take,
-# 1 = the later take of the three numbered-session lines, made when the session numbers changed), the first and last
+# 1 = the later take of the three numbered-session lines, 2 = the take of the reworded opening and closing lines), the first and last
 # sound of the sentence in that recording (seconds), and the text. The times are measured from the recordings
 # themselves (the silences between sentences), not taken from the word timings ElevenLabs returns, which run
 # 0.1-0.2 s late and cut into the words.
 VO = [
-    ("h1", 0, 0.035, 1.555, "We've never paid for a venue."),
-    ("h2", 0, 2.040, 5.255, "Every AI Baithak happened because someone opened a door."),
+    ("h1", 2, 0.080, 2.620, "Karachi's AI builders keep filling rooms."),
+    ("h2", 2, 3.060, 4.605, "Here are the venues that hosted us."),
     ("v1", 1, 3.810, 8.005, "Session two, Kitab Ghar: everyone built their first app with AI."),
     ("v2", 1, 8.525, 13.925, "Session three, the Skill Training Center in Nazimabad: we learned how to communicate with AI."),
     ("v3", 1, 14.445, 19.410, "Session four, the Islamic Learning Center: beyond prompting, into loop engineering."),
@@ -54,14 +54,15 @@ VO = [
     ("v5", 0, 27.885, 31.905, "At the University of Karachi, we filled a lecture hall for Beyond ChatGPT."),
     ("v6", 0, 32.280, 36.845, "At the Karachi Youth Summit in Expo Center, our stall invited students to build with us."),
     ("v7", 0, 37.105, 40.010, "And at SZABIST, a workshop on LinkedIn optimization."),
-    ("wall", 0, 40.350, 42.860, "Seven venues, and not one rupee of rent."),
+    ("wall", 2, 13.470, 15.190, "Seven venues, and counting."),
     ("next", 0, 43.340, 45.350, "Next is WorkMore, at The Pavilion."),
     ("ask", 0, 45.685, 47.255, "After that, it could be yours."),
     ("ask2", 0, 47.565, 50.545, "A room for forty people and a projector is all we ask."),
     ("end", 0, 50.935, 52.230, "Become a venue partner."),
 ]
 # what surrounds each sentence in its recording (seconds of silence before and after), so the cut stays inside it
-QUIET = {"v1": (0.54, 0.52), "v2": (0.52, 0.52), "v3": (0.52, 0.51)}
+QUIET = {"v1": (0.54, 0.52), "v2": (0.52, 0.52), "v3": (0.52, 0.51), "h1": (0.08, 0.44), "h2": (0.44, 0.55), "wall": (0.36, 0.43),
+         "v7": (0.26, 0.34), "next": (0.48, 0.33)}
 
 def run(*a): subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *a], check=True)
 def probe(f):
@@ -117,7 +118,7 @@ fb = lambda beats: int(round(beats * BEAT * FPS))
 wall = [END, END + fb(TAIL["wall"])]; nxt = [wall[1], wall[1] + fb(TAIL["next"])]; ask = [nxt[1], nxt[1] + fb(TAIL["ask"])]; end = [ask[1], ask[1] + fb(TAIL["end"])]
 # when each sentence is heard in the reel: its first sound comes 0.15 s after its part begins
 LEAD = 0.15
-at = dict(h1=0.3, h2=2.3, wall=wall[0] / FPS + LEAD, next=nxt[0] / FPS + LEAD, ask=ask[0] / FPS + LEAD, ask2=ask[0] / FPS + 1.94, end=end[0] / FPS + LEAD)
+at = dict(h1=0.3, h2=3.3, wall=wall[0] / FPS + LEAD, next=nxt[0] / FPS + LEAD, ask=ask[0] / FPS + LEAD, ask2=ask[0] / FPS + 1.94, end=end[0] / FPS + LEAD)
 for V in venues: at["v%d" % V["n"]] = V["f0"] / FPS + LEAD
 vo, prev = [], 0
 for k, (key, src, a0, a1, text) in enumerate(VO):
@@ -130,7 +131,7 @@ for k, (key, src, a0, a1, text) in enumerate(VO):
     if part_end:
         assert prev <= part_end - 0.1, "voiceover line %s runs past the end of its part" % key
         print("  %-5s heard %.2f-%.2f, its part ends %.2f (%.2f s of quiet before the cut)" % (key, t, prev, part_end, part_end - prev))
-cut = dict(fps=FPS, shots=shots, venues=venues, intro=INTRO * 15, h2=66, collage=len(cols), wall=wall, next=nxt, ask=ask, end=end,
+cut = dict(fps=FPS, shots=shots, venues=venues, intro=INTRO * 15, h2=int(round((at["h2"] - 0.2) * FPS)), collage=len(cols), wall=wall, next=nxt, ask=ask, end=end,
            ask2=int(round(vo[-2]["t"] * FPS)), hit=end[0] + fb(1), frames=end[1], dur=end[1] / FPS, vo=vo)
 json.dump(cut, open(os.path.join(M, "cut.json"), "w"))
 open(os.path.join(M, "cut.js"), "w").write("window.CUT=" + json.dumps(cut) + ";")

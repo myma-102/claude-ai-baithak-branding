@@ -1,7 +1,8 @@
-"""Builds the soundtrack:  python3 audio.py <music file> <voiceover file> <voiceover file for the session lines>
+"""Builds the soundtrack:  python3 audio.py <music file> <voiceover file> <session lines file> <opening and closing lines file>
 
 <voiceover file> is one take of the whole script (ElevenLabs, voice "Aakif"); the second file is a later take, same
-voice and direction, of the three lines that name Sessions two, three and four. cut.py lists, for each sentence,
+voice and direction, of the three lines that name Sessions two, three and four; the third is the take of the
+reworded opening lines and the line over the list of venues. cut.py lists, for each sentence,
 which recording it is in, its first and last sound there, and when it is heard in the reel. Each sentence is lifted out whole: the cut is made in
 the silence either side of it (checked below), never at a word, and it is placed so its first sound lands on time.
 
@@ -13,7 +14,7 @@ the voice and comes up where nobody is speaking; the final chord is given a shor
 A soft whoosh is added on each change of venue. Writes out/audio.wav (48 kHz stereo)."""
 import os, sys, json, subprocess, numpy as np, scipy.io.wavfile as wf
 from scipy.signal import butter, sosfilt, fftconvolve
-MUSIC, VOICES = sys.argv[1], sys.argv[2:4]; HERE = os.path.dirname(os.path.abspath(__file__)); SR = 48000
+MUSIC, VOICES = sys.argv[1], sys.argv[2:5]; HERE = os.path.dirname(os.path.abspath(__file__)); SR = 48000
 PHASE = 0.018                         # the track's beats fall 18 ms after the half seconds
 PIECES = [(10 + PHASE, 36 + PHASE), (20 + PHASE, 36 + PHASE), (28 + PHASE, 40 + PHASE)]
 cut = json.load(open(os.path.join(HERE, "media", "cut.json"))); DUR = cut["dur"]; FPS = cut["fps"]
