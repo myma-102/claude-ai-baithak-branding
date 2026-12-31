@@ -1,0 +1,152 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>AI Baithak reel: 2026 to 2027 (the editorial one)</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="../s8-colabs-recap/logo.js"></script>
+<script>document.write('<script src="media/' + (new URLSearchParams(location.search).get('v') || 'a') + '/cut.js"><\/script>');</script>
+<style>
+/* 1080 x 1920, 30 fps. reel.html?v=a or ?v=b; window.seek(t) draws second t; render.js screenshots every frame.
+   A calm, editorial cut: every shot drifts in slowly at one steady speed and gives way to the next with a short
+   dissolve on the beat. Nothing flashes, shakes or jumps in size. A thin header runs along the top: the wordmark,
+   a line that fills as 2026 passes, and the year. Each line of type rises into place under it.
+   When the year turns, the picture falls back out of focus and 2026 rolls over to 2027 on the bar.
+   Lines sit in the top of the frame (cut.py keeps faces out from under them). */
+:root{--ink:#0D0D0D;--orange:#F7941D;--paper:#F4EFE4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden;font-family:Poppins,sans-serif;color:var(--paper)}
+.abs{position:absolute}.full{left:0;top:0;width:1080px;height:1920px}
+#stage{overflow:hidden}
+#world{overflow:hidden;isolation:isolate}
+.shot{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;will-change:transform,opacity,filter;display:none}
+.shot img.v{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+#scrim{background:linear-gradient(rgba(13,13,13,.88) 0,rgba(13,13,13,.72) 320px,rgba(13,13,13,0) 740px,rgba(13,13,13,0) 1500px,rgba(13,13,13,.5) 1920px)}
+#frame{left:30px;top:30px;width:1020px;height:1860px;border:2px solid rgba(244,239,228,.28)}
+/* header: wordmark, the line of the year, the year */
+#head{left:64px;top:176px;width:952px;height:60px}
+#head svg{position:absolute;left:0;top:2px;width:178px;height:56px;color:var(--paper)}
+#track{left:206px;top:29px;width:612px;height:2px;background:rgba(244,239,228,.3)}
+#fill{left:206px;top:28px;width:612px;height:4px;background:var(--orange);transform-origin:0 50%}
+#dot{left:199px;top:23px;width:14px;height:14px;border-radius:50%;background:var(--orange)}
+#hy{left:838px;top:0;width:114px;height:60px;overflow:hidden;text-align:right;font:400 52px/60px Anton;letter-spacing:.02em}
+#hy div{will-change:transform}#hy b{display:block;font-weight:400;height:60px}#hy b+b{color:var(--orange)}
+/* lines */
+.hl{position:absolute;left:64px;top:266px;width:952px;visibility:hidden}
+.hl .l{overflow:hidden}
+.hl .l span{display:inline-block;font:400 128px/1.1 Anton;letter-spacing:.012em;white-space:nowrap;text-shadow:0 6px 30px rgba(0,0,0,.45);will-change:transform}
+.hl b{font-weight:400;color:var(--orange)}
+.hl i{display:block;height:6px;width:120px;background:var(--orange);margin-top:14px;transform-origin:0 50%}
+.hl em{display:block;margin-top:16px;font:600 40px/1.2 Poppins;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#EDE6D6;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+/* the year turns */
+#card{display:none;text-align:center}
+#yr{left:0;top:720px;width:1080px;height:440px;display:flex;justify-content:center;font:400 400px/440px Anton;letter-spacing:.01em;will-change:transform}
+#yr b{display:block;font-weight:400;height:440px}
+#yr .w{height:440px;overflow:hidden}#yr .w div{will-change:transform}
+#rule{left:390px;top:1196px;width:300px;height:5px;background:var(--orange)}
+.cp{position:absolute;left:0;top:1236px;width:1080px;font:700 42px/1 Poppins;letter-spacing:.34em;text-indent:.34em}
+/* end card */
+#end{display:none;text-align:center;background:var(--ink)}
+#glow{background:radial-gradient(ellipse 70% 40% at 50% 48%,rgba(247,148,29,.22) 0,rgba(247,148,29,.06) 50%,rgba(13,13,13,0) 78%)}
+#end svg{position:absolute;left:350px;top:330px;width:380px;height:119px;color:var(--paper)}
+#end .k{position:absolute;left:0;top:566px;width:1080px;font:700 38px/1 Poppins;letter-spacing:.42em;text-indent:.42em;color:var(--orange)}
+#end .h{position:absolute;left:0;top:646px;width:1080px;font:400 150px/1 Anton;letter-spacing:.012em}
+#end .y{position:absolute;left:0;top:786px;width:1080px;font:400 400px/1 Anton;color:var(--orange);letter-spacing:.01em}
+#end .r{position:absolute;left:440px;top:1262px;width:200px;height:4px;background:rgba(244,239,228,.5)}
+#end .s{position:absolute;left:0;top:1306px;width:1080px;font:400 88px/1 Anton;letter-spacing:.04em}
+#end .j{position:absolute;left:0;top:1418px;width:1080px;font:700 38px/1 Poppins;letter-spacing:.34em;text-indent:.34em;color:var(--orange)}
+#end .u{position:absolute;left:0;top:1600px;width:1080px;font:600 40px/1 Poppins;letter-spacing:.06em;color:#EDE6D6}
+</style></head><body>
+<div id="stage" class="abs full">
+  <div id="world" class="abs full"></div>
+  <div id="scrim" class="abs full"></div>
+  <div id="hls"></div>
+  <div id="card" class="abs full">
+    <div id="yr" class="abs"><b>2</b><b>0</b><b>2</b><div class="w"><div><b>6</b><b>7</b></div></div></div>
+    <div id="rule" class="abs"></div>
+    <div class="cp" id="c1">THANK YOU, 2026.</div><div class="cp" id="c2">HELLO, 2027.</div>
+  </div>
+  <div id="frame" class="abs"></div>
+  <div id="head" class="abs"><svg viewBox="0 0 2807 880"><use href="#lg"/></svg><div id="track" class="abs"></div><div id="fill" class="abs"></div><div id="dot" class="abs"></div><div id="hy" class="abs"><div><b>2026</b><b>2027</b></div></div></div>
+  <div id="end" class="abs full">
+    <div id="glow" class="abs full"></div>
+    <svg viewBox="0 0 2807 880"><use href="#lg"/></svg>
+    <div class="k">HAPPY NEW YEAR</div><div class="h">SEE YOU IN</div><div class="y">2027</div>
+    <div class="r"></div><div class="s">SESSION 10</div><div class="j">UPCOMING IN JANUARY</div>
+    <div class="u">@ai_baithak</div>
+  </div>
+</div>
+<script>
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute">${window.LOGO_SYMBOL}</svg>`);
+const C = window.CUT, F = 30, S = C.shots, P = C.parts, [C0, HIT, C1] = C.card, $ = id => document.getElementById(id);
+const cl = x => Math.max(0, Math.min(1, x)), out3 = x => 1 - Math.pow(1 - cl(x), 3), io = x => { x = cl(x); return x * x * (3 - 2 * x); };
+const pad = (n, w = 4) => String(n).padStart(w, '0');
+window.DURATION = C.dur; window.CUTS = S.map(s => s.f0).concat([HIT, C.end]);
+function load(img, src) { if (img.dataset.s !== src) { img.dataset.s = src; img.src = src; } return img.decode().catch(() => {}); }
+S.forEach(s => { const d = document.createElement('div'); d.className = 'shot'; const im = new Image(); im.className = 'v'; d.appendChild(im); $('world').appendChild(d); s.el = d; s.img = im; s.era = s.part === 'card' ? 0 : P[s.part].era; });
+P.forEach(p => {
+  const d = document.createElement('div'); d.className = 'hl';
+  d.innerHTML = p.lines.map(l => `<div class="l"><span>${l}</span></div>`).join('') + '<i></i>' + (p.cap ? `<em>${p.cap}</em>` : '');
+  $('hls').appendChild(d); p.el = d; p.ls = [...d.querySelectorAll('.l span')];
+});
+// a line on its own is set as large as the width allows (up to 150 px); two lines stay at 112 px or below, so they end above the faces
+function fit() { P.forEach(p => p.ls.forEach(sp => { const w = sp.offsetWidth; sp.style.fontSize = Math.floor(Math.min(p.ls.length === 1 ? 150 : 112, 128 * 952 / w)) + 'px'; })); }
+const DRIFT = 0.018;                                        // every shot moves in by 1.8 % a second, start to finish
+function draw(s, n, jobs) {                                 // one shot at frame n (it may run a few frames past its end, under the next one)
+  const k = n - s.f0, card = s.part === 'card';
+  jobs.push(load(s.img, `media/${C.v}/s${pad(s.i, 2)}/f${pad(Math.min(s.got, k + 1))}.jpg`));
+  s.el.style.display = 'block'; s.el.style.transform = `scale(${(card ? 1.12 : 1) + DRIFT * k / F})`;
+  const a = card ? io((k - 2) / 14) : 0;                   // the card's backdrop falls out of focus and darkens, and stays so while the next picture dissolves in
+  s.el.style.filter = `saturate(${(s.era ? 1.08 : 0.9) - 0.25 * a}) contrast(1.04) brightness(${1 - 0.7 * a})` + (a > 0.01 ? ` blur(${(28 * a).toFixed(1)}px)` : '');
+}
+window.seek = async t => {
+  const n = Math.floor(t * F + 1e-6), jobs = [];
+  const part = P.find(p => n >= p.f0 && n < p.f1), cur = S.find(s => n >= s.f0 && n < s.f0 + s.n), end = n >= C.end;
+  // ---------- footage: a steady drift, a five-frame dissolve on each cut
+  S.forEach(s => { s.el.style.display = 'none'; });
+  if (cur) {
+    const prev = S[cur.i - 1], k = n - cur.f0, mix = prev && prev.f0 + prev.n === cur.f0 && k < 4 ? (k + 1) / 5 : 1;
+    if (mix < 1) { draw(prev, n, jobs); prev.el.style.zIndex = 0; prev.el.style.opacity = 1; }
+    draw(cur, n, jobs); cur.el.style.zIndex = 1; cur.el.style.opacity = mix;
+  }
+  const last = S.find(s => s.f0 + s.n === C.end);          // the last shot stays under the end card while it fades in
+  const held = !cur && end && n < C.end + 8 && last;
+  if (held) { draw(last, n, jobs); last.el.style.opacity = 1; }
+  $('scrim').style.opacity = cur && cur.part !== 'card' ? 1 : cur ? 1 - io((n - cur.f0) / 10) : held && last.part !== 'card' ? 1 : 0;
+  // ---------- header
+  const hin = cl((n - 4) / 10), hout = end ? 1 - cl((n - C.end + 1) / 6) : 1;
+  $('head').style.opacity = hin * hout; $('frame').style.opacity = hin;
+  const p = cl(n / HIT); $('fill').style.transform = `scaleX(${p})`; $('dot').style.transform = `translateX(${612 * p}px)`;
+  $('hy').firstChild.style.transform = `translateY(${-60 * io((n - (HIT - 12)) / 12)}px)`;
+  // ---------- lines
+  P.forEach(q => { q.el.style.visibility = q === part ? 'visible' : 'hidden'; });
+  if (part) {
+    const k = n - part.f0, leave = cl((part.f1 - n) / 5);
+    part.el.style.opacity = leave;
+    part.ls.forEach((sp, j) => { sp.style.transform = `translateY(${(1 - out3((k - 1 - j * 3) / 11)) * 104}%)`; });
+    part.el.querySelector('i').style.transform = `scaleX(${out3((k - 7) / 13)})`;
+    const em = part.el.querySelector('em'); if (em) { em.style.opacity = cl((k - 9) / 8); em.style.transform = `translateY(${(1 - out3((k - 9) / 10)) * 14}px)`; }
+  }
+  // ---------- the year turns
+  const card = n >= C0 && n < C1 + (C.end === C1 ? 8 : 0); $('card').style.display = card ? 'block' : 'none';
+  if (card) {
+    const k = n - C0, d = n - HIT, a = cl((k - 10) / 8) * (C.end === C1 ? 1 : cl((C1 - n) / 6));   // in once the picture is out of focus; gone before it comes back
+    $('card').style.opacity = a;
+    $('yr').style.transform = `scale(${0.96 + 0.05 * (k / (C1 - C0))}) translateY(${(1 - out3((k - 10) / 12)) * 26}px)`;
+    $('yr').querySelector('.w div').style.transform = `translateY(${-440 * io((n - (HIT - 12)) / 12)}px)`;
+    const m = io(d / 10), mixc = (x, y) => Math.round(x + (y - x) * m);
+    $('yr').style.color = `rgb(${mixc(244, 247)},${mixc(239, 148)},${mixc(228, 29)})`;
+    $('rule').style.transform = `scaleX(${out3(d / 16)})`;
+    $('c1').style.opacity = cl((k - 14) / 8) * (1 - cl((n - (HIT - 14)) / 6)); $('c2').style.opacity = cl((d - 2) / 9); $('c2').style.transform = `translateY(${(1 - out3((d - 2) / 11)) * 14}px)`;
+  }
+  // ---------- end card
+  $('end').style.display = end ? 'block' : 'none';
+  if (end) {
+    const k = n - C.end, q = sel => $('end').querySelector(sel), rise = (sel, at, dy = 26) => { const el = q(sel); el.style.opacity = cl((k - at) / 10); el.style.transform = `translateY(${(1 - out3((k - at) / 13)) * dy}px)`; };
+    $('end').style.opacity = cl((k + 1) / 8) * cl((C.frames - n) / 8);
+    rise('svg', 5); rise('.k', 10, 16); rise('.h', 14); rise('.y', 18, 36); rise('.s', 34); rise('.j', 40, 16); rise('.u', 48, 16);
+    q('.r').style.transform = `scaleX(${out3((k - 28) / 16)})`;
+    $('glow').style.opacity = cl((k - 14) / 30);
+  }
+  await Promise.all(jobs);
+};
+window.READY = document.fonts.load('400 100px Anton').then(() => document.fonts.load('700 40px Poppins')).then(() => document.fonts.ready).then(() => { fit(); return window.seek(0); });
+</script></body></html>
