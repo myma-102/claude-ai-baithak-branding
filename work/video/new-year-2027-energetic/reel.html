@@ -1,0 +1,176 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>AI Baithak reel: hello 2027 (the energetic one)</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="../s8-colabs-recap/logo.js"></script>
+<script src="media/cut.js"></script>
+<style>
+/* 1080 x 1920, 30 fps, a beat every 15 frames (120 BPM). window.seek(t) draws second t; render.js screenshots every frame.
+   Full colour from the first frame. 2026 in fast cuts with the figures on stickers -> an orange card where 2026
+   rolls over to 2027 exactly on the drop -> "Hello 2027" with confetti -> what the community will do more of ->
+   end card ("Session 10, upcoming in January": nothing more about it, as asked).
+   Everything moves with the beat: shots punch in on each cut and pulse on each beat, a stripe wipes across on each
+   change of line, stickers bounce in. Stickers sit in the top of the frame (cut.py keeps faces out from under them). */
+:root{--ink:#0D0D0D;--orange:#F7941D;--paper:#F4EFE4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden;font-family:Poppins,sans-serif;color:var(--paper)}
+.abs{position:absolute}.full{left:0;top:0;width:1080px;height:1920px}
+#stage{overflow:hidden;will-change:transform}
+#world{overflow:hidden;display:none;isolation:isolate}
+.shot{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;will-change:transform;display:none}
+.shot img.v{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+#scrim{background:linear-gradient(rgba(13,13,13,.5) 0,rgba(13,13,13,.28) 330px,rgba(13,13,13,0) 660px,rgba(13,13,13,0) 1560px,rgba(13,13,13,.4) 1920px);display:none}
+#flash{background:#FFF8EA;opacity:0}
+canvas{position:absolute;left:0;top:0}
+/* stickers */
+.st{position:absolute;left:56px;top:190px;transform-origin:0 0;visibility:hidden;will-change:transform}
+.st .k{display:inline-block;height:74px;font:400 46px/76px Anton;letter-spacing:.07em;color:var(--ink);background:var(--paper);padding:0 20px;border-radius:12px;margin-bottom:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);transform-origin:0 50%;will-change:transform}
+.st .m{display:block;width:fit-content;background:var(--orange);color:var(--ink);padding:4px 26px 0;border-radius:18px;margin-bottom:10px;box-shadow:0 14px 40px rgba(0,0,0,.35);transform-origin:0 50%;will-change:transform,opacity}
+.st .m span{display:block;font:400 128px/1.08 Anton;letter-spacing:.012em;white-space:nowrap}
+.st .m.alt{background:var(--paper)}
+/* the stripe that wipes across on each change of line */
+#band{left:0;top:-200px;width:1900px;height:2320px;background:var(--orange);border-right:70px solid var(--paper);border-left:70px solid var(--ink);display:none;will-change:transform}
+/* orange card: the year rolls over */
+#card{background:var(--orange);display:none;overflow:hidden}
+#rays{left:-960px;top:-540px;width:3000px;height:3000px;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.16) 0 9deg,rgba(255,255,255,0) 9deg 18deg);will-change:transform}
+#yr{left:0;top:700px;width:1080px;height:480px;display:flex;justify-content:center;font:400 440px/480px Anton;color:var(--ink);will-change:transform}
+#yr b{display:block;font-weight:400;height:480px}
+#yr .w{height:480px;overflow:hidden}
+#yr .w div{will-change:transform}
+.tag{position:absolute;left:0;width:1080px;text-align:center}
+.tag span{display:inline-block;font:400 84px/1.12 Anton;letter-spacing:.04em;padding:6px 34px 2px;border-radius:18px;will-change:transform}
+#t1{top:520px}#t1 span{background:var(--ink);color:var(--paper)}
+#t2{top:520px}#t2 span{background:var(--paper);color:var(--ink);font-size:110px}
+#t3{top:1250px}#t3 span{background:var(--ink);color:var(--paper);font-size:72px}
+/* end card */
+#end{display:none;text-align:center;background:var(--ink)}
+#glow{background:radial-gradient(ellipse 70% 40% at 50% 46%,rgba(247,148,29,.4) 0,rgba(247,148,29,.1) 48%,rgba(13,13,13,0) 76%)}
+#end svg{position:absolute;left:350px;top:300px;width:380px;color:var(--paper)}
+#end .k{position:absolute;left:0;top:520px;width:1080px;font:700 38px/1 Poppins;letter-spacing:.42em;text-indent:.42em;color:var(--orange)}
+#end .h{position:absolute;left:0;top:600px;width:1080px;font:400 150px/1 Anton;letter-spacing:.012em}
+#end .y{position:absolute;left:0;top:735px;width:1080px;font:400 410px/1 Anton;color:var(--orange);letter-spacing:.01em;will-change:transform}
+#end .s1{top:1240px}#end .s1 span{background:var(--orange);color:var(--ink);font-size:124px}
+#end .s2{top:1410px}#end .s2 span{background:var(--paper);color:var(--ink);font-size:84px}
+#end .u{position:absolute;left:0;top:1640px;width:1080px;font:700 42px/1 Poppins;letter-spacing:.06em}
+</style></head><body>
+<div id="stage" class="abs full">
+  <div id="world" class="abs full"></div>
+  <div id="scrim" class="abs full"></div>
+  <div id="sts"></div>
+  <div id="card" class="abs full">
+    <div id="rays" class="abs"></div>
+    <div id="t1" class="tag"><span>NEXT UP</span></div>
+    <div id="t2" class="tag"><span>HELLO</span></div>
+    <div id="yr" class="abs"><b>2</b><b>0</b><b>2</b><div class="w"><div><b>6</b><b>7</b></div></div></div>
+    <div id="t3" class="tag"><span>BIGGER. LOUDER. TOGETHER.</span></div>
+  </div>
+  <div id="end" class="abs full">
+    <div id="glow" class="abs full"></div>
+    <svg viewBox="0 0 2807 880"><use href="#lg"/></svg>
+    <div class="k">HAPPY NEW YEAR</div><div class="h">SEE YOU IN</div><div class="y">2027</div>
+    <div class="tag s1"><span>SESSION 10</span></div>
+    <div class="tag s2"><span>UPCOMING IN JANUARY</span></div>
+    <div class="u">@ai_baithak</div>
+  </div>
+  <div id="band" class="abs"></div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+  <div id="flash" class="abs full"></div>
+</div>
+<script>
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute">${window.LOGO_SYMBOL}</svg>`);
+const C = window.CUT, F = 30, B = C.beat, S = C.shots, P = C.parts, $ = id => document.getElementById(id);
+const cl = x => Math.max(0, Math.min(1, x)), out3 = x => 1 - Math.pow(1 - cl(x), 3), in2 = x => cl(x) ** 2, io = x => { x = cl(x); return x * x * (3 - 2 * x); };
+const back = (x, s = 1.7) => { x = cl(x); return 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); };
+const pad = (n, w = 4) => String(n).padStart(w, '0'), pulse = (n, amt, fall = 3.5) => amt * Math.exp(-(n % B) / fall);
+window.DURATION = C.dur; window.CUTS = S.map(s => s.f0).concat([C.roll, C.drop, C.lines, C.end]);
+function load(img, src) { if (img.dataset.s !== src) { img.dataset.s = src; img.src = src; } return img.decode().catch(() => {}); }
+S.forEach(s => { const d = document.createElement('div'); d.className = 'shot'; const im = new Image(); im.className = 'v'; d.appendChild(im); $('world').appendChild(d); s.el = d; s.img = im; });
+P.forEach(p => {
+  const d = document.createElement('div'); d.className = 'st';
+  d.innerHTML = (p.kicker ? `<div><span class="k">${p.kicker}</span></div>` : '') + p.lines.map((l, j) => `<div class="m${!p.kicker && j ? ' alt' : ''}"><span>${l[0]}</span></div>`).join('');
+  $('sts').appendChild(d); p.el = d; p.ms = [...d.querySelectorAll('.m')]; p.k = d.querySelector('.k');
+});
+// each large sticker is set as large as its line allows, up to the size given for it in cut.py and the width of the frame
+function fit() { P.forEach(p => p.ms.forEach((m, j) => { const sp = m.firstChild, w = sp.offsetWidth; sp.style.fontSize = Math.floor(Math.min(p.lines[j][1], 128 * 900 / w)) + 'px'; })); }
+// confetti: the same every time (seeded). Bursts are thrown from a point; the rain falls through the second half.
+function rnd(seed) { let a = seed; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function burst(seed, count, power, cols) { const r = rnd(seed); return Array.from({ length: count }, () => { const a = r() * Math.PI * 2, v = (0.3 + 0.7 * r()) * power; return { vx: Math.cos(a) * v, vy: Math.sin(a) * v * 1.2 - 420, s: 10 + r() * 18, c: cols[Math.floor(r() * cols.length)], rot: r() * 6.28, w: (r() - 0.5) * 16, long: r() < 0.55 }; }); }
+const ON_ORANGE = ['#0D0D0D', '#F4EFE4', '#FFFFFF', '#F4EFE4'], ON_INK = ['#F7941D', '#F7941D', '#F4EFE4', '#FFC56E'];
+const B1 = burst(5, 150, 1900, ON_ORANGE), B2 = burst(9, 90, 1500, ON_INK), B3 = burst(31, 130, 1800, ON_INK);
+const RAIN = (() => { const r = rnd(77); return Array.from({ length: 46 }, () => ({ x: r() * 1080, y: r() * 2100, v: 330 + r() * 420, s: 9 + r() * 13, c: ON_INK[Math.floor(r() * 4)], rot: r() * 6.28, w: (r() - 0.5) * 9, sway: 20 + r() * 50, ph: r() * 6.28, long: r() < 0.55 })); })();
+const ctx = $('fx').getContext('2d');
+function piece(p, x, y, rot, alpha) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = alpha; ctx.fillStyle = p.c; if (p.long) ctx.fillRect(-p.s, -p.s * 0.3, p.s * 2, p.s * 0.6); else { ctx.beginPath(); ctx.arc(0, 0, p.s * 0.45, 0, 6.3); ctx.fill(); } ctx.restore(); }
+function sparks(parts, tau, cx, cy, life) {
+  if (tau < 0 || tau > life) return;
+  const drag = (1 - Math.exp(-2.4 * tau)) / 2.4, fade = cl((life - tau) / (life * 0.4));
+  for (const p of parts) piece(p, cx + p.vx * drag, cy + p.vy * drag + 620 * tau * tau, p.rot + p.w * tau, fade);
+}
+function rain(tau, count, alpha) { for (const p of RAIN.slice(0, count)) piece(p, p.x + Math.sin(p.ph + tau * 2.2) * p.sway, (p.y + p.v * tau) % 2100 - 90, p.rot + p.w * tau, alpha); }
+const YR = $('yr'), ROLLER = YR.querySelector('.w div');
+window.seek = async t => {
+  const n = Math.floor(t * F + 1e-6), jobs = []; let flash = 0, shake = [0, 0];
+  const part = P.find(p => n >= p.f0 && n < p.f1), pi = P.indexOf(part), cur = S.find(s => n >= s.f0 && n < s.f0 + s.n);
+  // ---------- footage: punches in on every cut, breathes on every beat
+  $('world').style.display = cur ? 'block' : 'none'; $('scrim').style.display = cur ? 'block' : 'none';
+  S.forEach(s => { s.el.style.display = s === cur ? 'block' : 'none'; });
+  if (cur) {
+    const k = n - cur.f0, life = k / cur.n, dir = cur.i % 2 ? 1 : -1, q = 1 - out3(k / 5);
+    jobs.push(load(cur.img, `media/s${pad(cur.i, 2)}/f${pad(Math.min(cur.got, k + 1))}.jpg`));
+    const sc = 1.05 + 0.05 * life + pulse(n, 0.03) + 0.16 * q;
+    cur.el.style.transform = `translateX(${dir * 46 * q}px) rotate(${dir * 1.6 * q}deg) scale(${sc})`;
+    cur.el.style.filter = 'saturate(1.14) contrast(1.05) brightness(1.03)';
+    if (k < 3 && cur.f0 !== part.f0) flash = [0.22, 0.11, 0.04][k];
+  }
+  // ---------- stickers
+  P.forEach(p => { p.el.style.visibility = p === part ? 'visible' : 'hidden'; });
+  if (part) {
+    const k = n - part.f0, leave = cl((part.f1 - n) / 3);
+    part.el.style.transform = `rotate(-2.5deg) scale(${(1 + pulse(n, 0.03, 3)) * (0.9 + 0.1 * leave)})`; part.el.style.opacity = leave;
+    if (part.k) part.k.style.transform = `scale(${cl(k / 2) ? 0.5 + 0.5 * back((k - 0) / 6, 2.2) : 0})`;
+    part.ms.forEach((m, j) => { const p = (k - 1 - j * 3) / 7, b = back(p, 2.4); m.style.opacity = p <= 0 ? 0 : 1; m.style.transform = `translateY(${(1 - out3(p)) * 46}px) rotate(${(1 - b) * 7}deg) scale(${0.45 + 0.55 * b})`; });
+  }
+  // ---------- the stripe: crosses the frame on each change of line, and into and out of the cards
+  const wipes = P.filter(p => p.f0 > 0 && p.f1 - p.f0 > 2 * B || p.key === 'a4' || p.key === 'b4').map(p => p.f0).concat([C.roll, C.lines, C.end])   // not between the two one-second lines of a bar, w0 = wipes.find(f => n >= f - 4 && n <= f + 4);
+  $('band').style.display = w0 === undefined ? 'none' : 'block';
+  if (w0 !== undefined) { const d = wipes.indexOf(w0) % 2 ? -1 : 1, x = (n - w0 + 0.5) / 4.5; $('band').style.transform = `translateX(${-410 + d * x * 1650}px) skewX(${-11 * d}deg)`; }
+  // ---------- orange card: 2026 rolls over to 2027 on the drop
+  ctx.clearRect(0, 0, 1080, 1920);
+  const card = n >= C.roll && n < C.lines; $('card').style.display = card ? 'block' : 'none';
+  if (card) {
+    const k = n - C.roll, d = n - C.drop, after = d >= 0, lift = k / (C.drop - C.roll);
+    $('rays').style.transform = `rotate(${k * 0.5}deg)`; $('rays').style.opacity = after ? 1 : 0.35 + 0.65 * lift;
+    const r = rnd(n * 3 + 1), j = after ? 0 : 3 + 13 * lift * lift;                       // trembles harder as the lift builds
+    const roll = after ? 1 + 0.07 * Math.exp(-d / 3) * Math.cos(d * 1.3) : Math.pow(cl((n - (C.drop - 16)) / 16), 3);
+    ROLLER.style.transform = `translateY(${-480 * roll}px)`;
+    YR.style.transform = `translate(${(r() - 0.5) * j}px,${(r() - 0.5) * j}px) scale(${after ? 1.02 + 0.5 * Math.exp(-d / 2.2) + pulse(n, 0.04) : 0.84 + 0.14 * lift})`;
+    $('t1').style.display = after ? 'none' : 'block'; $('t2').style.display = after ? 'block' : 'none'; $('t3').style.display = after ? 'block' : 'none';
+    $('t1').firstChild.style.transform = `rotate(-3deg) scale(${0.5 + 0.5 * back((k - 4) / 7, 2.2)})`; $('t1').style.opacity = cl((k - 3) / 2);
+    if (after) {
+      $('t2').firstChild.style.transform = `rotate(-4deg) scale(${(0.3 + 0.7 * back(d / 7, 2.6)) * (1 + pulse(n, 0.04))})`;
+      const p = (d - B) / 7; $('t3').style.opacity = p <= 0 ? 0 : 1; $('t3').firstChild.style.transform = `rotate(2deg) scale(${0.4 + 0.6 * back(p, 2.4)})`;
+      if (d < 8) { flash = [0.95, 0.75, 0.5, 0.32, 0.2, 0.11, 0.05, 0.02][d]; const m = 24 * Math.exp(-d / 3); shake = [(r() - 0.5) * 2 * m, (r() - 0.5) * 2 * m]; }
+      sparks(B1, d / F, 540, 940, 2.6);
+    }
+  }
+  // ---------- confetti over the second half
+  if (n >= C.lines) rain((n - C.lines) / F, n >= C.end ? 46 : 26, n >= C.end ? 0.95 : 0.85);
+  // ---------- end card
+  const end = n >= C.end; $('end').style.display = end ? 'block' : 'none';
+  if (end) {
+    const k = n - C.end, q = sel => $('end').querySelector(sel), hit = n - C.hit, bump = hit >= 0 ? 0.06 * Math.exp(-hit / 4) : pulse(n, 0.018);
+    q('svg').style.opacity = cl((k - 4) / 5); q('svg').style.transform = `translateY(${(1 - out3((k - 4) / 8)) * 40}px)`;
+    q('.k').style.opacity = cl((k - 6) / 5); q('.h').style.opacity = cl((k - 8) / 4); q('.h').style.transform = `translateY(${(1 - out3((k - 8) / 7)) * 40}px)`;
+    const s = k - B; q('.y').style.opacity = s < 0 ? 0 : 1; q('.y').style.transform = `scale(${(2 - back(s / 8, 1.5)) * (1 + bump)})`;
+    if (s >= 0 && s < 4) flash = [0.35, 0.18, 0.08, 0.03][s];
+    sparks(B2, s / F, 540, 940, 2.6);
+    [['.s1', 2 * B, -3], ['.s2', 3 * B, 2]].forEach(([sel, at, rot]) => { const p = (k - at) / 7; q(sel).style.opacity = p <= 0 ? 0 : 1; q(sel).firstChild.style.transform = `rotate(${rot}deg) scale(${(0.3 + 0.7 * back(p, 2.6)) * (1 + bump * 0.8)})`; });
+    q('.u').style.opacity = cl((k - 4 * B) / 6);
+    if (hit >= 0) { sparks(B3, hit / F, 540, 1000, 2.4); if (hit < 3) flash = [0.25, 0.12, 0.04][hit]; }
+    $('end').style.opacity = 1; $('fx').style.opacity = cl((C.frames - n) / 8); $('end').style.filter = n > C.frames - 9 ? `brightness(${cl((C.frames - n) / 8)})` : 'none';
+  } else { $('fx').style.opacity = 1; }
+  $('flash').style.opacity = flash;
+  $('stage').style.transform = shake[0] || shake[1] ? `translate(${shake[0].toFixed(1)}px,${shake[1].toFixed(1)}px) scale(1.04)` : 'none';
+  await Promise.all(jobs);
+};
+window.READY = document.fonts.load('400 100px Anton').then(() => document.fonts.load('700 40px Poppins')).then(() => document.fonts.ready).then(() => { fit(); return window.seek(0); });
+</script></body></html>
