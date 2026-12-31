@@ -1,0 +1,217 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>AI Baithak reel: 2026 counts down, 2027 arrives</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="../s8-colabs-recap/logo.js"></script>
+<script src="media/cut.js"></script>
+<style>
+/* 1080 x 1920, 30 fps, a beat every 18 frames (100 BPM). window.seek(t) draws second t; render.js screenshots every frame.
+   Logo -> 2026 looked back on, dark and desaturated, with the year's figures -> countdown 5-4-3-2-1 over quick
+   moments, closing in -> a beat of black -> "2027" on the big hit, with a burst -> the second half in full colour:
+   what the community will do more of -> end card with the first session of the new year.
+   Labels sit in the top of the frame (cut.py keeps faces out from under them). */
+:root{--ink:#0D0D0D;--orange:#F7941D;--paper:#F4EFE4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden;font-family:Poppins,sans-serif;color:var(--paper)}
+.abs{position:absolute}.full{left:0;top:0;width:1080px;height:1920px}
+#stage{overflow:hidden;will-change:transform}
+#world{overflow:hidden;display:none;isolation:isolate}
+.shot{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;will-change:transform,filter;display:none}
+.shot img.v{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+#scrim{background:linear-gradient(rgba(13,13,13,.9) 0,rgba(13,13,13,.76) 300px,rgba(13,13,13,0) 720px,rgba(13,13,13,0) 1480px,rgba(13,13,13,.55) 1920px)}
+#vig{background:radial-gradient(ellipse 75% 60% at 50% 55%,rgba(0,0,0,0) 40%,rgba(0,0,0,.9) 100%);opacity:0}
+#flash{background:#fff;opacity:0}
+#glow{background:radial-gradient(ellipse 70% 42% at 50% 50%,rgba(247,148,29,.42) 0,rgba(247,148,29,.12) 45%,rgba(13,13,13,0) 75%);opacity:0}
+canvas{position:absolute;left:0;top:0}
+/* opening logo */
+#intro{display:none;text-align:center}
+#intro svg{position:absolute;left:300px;top:780px;width:480px;color:var(--paper)}
+#intro i{position:absolute;left:340px;top:980px;height:5px;width:400px;background:var(--orange);border-radius:3px;transform-origin:0 50%}
+/* the year, large, over the first shot */
+#year{left:64px;top:170px;width:952px;display:none}
+#year .y{font:400 330px/0.92 Anton;letter-spacing:.01em;color:var(--paper);text-shadow:0 8px 40px rgba(0,0,0,.5);white-space:nowrap;transform-origin:0 0}
+#year .y span{display:inline-block;will-change:transform,opacity}
+#year .s{margin-top:18px;font:700 44px/1 Poppins;letter-spacing:.2em;color:var(--orange)}
+/* pill + lines (figures of 2026, promises of 2027) */
+#pill{left:64px;top:196px;height:58px;font:400 40px/58px Anton;color:var(--ink);background:var(--orange);padding:0 18px;border-radius:10px;letter-spacing:.05em;display:none;transform-origin:0 50%}
+#chip{left:190px;top:196px;height:58px;font:700 26px/58px Poppins;letter-spacing:.16em;color:var(--paper);display:none;white-space:nowrap}
+.lab{position:absolute;left:64px;top:274px;width:952px;visibility:hidden}
+.lab div{overflow:hidden}
+.lab span{display:inline-block;font:400 128px/132px Anton;letter-spacing:.012em;white-space:nowrap;text-shadow:0 6px 30px rgba(0,0,0,.5);will-change:transform;transform-origin:0 50%}
+/* countdown */
+#num{left:0;top:150px;width:1080px;text-align:center;font:400 500px/1 Anton;color:var(--paper);text-shadow:0 10px 60px rgba(0,0,0,.6);display:none;will-change:transform,opacity}
+#ticks{left:340px;top:640px;width:400px;display:none;justify-content:space-between}
+/* 2027 */
+#new{display:none;text-align:center}
+#new .k{position:absolute;left:0;top:560px;width:1080px;font:700 40px/1 Poppins;letter-spacing:.42em;text-indent:.42em;color:var(--paper)}
+#new .y{position:absolute;left:0;top:650px;width:1080px;font:400 470px/1 Anton;letter-spacing:.01em;color:var(--orange);will-change:transform;text-shadow:0 0 90px rgba(247,148,29,.55)}
+#new .s{position:absolute;left:0;top:1190px;width:1080px;font:400 76px/1.05 Anton;letter-spacing:.02em;color:var(--paper)}
+#ring{left:240px;top:660px;width:600px;height:600px;border-radius:50%;border:10px solid var(--orange);opacity:0;will-change:transform,opacity}
+/* end card */
+#endbg{background:var(--ink);display:none}
+#end{display:none;text-align:center}
+#end svg{position:absolute;left:350px;top:330px;width:380px;color:var(--paper)}
+#end .k{position:absolute;left:0;top:560px;width:1080px;font:700 38px/1 Poppins;letter-spacing:.42em;text-indent:.42em;color:var(--orange)}
+#end .h{position:absolute;left:0;top:640px;width:1080px;font:400 150px/1 Anton;letter-spacing:.012em}
+#end .y{position:absolute;left:0;top:780px;width:1080px;font:400 400px/1 Anton;color:var(--orange);letter-spacing:.01em;will-change:transform;text-shadow:0 0 80px rgba(247,148,29,.45)}
+#end .s{position:absolute;left:70px;top:1250px;width:940px;padding:30px 20px 32px;border-radius:26px;background:var(--paper);color:var(--ink)}
+#end .s b{display:block;font:400 60px/1 Anton;letter-spacing:.03em;white-space:nowrap}
+#end .s em{display:block;margin-top:16px;font:700 38px/1.32 Poppins;font-style:normal}
+#end .s em i{font-style:normal;color:#B45F00}
+#end .u{position:absolute;left:0;top:1590px;width:1080px;font:700 40px/1 Poppins;letter-spacing:.06em}
+</style></head><body>
+<div id="stage" class="abs full">
+  <div id="world" class="abs full"></div>
+  <div id="vig" class="abs full"></div>
+  <div id="scrim" class="abs full"></div>
+  <div id="intro" class="abs full"><svg viewBox="0 0 2807 880"><use href="#lg"/></svg><i></i></div>
+  <div id="year" class="abs"><div class="y"><span>2</span><span>0</span><span>2</span><span>6</span></div><div class="s">OUR FIRST YEAR.</div></div>
+  <div id="pill" class="abs">2026</div><div id="chip" class="abs"></div>
+  <div id="labs"></div>
+  <div id="num" class="abs"></div>
+  <div id="endbg" class="abs full"></div>
+  <div id="glow" class="abs full"></div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+  <div id="ring" class="abs"></div>
+  <div id="new" class="abs full"><div class="k">HELLO</div><div class="y">2027</div><div class="s">WE'RE JUST GETTING STARTED.</div></div>
+  <div id="end" class="abs full">
+    <svg viewBox="0 0 2807 880"><use href="#lg"/></svg>
+    <div class="k">HAPPY NEW YEAR</div><div class="h">SEE YOU IN</div><div class="y">2027</div>
+    <div class="s"><b>SESSION 10 · SATURDAY 9 JANUARY</b><em>Build Your Own AI Social Media Team<br><i>2 PM · 1Comm, DHA Phase VII · free</i></em></div>
+    <div class="u">@ai_baithak</div>
+  </div>
+  <div id="flash" class="abs full"></div>
+</div>
+<script>
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute">${window.LOGO_SYMBOL}</svg>`);
+const C = window.CUT, F = 30, B = C.beat, S = C.shots, P = C.parts, $ = id => document.getElementById(id);
+const cl = x => Math.max(0, Math.min(1, x)), out3 = x => 1 - Math.pow(1 - cl(x), 3), in2 = x => cl(x) ** 2;
+const back = (x, s = 1.7) => { x = cl(x); return 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); };
+const pad = (n, w = 4) => String(n).padStart(w, '0');
+window.DURATION = C.dur; window.CUTS = S.map(s => s.f0).concat([C.boom, C.end]);
+function load(img, src) { if (img.dataset.s !== src) { img.dataset.s = src; img.src = src; } return img.decode().catch(() => {}); }
+S.forEach(s => { const d = document.createElement('div'); d.className = 'shot'; const im = new Image(); im.className = 'v'; d.appendChild(im); $('world').appendChild(d); s.el = d; s.img = im; });
+P.forEach(p => { if (p.kind === 'stat' || p.kind === 'more') { const d = document.createElement('div'); d.className = 'lab'; d.innerHTML = p.lines.map(l => `<div><span>${l}</span></div>`).join(''); $('labs').appendChild(d); p.el = d; } });
+// a label on one line is set as large as the width allows (up to 190 px); one on two lines stays at 128 px or below, so it ends above the faces
+function fit() { document.querySelectorAll('.lab').forEach(lab => { const one = lab.children.length === 1; [...lab.children].forEach(d => { const sp = d.firstChild, w = sp.offsetWidth, fs = Math.floor(Math.min(one ? 190 : 128, 128 * 952 / w)); sp.style.fontSize = fs + 'px'; sp.style.lineHeight = Math.round(fs * 1.03) + 'px'; d.style.height = Math.round(fs * 1.03) + 'px'; }); }); }
+// sparks: the same every time (seeded), thrown out from the middle of "2027"
+function rnd(seed) { let a = seed; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function burst(seed, count, power) { const r = rnd(seed); return Array.from({ length: count }, () => { const a = r() * Math.PI * 2, v = (0.35 + 0.65 * r()) * power; return { vx: Math.cos(a) * v, vy: Math.sin(a) * v * 1.25 - 260, s: 7 + r() * 15, c: ['#F7941D', '#F7941D', '#F4EFE4', '#FFC56E'][Math.floor(r() * 4)], rot: r() * 6.28, w: (r() - 0.5) * 14, long: r() < 0.45 }; }); }
+const B1 = burst(7, 110, 1500), B2 = burst(21, 70, 1150), ctx = $('fx').getContext('2d');
+function sparks(parts, tau, cx, cy, life) {
+  if (tau < 0 || tau > life) return;
+  const drag = (1 - Math.exp(-2.6 * tau)) / 2.6, fade = cl((life - tau) / (life * 0.45));
+  for (const p of parts) {
+    const x = cx + p.vx * drag, y = cy + p.vy * drag + 520 * tau * tau;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot + p.w * tau); ctx.globalAlpha = fade; ctx.fillStyle = p.c;
+    if (p.long) ctx.fillRect(-p.s, -p.s * 0.22, p.s * 2, p.s * 0.44); else { ctx.beginPath(); ctx.arc(0, 0, p.s * 0.42, 0, 6.3); ctx.fill(); }
+    ctx.restore();
+  }
+}
+const DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const NEW = [...$('new').children], ENDP = n => $('end').querySelector(n);
+window.seek = async t => {
+  const n = Math.floor(t * F + 1e-6), jobs = []; let flash = 0, shake = [0, 0];
+  const part = P.find(p => n >= p.f0 && n < p.f1), pi = P.indexOf(part), cur = S.find(s => n >= s.f0 && n < s.f0 + s.n);
+  const era = n >= C.boom ? 1 : 0;
+  // ---------- footage
+  $('world').style.display = cur ? 'block' : 'none'; $('scrim').style.display = cur ? 'block' : 'none';
+  let under = null, vig = 0;
+  if (cur) {
+    const k = n - cur.f0, prev = S[cur.i - 1], life = k / cur.n, joined = prev && prev.f0 + prev.n === cur.f0, newPart = !prev || prev.part !== cur.part;
+    jobs.push(load(cur.img, `media/s${pad(cur.i, 2)}/f${pad(Math.min(cur.got, k + 1))}.jpg`));
+    let sc = 1, tx = 0, ty = 0, bl = 0, br = 1, sat = 1, con = 1;
+    if (!era) {                                            // 2026: looked back on
+      sc = 1.02 + 0.07 * life; sat = 0.6; br = 0.84; con = 1.06; vig = 0.35;
+      if (cur.kind === 'count') {
+        const q = cl((n - C.count[0]) / (C.boom - C.count[0]));
+        sat = 0.55 - 0.45 * q; br = 0.8 - 0.28 * q; vig = 0.45 + 0.5 * q; sc += 0.12 * (1 - out3(k / 5));
+        if (newPart && k < 3) flash = [0.2, 0.1, 0.04][k];
+        br *= cl((C.boom - 5 - n) / 16);                   // the last shot sinks to black before the hit
+      } else if (cur.i === 0) { sc += 0.25 * (1 - out3(k / 8)); if (k < 4) flash = [0.5, 0.3, 0.14, 0.05][k]; }
+      else if (k < 4) { sc += 0.07 * (1 - out3(k / 4)); flash = [0.14, 0.07, 0.03, 0][k]; }
+    } else {                                               // 2027: full colour, on the beat
+      sat = 1.14; con = 1.05; sc = 1.03 + 0.04 * life + 0.03 * Math.exp(-((n - C.anthem) % B) / 3.5);
+      if (n - C.anthem < 8) { const q = 1 - out3((n - C.anthem) / 8); sc += 0.5 * q; bl = 14 * q; flash = Math.max(0, 0.7 - (n - C.anthem) * 0.12); }
+      else if (newPart) { const d = DIR[pi % 4], q = 1 - out3(k / 6); tx = d[0] * 520 * q; ty = d[1] * 700 * q; bl = 16 * q; sc += 0.1 * q; if (joined && k < 7) under = prev; }
+      else if (k < 5) { sc += 0.14 * (1 - out3(k / 5)); if (k < 3) flash = [0.18, 0.09, 0.03][k]; }
+    }
+    S.forEach(s => { s.el.style.display = s === cur || s === under ? 'block' : 'none'; });
+    if (under) {
+      const d = DIR[pi % 4], p = out3(k / 6);
+      jobs.push(load(under.img, `media/s${pad(under.i, 2)}/f${pad(Math.min(under.got, under.n))}.jpg`));
+      under.el.style.transform = `translate(${-d[0] * (90 + 760 * p)}px,${-d[1] * (150 + 1000 * p)}px) scale(1.25)`; under.el.style.filter = 'blur(16px) saturate(1.14) brightness(.8)'; under.el.style.zIndex = 0;
+    }
+    cur.el.style.zIndex = 1; cur.el.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`;
+    cur.el.style.filter = `saturate(${sat.toFixed(3)}) brightness(${br.toFixed(3)}) contrast(${con})` + (bl > 0.1 ? ` blur(${bl.toFixed(1)}px)` : '');
+  } else S.forEach(s => { s.el.style.display = 'none'; });
+  $('vig').style.opacity = cur ? vig : 0;
+  // ---------- opening logo
+  const intro = n < C.start; $('intro').style.display = intro ? 'block' : 'none';
+  if (intro) { $('intro').querySelector('svg').style.opacity = cl(n / 10); $('intro').querySelector('i').style.transform = `scaleX(${in2(n / (C.start - 2))})`; $('intro').style.transform = `scale(${1 + 0.04 * n / C.start})`; }
+  // ---------- 2026, large
+  const open = P[0], yr = part === open; $('year').style.display = yr ? 'block' : 'none';
+  if (yr) {
+    const k = n - open.f0, out = cl((open.f1 - n) / 5);
+    [...$('year').querySelectorAll('.y span')].forEach((sp, j) => { const p = (k - j * 2) / 7; sp.style.opacity = cl(p * 3) * out; sp.style.transform = `translateY(${(1 - out3(p)) * 90}px) scale(${1.25 - 0.25 * out3(p)})`; });
+    const s = $('year').querySelector('.s'), q = (k - 22) / 8; s.style.opacity = cl(q * 2) * out; s.style.transform = `translateX(${(1 - out3(q)) * -50}px)`;
+    $('year').querySelector('.y').style.transform = `scale(${1 - 0.5 * (1 - out)}) translateY(${-60 * (1 - out)}px)`;
+  }
+  // ---------- pill + lines
+  const lab = part && (part.kind === 'stat' || part.kind === 'more');
+  $('pill').style.display = lab ? 'block' : 'none'; $('chip').style.display = lab ? 'block' : 'none';
+  P.forEach(p => { if (p.el) p.el.style.visibility = p === part ? 'visible' : 'hidden'; });
+  if (lab) {
+    const k = n - part.f0, first = part.kind === 'stat' ? P[1] : P.find(p => p.kind === 'more'), last = part.kind === 'stat' ? P[5] : P[P.length - 1];
+    const a = n - first.f0, leave = cl((last.f1 - n) / 3);
+    $('pill').textContent = era ? '2027' : '2026'; $('chip').textContent = era ? 'THIS YEAR' : 'IN NUMBERS';
+    $('pill').style.opacity = leave; $('pill').style.transform = `scale(${1.5 - 0.5 * back(a / 7, 1.4)})`;
+    $('chip').style.opacity = cl((a - 5) / 5) * leave; $('chip').style.left = (64 + $('pill').offsetWidth + 18) + 'px';
+    const slow = era ? 1 : 0.7;                             // the figures of 2026 arrive faster: their shots are short
+    [...part.el.children].forEach((d, j) => { const p = (k - 1 - j * 3 * slow) / (8 * slow); d.firstChild.style.transform = `translateY(${(1 - out3(p)) * 200}px)`; d.style.opacity = part === last ? leave : cl((part.f1 - n) / 2); });
+  }
+  // ---------- countdown
+  const cnt = part && part.kind === 'count'; $('num').style.display = cnt ? 'block' : 'none';
+  if (cnt) {
+    const k = n - part.f0, last = part.f1 === C.boom, g = last ? in2((n - (C.boom - 22)) / 16) : 0;
+    $('num').textContent = part.lines[0];
+    $('num').style.opacity = cl(k / 2) * (last ? cl((C.boom - 5 - n) / 3) : 1);
+    $('num').style.transform = `translateY(${g * 560}px) scale(${(1.7 - 0.7 * back(k / 7, 1.3)) * (1 + 0.9 * g)})`;
+    $('num').style.color = last ? '#F7941D' : '#F4EFE4';
+  }
+  // ---------- 2027
+  ctx.clearRect(0, 0, 1080, 1920);
+  const nw = n >= C.boom && n < C.anthem + 6; $('new').style.display = nw ? 'block' : 'none'; $('ring').style.opacity = 0; $('glow').style.opacity = 0;
+  if (n >= C.boom) {
+    const k = n - C.boom, tau = k / F;
+    if (nw) {
+      const leave = n >= C.anthem ? 1 - (n - C.anthem + 1) / 6 : 1;
+      $('new').style.opacity = leave; $('new').style.transform = `scale(${1 + 0.6 * (1 - leave)})`;
+      NEW[1].style.transform = `scale(${(2.6 - 1.6 * back(k / 8, 1.2)) * (1 + 0.012 * tau)})`;
+      NEW[0].style.opacity = cl((k - 6) / 6); NEW[0].style.transform = `translateY(${(1 - out3((k - 6) / 8)) * 30}px)`;
+      const q = (k - 2 * B) / 8; NEW[2].style.opacity = cl(q * 2); NEW[2].style.transform = `translateY(${(1 - out3(q)) * 40}px)`;
+      $('glow').style.opacity = leave * (0.55 + 0.45 * Math.exp(-k / 10));
+      $('ring').style.opacity = cl(1 - k / 22) * 0.9; $('ring').style.transform = `scale(${0.3 + 4.2 * out3(k / 22)})`;
+      if (k < 10) { flash = [1, 0.85, 0.6, 0.4, 0.26, 0.16, 0.1, 0.06, 0.03, 0.01][k]; const r = rnd(k + 3), m = 26 * Math.exp(-k / 3.2); shake = [(r() - 0.5) * 2 * m, (r() - 0.5) * 2 * m]; }
+      if (k === 2 * B) flash = Math.max(flash, 0.1);
+    }
+    sparks(B1, tau, 540, 890, 3.4);
+  }
+  // ---------- end card
+  const end = n >= C.end; $('endbg').style.display = end ? 'block' : 'none'; $('end').style.display = end ? 'block' : 'none';
+  if (end) {
+    const k = n - C.end, hit = k - B;
+    $('endbg').style.transform = k < 6 ? `translateY(${1920 * (1 - out3((k + 1) / 6))}px)` : 'none';
+    ENDP('svg').style.opacity = cl((k - 3) / 6); ENDP('svg').style.transform = `translateY(${(1 - out3((k - 3) / 9)) * 40}px)`;
+    ENDP('.k').style.opacity = cl((k - 6) / 6); ENDP('.h').style.opacity = cl((k - 9) / 5); ENDP('.h').style.transform = `translateY(${(1 - out3((k - 9) / 8)) * 40}px)`;
+    ENDP('.y').style.opacity = hit < 0 ? 0 : 1; ENDP('.y').style.transform = `scale(${(2 - back(hit / 8, 1.4)) * (1 + 0.006 * Math.max(0, hit) / F)})`;
+    ['.s', '.u'].forEach((s, j) => { const el = ENDP(s), q = (hit - 2 * B - j * 8) / 8; el.style.opacity = cl(q * 2); el.style.transform = `translateY(${(1 - out3(q)) * 40}px)`; });
+    if (hit >= 0) { $('glow').style.opacity = 0.35 + 0.35 * Math.exp(-hit / 10); sparks(B2, hit / F, 540, 980, 3.2); if (hit < 4) flash = [0.3, 0.16, 0.07, 0.02][hit]; }
+    $('end').style.opacity = cl((C.frames - n) / 6 + 0.0);
+  }
+  $('flash').style.opacity = flash;
+  $('stage').style.transform = shake[0] || shake[1] ? `translate(${shake[0].toFixed(1)}px,${shake[1].toFixed(1)}px) scale(1.04)` : 'none';
+  await Promise.all(jobs);
+};
+window.READY = document.fonts.load('400 100px Anton').then(() => document.fonts.load('700 40px Poppins')).then(() => document.fonts.ready).then(() => { fit(); return window.seek(0); });
+</script></body></html>
