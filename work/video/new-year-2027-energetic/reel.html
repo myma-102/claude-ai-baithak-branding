@@ -130,7 +130,7 @@ window.seek = async t => {
     part.ms.forEach((m, j) => { const p = (k - 1 - j * 3) / 7, b = back(p, 2.4); m.style.opacity = p <= 0 ? 0 : 1; m.style.transform = `translateY(${(1 - out3(p)) * 46}px) rotate(${(1 - b) * 7}deg) scale(${0.45 + 0.55 * b})`; });
   }
   // ---------- the stripe: crosses the frame on each change of line, and into and out of the cards
-  const wipes = P.filter(p => p.f0 > 0 && p.f1 - p.f0 > 2 * B || p.key === 'a4' || p.key === 'b4').map(p => p.f0).concat([C.roll, C.lines, C.end])   // not between the two one-second lines of a bar, w0 = wipes.find(f => n >= f - 4 && n <= f + 4);
+  const wipes = P.filter(p => p.f0 > 0 && p.f1 - p.f0 > 2 * B || p.key === 'a4' || p.key === 'b4').map(p => p.f0).concat([C.roll, C.lines, C.end]), w0 = wipes.find(f => n >= f - 4 && n <= f + 4);   // no stripe between the two one-second lines of a bar
   $('band').style.display = w0 === undefined ? 'none' : 'block';
   if (w0 !== undefined) { const d = wipes.indexOf(w0) % 2 ? -1 : 1, x = (n - w0 + 0.5) / 4.5; $('band').style.transform = `translateX(${-410 + d * x * 1650}px) skewX(${-11 * d}deg)`; }
   // ---------- orange card: 2026 rolls over to 2027 on the drop
