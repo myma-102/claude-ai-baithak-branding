@@ -8,7 +8,7 @@
 /* 1080 x 1920, 30 fps. reel.html?v=a or ?v=b; window.seek(t) draws second t; render.js screenshots every frame.
    A calm, editorial cut: every shot drifts in slowly at one steady speed and gives way to the next with a short
    dissolve on the beat. Nothing flashes, shakes or jumps in size. A thin header runs along the top: the wordmark,
-   a line that fills as 2026 passes, and the year. Each line of type rises into place under it.
+   a line that fills as 2026 passes, and the year. Each line of type rises into place under it, centred and large.
    When the year turns, the picture falls back out of focus and 2026 rolls over to 2027 on the bar.
    Lines sit in the top of the frame (cut.py keeps faces out from under them). */
 :root{--ink:#0D0D0D;--orange:#F7941D;--paper:#F4EFE4}
@@ -19,7 +19,7 @@ html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden;font-
 #world{overflow:hidden;isolation:isolate}
 .shot{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;will-change:transform,opacity,filter;display:none}
 .shot img.v{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
-#scrim{background:linear-gradient(rgba(13,13,13,.88) 0,rgba(13,13,13,.72) 320px,rgba(13,13,13,0) 740px,rgba(13,13,13,0) 1500px,rgba(13,13,13,.5) 1920px)}
+#scrim{background:linear-gradient(rgba(13,13,13,.9) 0,rgba(13,13,13,.8) 380px,rgba(13,13,13,.45) 640px,rgba(13,13,13,0) 900px,rgba(13,13,13,0) 1500px,rgba(13,13,13,.5) 1920px)}
 #frame{left:30px;top:30px;width:1020px;height:1860px;border:2px solid rgba(244,239,228,.28)}
 /* header: wordmark, the line of the year, the year */
 #head{left:64px;top:176px;width:952px;height:60px}
@@ -30,12 +30,12 @@ html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden;font-
 #hy{left:838px;top:0;width:114px;height:60px;overflow:hidden;text-align:right;font:400 52px/60px Anton;letter-spacing:.02em}
 #hy div{will-change:transform}#hy b{display:block;font-weight:400;height:60px}#hy b+b{color:var(--orange)}
 /* lines */
-.hl{position:absolute;left:64px;top:266px;width:952px;visibility:hidden}
+.hl{position:absolute;left:64px;top:262px;width:952px;visibility:hidden;text-align:center}
 .hl .l{overflow:hidden}
-.hl .l span{display:inline-block;font:400 128px/1.1 Anton;letter-spacing:.012em;white-space:nowrap;text-shadow:0 6px 30px rgba(0,0,0,.45);will-change:transform}
+.hl .l span{display:inline-block;font:400 128px/1.07 Anton;letter-spacing:.012em;white-space:nowrap;text-shadow:0 6px 30px rgba(0,0,0,.45);will-change:transform}
 .hl b{font-weight:400;color:var(--orange)}
-.hl i{display:block;height:6px;width:120px;background:var(--orange);margin-top:14px;transform-origin:0 50%}
-.hl em{display:block;margin-top:16px;font:600 40px/1.2 Poppins;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#EDE6D6;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.hl i{display:block;height:6px;width:150px;background:var(--orange);margin:14px auto 0;transform-origin:50% 50%}
+.hl em{display:inline-block;margin-top:16px;font:600 46px/1.2 Poppins;font-style:normal;white-space:nowrap;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;color:#EDE6D6;text-shadow:0 2px 14px rgba(0,0,0,.6)}
 /* the year turns */
 #card{display:none;text-align:center}
 #yr{left:0;top:720px;width:1080px;height:440px;display:flex;justify-content:center;font:400 400px/440px Anton;letter-spacing:.01em;will-change:transform}
@@ -62,7 +62,7 @@ html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden;font-
   <div id="card" class="abs full">
     <div id="yr" class="abs"><b>2</b><b>0</b><b>2</b><div class="w"><div><b>6</b><b>7</b></div></div></div>
     <div id="rule" class="abs"></div>
-    <div class="cp" id="c1">THANK YOU, 2026.</div><div class="cp" id="c2">HELLO, 2027.</div>
+    <div class="cp" id="c1">THANK YOU, KARACHI.</div><div class="cp" id="c2">HELLO, 2027.</div>
   </div>
   <div id="frame" class="abs"></div>
   <div id="head" class="abs"><svg viewBox="0 0 2807 880"><use href="#lg"/></svg><div id="track" class="abs"></div><div id="fill" class="abs"></div><div id="dot" class="abs"></div><div id="hy" class="abs"><div><b>2026</b><b>2027</b></div></div></div>
@@ -87,8 +87,8 @@ P.forEach(p => {
   d.innerHTML = p.lines.map(l => `<div class="l"><span>${l}</span></div>`).join('') + '<i></i>' + (p.cap ? `<em>${p.cap}</em>` : '');
   $('hls').appendChild(d); p.el = d; p.ls = [...d.querySelectorAll('.l span')];
 });
-// a line on its own is set as large as the width allows (up to 150 px); two lines stay at 112 px or below, so they end above the faces
-function fit() { P.forEach(p => p.ls.forEach(sp => { const w = sp.offsetWidth; sp.style.fontSize = Math.floor(Math.min(p.ls.length === 1 ? 150 : 112, 128 * 952 / w)) + 'px'; })); }
+// every line is centred and set as large as the width allows: up to 200 px for a line on its own, 150 px for two lines (so they end above the faces); a caption that is too wide is brought down to fit
+function fit() { P.forEach(p => { p.ls.forEach(sp => { const w = sp.offsetWidth; sp.style.fontSize = Math.floor(Math.min(p.ls.length === 1 ? 200 : 150, 128 * 952 / w)) + 'px'; }); const em = p.el.querySelector('em'); if (em && em.offsetWidth > 940) em.style.fontSize = Math.floor(46 * 940 / em.offsetWidth) + 'px'; }); }
 const DRIFT = 0.018;                                        // every shot moves in by 1.8 % a second, start to finish
 function draw(s, n, jobs) {                                 // one shot at frame n (it may run a few frames past its end, under the next one)
   const k = n - s.f0, card = s.part === 'card';

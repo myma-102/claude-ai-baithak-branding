@@ -9,28 +9,28 @@ same sound can be picked for the reel in Instagram and still line up):
 
 <footage dir> holds the clips named below (from the Drive folders of the sessions; the two me*.mov clips are the
 organiser's own). The figures are the ones on ai-baithak.com. The end card only says that Session 10 is coming in
-January. Lines sit in the top of the frame; every shot is cropped (and pushed in if needed) so no face is under them.
+January. Lines sit centred in the top of the frame; every shot is cropped (and pushed in if needed) so no face is under them.
 
 Writes media/<a|b>/sNN/fNNNN.jpg (each shot as 1080x1920 frames), media/<a|b>/cut.js and cut.json.
 """
 import os, sys, json, subprocess, shutil, cv2
 V, SRC, YUNET = sys.argv[1:4]
 HERE = os.path.dirname(os.path.abspath(__file__)); M = os.path.join(HERE, "media", V); FPS = 30
-ZONE = 590            # lines live above this line (px from the top of the 1920 frame)
+ZONE1, ZONE2 = 600, 700   # the centred lines end above this line (px from the top of the 1920 frame): one line of headline, or two
 
 def grid(t0, bar): return lambda k: t0 + bar * k          # time of bar k (halves and quarters allowed: 2.5 = third beat of bar 2)
 if V == "a":
     T = grid(0.64, 2.3562); DUR = 25.667
     # start, end (seconds), era, headline lines, caption, [clip, start second, where it ends] ...
     PARTS = [
-        (0.0, T(1), 0, ["<b>2026</b>"], "Our first year.", [("613.mov", 0.5, T(0.5)), ("417.mp4", 1.5, T(1))]),
-        (T(1), T(2), 0, ["<b>9</b> SESSIONS"], "since May", [("110.mp4", 5.0, T(1.5)), ("424.mp4", 11.0, T(2))]),
-        (T(2), T(3), 0, ["<b>9</b> VENUES"], "across Karachi", [("549.mov", 2.6, T(2.5)), ("600.mov", 3.5, T(3))]),
-        (T(3), T(4), 0, ["<b>ELEVEN</b> AFTERNOONS"], "all free, all in person", [("488.mp4", 15.3, T(3.5)), ("562.mov", 6.0, T(4))]),
-        (T(4), T(5), 1, ["<b>MORE</b> SESSIONS."], "next year", [("555.mov", 8.0, T(4.5)), ("417.mp4", 4.0, T(5))]),
-        (T(5), T(6), 1, ["<b>MORE</b> TEACHING."], "next year", [("me030.mov", 0.4, T(6))]),
-        (T(6), T(7), 1, ["<b>MORE</b> COMMUNITY WORK."], "next year", [("503.mp4", 6.4, T(6.5)), ("761.mov", 2.6, T(7))]),
-        (T(7), T(7.5), 1, ["WE'LL <b>SHOW UP</b> MORE."], "next year", [("429.mp4", 24.0, T(7.5))]),
+        (0.0, T(1), 0, ["<b>2026</b>"], "The year AI Baithak began", [("613.mov", 0.5, T(0.5)), ("187.mov", 4.5, T(1))]),
+        (T(1), T(2), 0, ["<b>9</b> SESSIONS"], "May to December", [("110.mp4", 5.0, T(1.5)), ("424.mp4", 11.0, T(2))]),
+        (T(2), T(3), 0, ["<b>9</b> VENUES"], "all across Karachi", [("549.mov", 2.6, T(2.5)), ("600.mov", 3.5, T(3))]),
+        (T(3), T(4), 0, ["<b>ELEVEN</b>", "AFTERNOONS"], "free, every time", [("488.mp4", 15.3, T(3.5)), ("562.mov", 6.0, T(4))]),
+        (T(4), T(5), 1, ["<b>MORE</b> SESSIONS."], "more afternoons to build", [("555.mov", 8.0, T(4.5)), ("758.mov", 6.0, T(5))]),
+        (T(5), T(6), 1, ["<b>MORE</b> TEACHING."], "learn by building", [("me030.mov", 0.4, T(6))]),
+        (T(6), T(7), 1, ["<b>MORE</b>", "COMMUNITY WORK."], "for Karachi's students", [("503.mp4", 6.4, T(6.5)), ("761.mov", 2.6, T(7))]),
+        (T(7), T(7.5), 1, ["WE'LL <b>SHOW UP</b>", "EVEN MORE."], None, [("429.mp4", 24.0, T(7.5))]),
     ]
     CARD = dict(t0=T(7.5), hit=T(8), t1=T(9), clip=("me034.mov", 26.0)); END = T(9)
 else:
@@ -63,7 +63,7 @@ def probe(f):
 det = cv2.FaceDetectorYN_create(YUNET, "", (540, 960), 0.6, 0.3, 200)
 shutil.rmtree(M, ignore_errors=True); os.makedirs(M)
 shots, parts = [], []
-def shot(part, clip, ss, f0, f1, safe=True):
+def shot(part, clip, ss, f0, f1, safe=True, ZONE=ZONE1):
     n = f1 - f0; i = len(shots); d = os.path.join(M, "s%02d" % i); src = os.path.join(SRC, clip); os.makedirs(d)
     w, h = probe(src)
     H = max(1920, int(round(h * 1080 / w / 2)) * 2)                      # height once the clip is 1080 wide
@@ -89,7 +89,7 @@ for pi, (t0, t1, era, lines, cap, clips) in enumerate(PARTS):
     if fr(t0) == fr(CARD["t1"]) or (pi and fr(t0) != parts[-1]["f1"]):          # the year card sits in the gap: its backdrop is a shot of its own, blurred and dark
         shot("card", CARD["clip"][0], CARD["clip"][1], fr(CARD["t0"]), fr(CARD["t1"]), safe=False)
     f = fr(t0)
-    for clip, ss, te in clips: shot(pi, clip, ss, f, fr(te)); f = fr(te)
+    for clip, ss, te in clips: shot(pi, clip, ss, f, fr(te), ZONE=ZONE2 if len(lines) > 1 else ZONE1); f = fr(te)
     assert f == fr(t1)
     parts.append(dict(f0=fr(t0), f1=fr(t1), era=era, lines=lines, cap=cap))
 if not any(s["part"] == "card" for s in shots): shot("card", CARD["clip"][0], CARD["clip"][1], fr(CARD["t0"]), fr(CARD["t1"]), safe=False)
